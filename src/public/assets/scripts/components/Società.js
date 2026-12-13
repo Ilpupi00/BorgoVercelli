@@ -7,7 +7,6 @@ class Societa {
   }
 
   init() {
-    document.title = "Società - A.S.D. Borgo Vercelli";
     this.setupEventListeners();
     setupEmailFormListener();
     this.setupAnimations();

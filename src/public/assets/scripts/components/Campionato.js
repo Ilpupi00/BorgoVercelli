@@ -7,7 +7,6 @@ class Campionato {
   }
 
   init() {
-    document.title = "Campionato";
     this.setupSelect();
     setupEmailFormListener();
     // Aggiungere altre inizializzazioni se necessario

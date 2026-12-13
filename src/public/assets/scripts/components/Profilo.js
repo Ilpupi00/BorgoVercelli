@@ -8,7 +8,6 @@ class Profilo {
   }
 
   async init() {
-    document.title = "Profilo";
     await this.render();
     setupEmailFormListener();
   }

@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/assets/styles/Admin_Table_Responsive.css?v=3.0">
     <link rel="stylesheet" href="/assets/styles/Gestore_Utenti.css">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
-    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=3">
 </head>
 <body>
 
@@ -45,41 +45,23 @@
 
                     <!-- Contenuto principale -->
                     <article class="content-card reveal reveal--fade-up reveal--delay-1">
-                        <div class="section-header">
+                        <div class="section-header utenti-toolbar-head">
                             <h2 class="section-title mb-0"><i class="bi bi-list-ul me-2"></i>Tutti gli Utenti</h2>
-                        </div>
-                        
-                        <div class="d-flex justify-content-end align-items-center mb-4">
                             <button class="btn btn-primary" onclick="creaUtente()">
-                                <i class="bi bi-person-plus me-2"></i>
-                                Crea Nuovo Utente
+                                <i class="bi bi-person-plus me-2"></i>Crea Nuovo Utente
                             </button>
                         </div>
 
-                            <!-- Barra di ricerca -->
-                            <div class="card mb-4 reveal reveal--scale-up reveal--delay-2">
-                                <div class="card-body">
-                                    <div class="row g-3">
-                                        <div class="col-md-8">
-                                            <div class="input-group">
-                                                <span class="input-group-text">
-                                                    <i class="bi bi-search"></i>
-                                                </span>
-                                                <input type="text" class="form-control" id="searchInput" placeholder="Cerca per ID, nome, cognome, email...">
-                                                <button class="btn btn-outline-secondary" type="button" id="clearSearch">
-                                                    <i class="bi bi-x"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <small class="text-muted">
-                                                <span id="totalCount"><%= utenti ? utenti.length : 0 %></span> utenti totali
-                                                <span id="filteredCount" class="ms-3">(<%= utenti ? utenti.length : 0 %> filtrate)</span>
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
+                        <!-- Barra di ricerca -->
+                        <div class="utenti-toolbar">
+                            <div class="input-group utenti-search">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="searchInput" placeholder="Cerca per ID, nome, cognome, email..." aria-label="Cerca utenti">
+                                <button class="btn btn-outline-secondary" type="button" id="clearSearch" title="Svuota ricerca" aria-label="Svuota ricerca">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
                             </div>
+                        </div>
 
                         <!-- Mobile Cards View (nascosta su desktop) -->
                         <div class="admin-mobile-cards reveal reveal--fade-up reveal--delay-3" id="utentiMobileCards">
@@ -281,7 +263,7 @@
                         <div class="mt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted">
                             <div>
                                 <strong>Totale utenti:</strong> <span id="totalCount"><%= utenti ? utenti.length : 0 %></span>
-                                <span id="filteredCount">(<%= utenti ? utenti.length : 0 %> filtrate)</span>
+                                <span id="filteredCount">(<%= utenti ? utenti.length : 0 %> filtrati)</span>
                             </div>
                             <div class="d-flex align-items-center mt-2 mt-sm-0">
                                 <label class="me-2 mb-0">Mostra</label>
@@ -840,7 +822,7 @@
                 const filtered = visibleIndexes.length;
                 if (totalCountEl) totalCountEl.textContent = total;
                 document.querySelectorAll('#filteredCount').forEach(el => {
-                    el.textContent = `(${filtered} filtrate)`;
+                    el.textContent = `(${filtered} filtrati)`;
                 });
             }
 

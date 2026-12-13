@@ -21,3 +21,47 @@
 
 /* Bolla della timeline su fondo ambra: icona scura, leggibile in ogni tema */
 .timeline-bubble.bg-warning { color: #2b1d00; }
+
+/* Nome: il titolo ha anche .text-white, che la regola sopra rende grigio */
+.profile-modern-header h1.text-white, .profile-modern-header .profile-name.text-white { color: var(--ui-text) !important; }
+
+/* Avatar senza foto: iniziali grandi al centro al posto dell'icona con il bollino */
+.profile-avatar-placeholder { background: var(--ui-primary) !important; }
+.profile-avatar-placeholder:has(.profile-initials) svg.person-ic { display: none; }
+.profile-avatar-placeholder .profile-initials {
+  position: static; background: none; padding: 0; backdrop-filter: none;
+  color: var(--ui-on-primary); font: 700 clamp(30px, 4vw, 42px) var(--ui-font-head); letter-spacing: -.02em;
+}
+
+/* Badge del ruolo: colori morbidi del tema invece dei gradienti fissi */
+.role-badge { background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important; border: 0; box-shadow: none !important; }
+.role-badge.admin { background: var(--ui-danger-soft) !important; color: var(--ui-danger) !important; }
+.role-badge.presidente, .role-badge.vice { background: var(--ui-warning-soft) !important; color: var(--ui-warning) !important; }
+.role-badge.dirigente, .role-badge.gestore { background: var(--ui-success-soft) !important; color: var(--ui-success) !important; }
+.role-badge.segretario, .role-badge.utente { background: var(--ui-surface-2) !important; color: var(--ui-muted) !important; }
+
+/* Riquadri informativi (ruolo dirigenziale, giocatore): superficie neutra del tema */
+:root[data-theme] .surface-warm, .surface-warm, :root[data-theme] .surface-neutral, .surface-neutral {
+  background: var(--ui-surface-2) !important; border: 1px solid var(--ui-border) !important; color: var(--ui-text) !important;
+}
+
+/* "Crea Nuovo Evento / Notizia": tinta del tema, niente gradiente fisso */
+:root[data-theme] .btn-gradient-event, :root[data-theme] .btn-gradient-news, .btn-gradient-event, .btn-gradient-news {
+  background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-primary) 25%, transparent) !important; box-shadow: none !important;
+}
+:root[data-theme] .btn-gradient-news, .btn-gradient-news {
+  background: var(--ui-success-soft) !important; color: var(--ui-success) !important;
+  border-color: color-mix(in srgb, var(--ui-success) 25%, transparent) !important;
+}
+.btn-gradient-event *, .btn-gradient-news * { color: inherit !important; }
+.btn-gradient-event:hover, .btn-gradient-news:hover { transform: translateY(-2px); box-shadow: var(--ui-shadow-sm) !important; }
+
+/* Su schermi stretti le card entrano dal basso: lo spostamento laterale iniziale
+   (30px fuori dallo schermo) allargava la pagina su mobile */
+@media (max-width: 991.98px) {
+  .reveal--slide-left:not(.is-visible), .reveal--slide-right:not(.is-visible) { transform: translateY(24px) !important; }
+}
+
+/* I margini negativi della .row (4px) sbordavano dal contenitore su mobile */
+.profile-container { overflow-x: clip; }

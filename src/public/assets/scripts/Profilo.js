@@ -352,7 +352,7 @@ class Profilo {
       const data = new Date(
         evento.data_inizio || evento.data_evento
       ).toLocaleDateString("it-IT");
-      const ora = evento.ora_inizio ? `alle ${evento.ora_inizio}` : "";
+      const ora = evento.ora_inizio ? `alle ${String(evento.ora_inizio).slice(0, 5)}` : "";
       const pubblicato = evento.pubblicato === 1 || evento.pubblicato === true;
 
       html += `

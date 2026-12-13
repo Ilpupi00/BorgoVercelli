@@ -8,7 +8,6 @@ class ScriviRecensione {
   }
 
   init() {
-    document.title = "Scrivi Recensione - A.S.D. Borgo Vercelli 2022";
     this.setupRatingStars();
     this.setupFormValidation();
     this.setupCharCounter();

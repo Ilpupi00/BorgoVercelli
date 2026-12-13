@@ -11,7 +11,6 @@ class Galleria {
   }
 
   async init() {
-    document.title = "Galleria";
     await this.fetchImages();
     this.setupUploadButton();
     this.setupLoadMoreButton();

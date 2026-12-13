@@ -8,7 +8,8 @@
   display: flex;
   flex-direction: column;
 }
-.home-hero-in { margin-top: auto; padding-top: 140px; padding-bottom: 96px; width: 100%; }
+/* Contenuto centrato in verticale (prima era ancorato in fondo, troppo vicino alle card) */
+.home-hero-in { margin-block: auto; padding-top: 112px; padding-bottom: 136px; width: 100%; }
 .home-eyebrow { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .25); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .home-title { font-size: clamp(44px, 8vw, 96px); font-weight: 800; letter-spacing: -.045em; line-height: .95; margin: 22px 0 0; color: #fff; }
 .home-lead { font-size: clamp(18px, 2.2vw, 22px); color: rgba(255, 255, 255, .85); margin: 18px 0 0; }
@@ -59,7 +60,7 @@
 }
 @media (max-width: 575.98px) {
   .home-hero { min-height: 600px; }
-  .home-hero-in { padding-top: 120px; padding-bottom: 80px; }
+  .home-hero-in { padding-top: 104px; padding-bottom: 96px; }
   .home-quick { grid-template-columns: 1fr; margin-top: -36px; }
   .home-event { grid-template-columns: 56px minmax(0, 1fr); }
   .home-event img, .home-event .btn { display: none; }
