@@ -64,36 +64,36 @@ const THEMES = {
   light: {
     id: "light",
     nome: "Tema Chiaro",
-    descrizione: "Tema classico con sfondo bianco e accenti blu",
+    descrizione: "Chiaro e luminoso: blu Borgo e verde campo",
     icona: "bi-sun-fill",
     colori: {
-      primary:            "#0d6efd",
-      primary_hover:      "#0a58ca",
-      secondary:          "#22b14c",
-      success:            "#22c55e",
-      danger:             "#ef4444",
-      warning:            "#f59e0b",
-      info:               "#3b82f6",
-      background:         "#ffffff",
-      surface:            "#f8fafc",
-      text_primary:       "#1e293b",
-      text_secondary:     "#64748b",
-      border:             "#e2e8f0",
+      primary:            "#1f5eff",
+      primary_hover:      "#1748d6",
+      secondary:          "#1aa652",
+      success:            "#138a44",
+      danger:             "#d92d20",
+      warning:            "#b86e00",
+      info:               "#0b7fd1",
+      background:         "#f6f7f9",
+      surface:            "#f1f3f6",
+      text_primary:       "#0b1220",
+      text_secondary:     "#5b6475",
+      border:             "#e4e7ec",
       card_background:    "#ffffff",
-      card_border:        "#e2e8f0",
-      card_shadow:        "0 1px 3px rgba(0,0,0,0.1)",
-      btn_primary_bg:     "#0d6efd",
+      card_border:        "#e4e7ec",
+      card_shadow:        "0 1px 2px rgba(16,24,40,0.05)",
+      btn_primary_bg:     "#1f5eff",
       btn_primary_text:   "#ffffff",
-      btn_primary_hover:  "#0a58ca",
-      input_border:       "#cbd5e1",
+      btn_primary_hover:  "#1748d6",
+      input_border:       "#d3d8e0",
       input_bg:           "#ffffff",
-      input_text:         "#1e293b",
-      navbar_bg:          "linear-gradient(135deg,#0d6efd 0%,#2563eb 100%)",
-      navbar_text:        "#ffffff",
-      footer_bg:          "#1e293b",
-      footer_text:        "#cbd5e1",
-      gradient_primary:   "linear-gradient(135deg,#0d6efd 0%,#2563eb 100%)",
-      gradient_success:   "linear-gradient(135deg,#22c55e 0%,#16a34a 100%)",
+      input_text:         "#0b1220",
+      navbar_bg:          "rgba(255,255,255,0.72)",
+      navbar_text:        "#0b1220",
+      footer_bg:          "#ffffff",
+      footer_text:        "#5b6475",
+      gradient_primary:   "linear-gradient(135deg,#1f5eff 0%,#1aa652 100%)",
+      gradient_success:   "linear-gradient(135deg,#1aa652 0%,#138a44 100%)",
     },
   },
 
@@ -101,36 +101,36 @@ const THEMES = {
   dark: {
     id: "dark",
     nome: "Tema Scuro",
-    descrizione: "Tema notturno premium — Indigo Night con sfondo profondo e accenti viola/indigo",
+    descrizione: "Scuro e profondo, con gli stessi blu e verde",
     icona: "bi-moon-stars-fill",
     colori: {
-      primary:            "#818cf8",   // indigo chiaro vibrante
-      primary_hover:      "#a5b4fc",
-      secondary:          "#34d399",   // verde smeraldo
-      success:            "#34d399",
-      danger:             "#f87171",
-      warning:            "#fbbf24",
-      info:               "#60a5fa",
-      background:         "#0f1117",   // nero-blu profondo (SOLIDO!)
-      surface:            "#161b27",   // layer intermedio
-      text_primary:       "#f1f5f9",   // quasi bianco
-      text_secondary:     "#cbd5e1",   // grigio chiaro
-      border:             "#2e3650",
-      card_background:    "#1e2535",   // card solida visibile
-      card_border:        "#2e3650",
-      card_shadow:        "0 4px 16px rgba(0,0,0,0.5)",
-      btn_primary_bg:     "#6366f1",
-      btn_primary_text:   "#ffffff",
-      btn_primary_hover:  "#818cf8",
-      input_border:       "#2e3650",
-      input_bg:           "#1c2233",
-      input_text:         "#f1f5f9",
-      navbar_bg:          "linear-gradient(135deg,#1e1b4b 0%,#312e81 100%)",
-      navbar_text:        "#ffffff",
-      footer_bg:          "#0f1117",
-      footer_text:        "#94a3b8",
-      gradient_primary:   "linear-gradient(135deg,#6366f1 0%,#818cf8 100%)",
-      gradient_success:   "linear-gradient(135deg,#10b981 0%,#34d399 100%)",
+      primary:            "#5b8cff",
+      primary_hover:      "#7aa2ff",
+      secondary:          "#35cc78",
+      success:            "#35cc78",
+      danger:             "#ff6b5e",
+      warning:            "#f5b544",
+      info:               "#4cb3ff",
+      background:         "#07090e",
+      surface:            "#141924",
+      text_primary:       "#edf1f7",
+      text_secondary:     "#9aa4b6",
+      border:             "#1f2633",
+      card_background:    "#0e121a",
+      card_border:        "#1f2633",
+      card_shadow:        "0 1px 2px rgba(0,0,0,0.4)",
+      btn_primary_bg:     "#5b8cff",
+      btn_primary_text:   "#06102a",
+      btn_primary_hover:  "#7aa2ff",
+      input_border:       "#2b3445",
+      input_bg:           "#0e121a",
+      input_text:         "#edf1f7",
+      navbar_bg:          "rgba(14,18,26,0.72)",
+      navbar_text:        "#edf1f7",
+      footer_bg:          "#0e121a",
+      footer_text:        "#9aa4b6",
+      gradient_primary:   "linear-gradient(135deg,#5b8cff 0%,#35cc78 100%)",
+      gradient_success:   "linear-gradient(135deg,#35cc78 0%,#1aa652 100%)",
     },
   },
 
@@ -138,36 +138,36 @@ const THEMES = {
   sport: {
     id: "sport",
     nome: "Tema Sport",
-    descrizione: "Royal Navy: blu notte regale e ambra dorata — lusso da Premier League",
+    descrizione: "Blu navy e ambra",
     icona: "bi-trophy-fill",
     colori: {
-      primary:            "#1E3A8A",   // Navy regale — ratio 8.2:1 ✅ AAA
-      primary_hover:      "#163372",   // Navy hover
-      secondary:          "#F59E0B",   // Ambra dorata
-      success:            "#16A34A",   // Verde smeraldo
-      danger:             "#DC2626",   // Rosso chiaro
-      warning:            "#D97706",   // Ambra scura
-      info:               "#0369A1",   // Blu info
-      background:         "#F8F9FC",   // Bianco-blu neutro
-      surface:            "#EEF2FF",   // Indigo polvere
-      text_primary:       "#0F172A",   // Blu-nero profondo
-      text_secondary:     "#334155",   // Grigio ardesia
-      border:             "#C7D2FE",   // Indigo chiaro
-      card_background:    "#FFFFFF",
-      card_border:        "#E0E7FF",   // Indigo tenue
-      card_shadow:        "0 4px 12px rgba(30,58,138,0.10)",
-      btn_primary_bg:     "#1E3A8A",
-      btn_primary_text:   "#FFFFFF",
-      btn_primary_hover:  "#163372",
-      input_border:       "#A5B4FC",   // Indigo 300
-      input_bg:           "#FFFFFF",
-      input_text:         "#0F172A",
-      navbar_bg:          "linear-gradient(135deg,#0F172A 0%,#1E3A8A 100%)",
-      navbar_text:        "#FFFFFF",
-      footer_bg:          "#0F172A",   // Blu notte profondo
-      footer_text:        "#93C5FD",   // Blu chiaro su scuro
-      gradient_primary:   "linear-gradient(135deg,#1E3A8A 0%,#3B82F6 100%)",
-      gradient_success:   "linear-gradient(135deg,#D97706 0%,#F59E0B 100%)",
+      primary:            "#1e3a8a",
+      primary_hover:      "#172f72",
+      secondary:          "#d97706",
+      success:            "#15803d",
+      danger:             "#dc2626",
+      warning:            "#b45309",
+      info:               "#0369a1",
+      background:         "#f6f7fb",
+      surface:            "#eef1f8",
+      text_primary:       "#0f172a",
+      text_secondary:     "#475569",
+      border:             "#dfe4f0",
+      card_background:    "#ffffff",
+      card_border:        "#dfe4f0",
+      card_shadow:        "0 1px 2px rgba(15,23,42,0.06)",
+      btn_primary_bg:     "#1e3a8a",
+      btn_primary_text:   "#ffffff",
+      btn_primary_hover:  "#172f72",
+      input_border:       "#c9d1e3",
+      input_bg:           "#ffffff",
+      input_text:         "#0f172a",
+      navbar_bg:          "rgba(255,255,255,0.72)",
+      navbar_text:        "#0f172a",
+      footer_bg:          "#ffffff",
+      footer_text:        "#475569",
+      gradient_primary:   "linear-gradient(135deg,#1e3a8a 0%,#d97706 100%)",
+      gradient_success:   "linear-gradient(135deg,#d97706 0%,#b45309 100%)",
     },
   },
 
@@ -175,36 +175,36 @@ const THEMES = {
   nature: {
     id: "nature",
     nome: "Tema Natura",
-    descrizione: "Emerald Bloom: smeraldo brillante e oro caldo — vitalità naturale moderna",
+    descrizione: "Verde smeraldo e oro",
     icona: "bi-tree-fill",
     colori: {
-      primary:            "#16A34A",   // Verde smeraldo — ratio 4.5:1 ✅ AA
-      primary_hover:      "#15803D",   // Smeraldo scuro hover
-      secondary:          "#CA8A04",   // Oro caldo
-      success:            "#22C55E",   // Verde chiaro successo
-      danger:             "#DC2626",   // Rosso
-      warning:            "#D97706",   // Ambra
-      info:               "#0891B2",   // Ciano
-      background:         "#F7FEF9",   // Bianco-verde freschissimo
-      surface:            "#DCFCE7",   // Verde menta chiaro
-      text_primary:       "#14532D",   // Verde foresta scuro — ratio 9.4:1 ✅ AAA
-      text_secondary:     "#166534",   // Verde medio leggibile
-      border:             "#BBF7D0",   // Verde chiaro bordo
-      card_background:    "#FFFFFF",
-      card_border:        "#D1FAE5",   // Verde menta bordo
-      card_shadow:        "0 4px 12px rgba(22,163,74,0.12)",
-      btn_primary_bg:     "#16A34A",
-      btn_primary_text:   "#FFFFFF",
-      btn_primary_hover:  "#15803D",
-      input_border:       "#86EFAC",   // Verde 300
-      input_bg:           "#FFFFFF",
-      input_text:         "#14532D",
-      navbar_bg:          "linear-gradient(135deg,#14532D 0%,#16A34A 100%)",
-      navbar_text:        "#FFFFFF",
-      footer_bg:          "#14532D",   // Verde foresta
-      footer_text:        "#86EFAC",   // Verde chiaro su scuro
-      gradient_primary:   "linear-gradient(135deg,#14532D 0%,#16A34A 100%)",
-      gradient_success:   "linear-gradient(135deg,#A16207 0%,#CA8A04 100%)",
+      primary:            "#15803d",
+      primary_hover:      "#116a32",
+      secondary:          "#ca8a04",
+      success:            "#15803d",
+      danger:             "#dc2626",
+      warning:            "#b45309",
+      info:               "#0e7490",
+      background:         "#f6faf7",
+      surface:            "#edf5ef",
+      text_primary:       "#12301d",
+      text_secondary:     "#4b6354",
+      border:             "#dbe8de",
+      card_background:    "#ffffff",
+      card_border:        "#dbe8de",
+      card_shadow:        "0 1px 2px rgba(18,48,29,0.06)",
+      btn_primary_bg:     "#15803d",
+      btn_primary_text:   "#ffffff",
+      btn_primary_hover:  "#116a32",
+      input_border:       "#c3d8c8",
+      input_bg:           "#ffffff",
+      input_text:         "#12301d",
+      navbar_bg:          "rgba(255,255,255,0.72)",
+      navbar_text:        "#12301d",
+      footer_bg:          "#ffffff",
+      footer_text:        "#4b6354",
+      gradient_primary:   "linear-gradient(135deg,#15803d 0%,#ca8a04 100%)",
+      gradient_success:   "linear-gradient(135deg,#ca8a04 0%,#a16207 100%)",
     },
   },
 };

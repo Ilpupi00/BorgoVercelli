@@ -1,77 +1,62 @@
-<footer class="bg-primary text-white py-5" id="footer">
-  <div class="container">
-    <div class="row gy-4">
-      <div class="col-lg-6 mb-4 mb-lg-0">
-        <h5 class="mb-4 text-center overflow-hidden">Contattaci</h5>
+<footer class="ui-footer" id="footer">
+  <div class="ui-wrap">
+    <div class="ui-footer-grid">
+      <div>
+        <h2>Contattaci</h2>
+        <p class="ui-footer-lead">Scrivici per informazioni, iscrizioni o prenotazioni: ti rispondiamo il prima possibile.</p>
+        <ul class="ui-footer-info">
+          <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Via Repubblica, 13012 Borgo Vercelli VC</span></li>
+          <li><i class="bi bi-telephone" aria-hidden="true"></i><a href="tel:+393520380073">+39 352 0380073</a></li>
+          <li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:info.asdborgovercelli2022@gmail.com">info.asdborgovercelli2022@gmail.com</a></li>
+        </ul>
+        <div class="ui-footer-social">
+          <a href="https://www.facebook.com/ASDBORGOVERCELLI2022/" class="ui-icon-btn" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+          <a href="https://github.com/Ilpupi00" class="ui-icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub - Ilpupi00"><i class="bi bi-github" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="ui-panel">
         <form id="emailForm" action="/send-email" method="POST" novalidate>
-          <div class="mb-3">
-            <label for="contact_name" class="form-label text-white">Nome e cognome</label>
-            <input aria-label="Nome e cognome" type="text" class="form-control form-control-lg" id="contact_name" name="name" placeholder="Es. Mario Rossi" required autocomplete="name">
-          </div>
-          <div class="mb-3">
-            <label for="contact_email" class="form-label text-white">Indirizzo email</label>
-            <input aria-label="Email" type="email" class="form-control form-control-lg" id="contact_email" name="email" placeholder="tuo@esempio.it" required autocomplete="email">
-          </div>
-          <div class="mb-3">
-            <label for="contact_phone" class="form-label text-white">Telefono</label>
-            <input aria-label="Telefono" type="tel" class="form-control form-control-lg" id="contact_phone" name="phone" placeholder="+39 123 456 7890" autocomplete="tel">
-          </div>
-          <div class="mb-3">
-            <label for="contact_subject" class="form-label text-white">Oggetto</label>
-            <input aria-label="Oggetto" type="text" class="form-control form-control-lg" id="contact_subject" name="subject" placeholder="Motivo del messaggio" required>
-          </div>
-          <div class="mb-3">
-            <label for="contact_message" class="form-label text-white">Messaggio</label>
-            <textarea aria-label="Messaggio" class="form-control" id="contact_message" name="message" placeholder="Scrivi qui il tuo messaggio" rows="4" required></textarea>
-          </div>
-          <div class="mb-4">
-            <div class="d-flex align-items-start">
-              <input class="form-check-input me-2 mt-1" type="checkbox" id="footer_privacy_accept" name="privacy_accept" required>
-              <label class="form-check-label text-white" for="footer_privacy_accept" style="cursor: pointer; line-height: 1.4;">
-                Dichiaro di aver letto e accetto la <a href="/privacy" target="_blank" rel="noopener" class="text-white fw-bold text-decoration-underline">Informativa sulla privacy</a> <span class="text-warning">*</span>
-              </label>
+          <div class="row">
+            <div class="col-sm-6 mb-3">
+              <label for="contact_name" class="form-label">Nome e cognome</label>
+              <input type="text" class="form-control" id="contact_name" name="name" placeholder="Es. Mario Rossi" required autocomplete="name">
             </div>
-            <div class="invalid-feedback text-white" id="privacy_error" style="display: none;">
+            <div class="col-sm-6 mb-3">
+              <label for="contact_email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="contact_email" name="email" placeholder="tuo@esempio.it" required autocomplete="email">
+            </div>
+            <div class="col-sm-6 mb-3">
+              <label for="contact_phone" class="form-label">Telefono <span class="text-muted fw-normal">(facoltativo)</span></label>
+              <input type="tel" class="form-control" id="contact_phone" name="phone" placeholder="+39 123 456 7890" autocomplete="tel">
+            </div>
+            <div class="col-sm-6 mb-3">
+              <label for="contact_subject" class="form-label">Oggetto</label>
+              <input type="text" class="form-control" id="contact_subject" name="subject" placeholder="Motivo del messaggio" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="contact_message" class="form-label">Messaggio</label>
+            <textarea class="form-control" id="contact_message" name="message" placeholder="Scrivi qui il tuo messaggio" rows="4" required></textarea>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="footer_privacy_accept" name="privacy_accept" required>
+            <label class="form-check-label" for="footer_privacy_accept">
+              Ho letto e accetto l'<a href="/privacy" target="_blank" rel="noopener">informativa sulla privacy</a>
+            </label>
+            <div class="invalid-feedback" id="privacy_error" style="display: none;">
               Devi accettare l'informativa sulla privacy per inviare il messaggio.
             </div>
           </div>
-          <div class="text-center">
-            <button type="submit" class="btn btn-light px-4 py-2" aria-label="Invia messaggio">Invia messaggio</button>
-          </div>
+          <button type="submit" class="btn btn-primary">Invia messaggio</button>
         </form>
       </div>
-      <div class="col-lg-6 text-center m-auto">
-        <h5 class="mb-4 text-center overflow-hidden">A.S.D. Borgo Vercelli 2022</h5>
-        <div class="d-flex flex-column align-items-center mb-4">
-          <p class="mb-3"><i class="bi bi-geo-alt-fill me-2"></i> Via Repubblica, 13012 Borgo Vercelli VC</p>
-          <p class="mb-3"><i class="bi bi-telephone-fill me-2"></i> +39 352 0380073</p>
-          <p class="mb-3"><i class="bi bi-envelope-fill me-2"></i> info.asdborgovercelli2022@gmail.com</p>
-        </div>
-        <div class="text-center mb-4 social-icons">
-          <a href="https://www.facebook.com/ASDBORGOVERCELLI2022/" class="text-white mx-2" aria-label="Facebook"><i class="bi bi-facebook fs-4"></i></a>
-          <!--<a href="#" class="text-white mx-2" aria-label="Instagram"><i class="bi bi-instagram fs-4"></i></a>-->
-          <!--<a href="#" class="text-white mx-2" aria-label="Twitter"><i class="bi bi-twitter-x fs-4"></i></a>-->
-          
-          <!-- GitHub profile link for Ilpupi00 -->
-          <a href="https://github.com/Ilpupi00" class="text-white mx-2" target="_blank" rel="noopener noreferrer" aria-label="GitHub - Ilpupi00">
-            <i class="bi bi-github fs-4"></i>
-          </a>
-        </div>
-      </div>
     </div>
-    <div class="row mt-5">
-      <div class="col-12 text-center">
-        <hr class="my-4 bg-light opacity-25">
-        <div class="mb-3">
-          <a href="/privacy" class="text-white text-decoration-none me-3">Privacy Policy</a>
-          <span class="text-white-50">|</span>
-          <a href="/regolamento" class="text-white text-decoration-none ms-3">Regolamento</a>
-        </div>
-        <p class="mb-0">&copy; <%= new Date().getFullYear() %> A.S.D. Borgo Vercelli. Tutti i diritti riservati.</p>
-      </div>
+    <div class="ui-footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> A.S.D. BorgoVercelli 2022. Tutti i diritti riservati.</span>
+      <span><a href="/privacy">Privacy</a><a href="/regolamento">Regolamento</a><a href="/contatti">Contatti</a></span>
     </div>
   </div>
-  </footer>
+</footer>
   <script type="module" src="/assets/scripts/components/footerButtons.js" defer></script>
   <!-- Web Push Notifications -->
   <script src="/assets/scripts/push-notifications.js"></script>

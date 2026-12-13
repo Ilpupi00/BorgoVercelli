@@ -1,150 +1,57 @@
-<div class="col-lg-3 col-xl-2 px-0">
-    <div class="admin-sidebar">
-        <div class="sidebar-header">
-            <h5 class="text-white mb-3">
-                <i class="bi bi-gear-fill me-2"></i> Menu Admin
-            </h5>
-        </div>
+<%
+  // Voci del menu admin: i permessi per ruolo sono gli stessi di prima.
+  const ruolo = user.tipo_utente_id;
+  const path = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+  const attivo = (test) => (typeof test === 'string' ? path.startsWith(test) : test.test(path));
+  const gruppi = [
+    { titolo: 'Contenuti', voci: [
+      { href: '/admin/notizie', icona: 'bi-newspaper', testo: 'Notizie', ruoli: [1, 2, 3, 5], match: '/admin/notizie' },
+      { href: '/admin/eventi', icona: 'bi-calendar-event', testo: 'Eventi', ruoli: [1, 2, 3, 5], match: '/admin/eventi' },
+      { href: '/admin/galleria', icona: 'bi-images', testo: 'Galleria', ruoli: [1, 2, 3], match: '/admin/galleria' },
+      { href: '/admin/squadre', icona: 'bi-people', testo: 'Squadre', ruoli: [1, 2, 3, 4], match: '/admin/squadre' },
+      { href: '/admin/campi', icona: 'bi-geo-alt', testo: 'Campi', ruoli: [1, 2, 3, 5, 6], match: /^\/admin\/campi(\/|$)/ },
+      { href: '/admin/campionati', icona: 'bi-trophy', testo: 'Campionati', ruoli: [1, 2, 3], match: /^\/admin\/campionati(\/|$)/ },
+      { href: '/admin/pops', icona: 'bi-megaphone', testo: 'POPS', ruoli: [1], match: '/admin/pops' }
+    ] },
+    { titolo: 'Utenti', voci: [
+      { href: '/admin/utenti', icona: 'bi-person', testo: 'Utenti', ruoli: [1], match: '/admin/utenti' },
+      { href: '/admin/recensioni', icona: 'bi-star', testo: 'Recensioni', ruoli: [1], match: '/admin/recensioni' }
+    ] },
+    { titolo: 'Strumenti', voci: [
+      { href: '/admin/prenotazioni', icona: 'bi-card-checklist', testo: 'Prenotazioni', ruoli: null, match: '/admin/prenotazioni' },
+      { href: '/admin/statistiche', icona: 'bi-bar-chart', testo: 'Statistiche', ruoli: [1], match: '/admin/statistiche' },
+      { href: '/admin/temi', icona: 'bi-palette', testo: 'Temi', ruoli: [1], match: '/admin/temi' }
+    ] }
+  ];
+%>
+<div class="col-lg-3 col-xl-2 px-0 admin-sidebar-col">
+    <aside class="admin-sidebar" aria-label="Menu amministrazione">
+        <a class="sidebar-header" href="<%= ruolo === 1 ? '/admin' : '/profilo' %>">
+            <img src="/assets/images/Logo.png" alt="" width="32" height="32">
+            <span>A.S.D. BorgoVercelli 2022<small>Amministrazione</small></span>
+        </a>
         <nav class="sidebar-nav">
-            <ul class="nav flex-column">
-                <!-- Sezione Contenuti -->
-                <% if ([1, 2, 3, 5].includes(user.tipo_utente_id)) { %>
+            <% gruppi.forEach(gruppo => {
+                const voci = gruppo.voci.filter(v => !v.ruoli || v.ruoli.includes(ruolo));
+                if (voci.length === 0) return; %>
+                <p class="sidebar-section"><%= gruppo.titolo %></p>
+                <ul class="nav flex-column">
+                    <% voci.forEach(v => { const on = attivo(v.match); %>
+                        <li class="nav-item">
+                            <a class="nav-link submenu<%= on ? ' active' : '' %>" href="<%= v.href %>"<%- on ? ' aria-current="page"' : '' %>>
+                                <i class="bi <%= v.icona %>" aria-hidden="true"></i> <%= v.testo %>
+                            </a>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% }); %>
+            <ul class="nav flex-column sidebar-foot">
                 <li class="nav-item">
-                    <div class="nav-link section-header text-white" data-bs-toggle="collapse" data-bs-target="#menuContenuti" aria-expanded="false">
-                        <i class="bi bi-file-earmark-text me-2"></i> Contenuti
-                    </div>
-                </li>
-                <div class="collapse" id="menuContenuti">
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/notizie')) ? 'active' : '' %>" href="/admin/notizie">
-                            <i class="bi bi-newspaper me-2"></i> Gestisci Notizie
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/eventi')) ? 'active' : '' %>" href="/admin/eventi">
-                            <i class="bi bi-calendar-event me-2"></i> Gestisci Eventi
-                        </a>
-                    </li>
-                    <% if ([1, 2, 3].includes(user.tipo_utente_id)) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/galleria')) ? 'active' : '' %>" href="/admin/galleria">
-                            <i class="bi bi-images me-2"></i> Gestisci Galleria
-                        </a>
-                    </li>
-                    <% } %>
-                    <% if ([1, 2, 3, 4].includes(user.tipo_utente_id)) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/squadre')) ? 'active' : '' %>" href="/admin/squadre">
-                            <i class="bi bi-people me-2"></i> Gestisci Squadre
-                        </a>
-                    </li>
-                    <% } %>
-                    <% if ([1, 2, 3, 5, 6].includes(user.tipo_utente_id)) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.match(/^\/admin\/campi(\/|$)/)) ? 'active' : '' %>" href="/admin/campi">
-                            <i class="bi bi-geo-alt me-2"></i> Gestisci Campi
-                        </a>
-                    </li>
-                    <% } %>
-                    <% if ([1, 2, 3].includes(user.tipo_utente_id)) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.match(/^\/admin\/campionati(\/|$)/)) ? 'active' : '' %>" href="/admin/campionati">
-                            <i class="bi bi-trophy me-2"></i> Gestisci Campionati
-                        </a>
-                    </li>
-                    <% } %>
-                    <% if (user.tipo_utente_id === 1) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/pops')) ? 'active' : '' %>" href="/admin/pops">
-                            <i class="bi bi-megaphone me-2"></i> Gestisci POPS
-                        </a>
-                    </li>
-                    <% } %>
-                </div>
-                <% } else if (user.tipo_utente_id === 4) { %>
-                <!-- Dirigente vede solo Squadre -->
-                <li class="nav-item">
-                    <div class="nav-link section-header text-white" data-bs-toggle="collapse" data-bs-target="#menuSquadre" aria-expanded="false">
-                        <i class="bi bi-people me-2"></i> Squadre
-                    </div>
-                </li>
-                <div class="collapse" id="menuSquadre">
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/squadre')) ? 'active' : '' %>" href="/admin/squadre">
-                            <i class="bi bi-people me-2"></i> Gestisci Squadre
-                        </a>
-                    </li>
-                </div>
-                <% } else if (user.tipo_utente_id === 6) { %>
-                <!-- Gestore Campo vede solo Campi -->
-                <li class="nav-item">
-                    <div class="nav-link section-header text-white" data-bs-toggle="collapse" data-bs-target="#menuCampi" aria-expanded="false">
-                        <i class="bi bi-geo-alt me-2"></i> Campi
-                    </div>
-                </li>
-                <div class="collapse" id="menuCampi">
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.match(/^\/admin\/campi(\/|$)/)) ? 'active' : '' %>" href="/admin/campi">
-                            <i class="bi bi-geo-alt me-2"></i> Gestisci Campi
-                        </a>
-                    </li>
-                </div>
-                <% } %>
-
-                <!-- Sezione Utenti (solo Admin) -->
-                <% if (user.tipo_utente_id === 1) { %>
-                <li class="nav-item mt-3">
-                    <div class="nav-link section-header text-white" data-bs-toggle="collapse" data-bs-target="#menuUtenti" aria-expanded="false">
-                        <i class="bi bi-people me-2"></i> Utenti
-                    </div>
-                </li>
-                <div class="collapse" id="menuUtenti">
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/utenti')) ? 'active' : '' %>" href="/admin/utenti">
-                            <i class="bi bi-person me-2"></i> Gestore Utenti
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/recensioni')) ? 'active' : '' %>" href="/admin/recensioni">
-                            <i class="bi bi-star me-2"></i> Gestisci Recensioni
-                        </a>
-                    </li>
-                </div>
-                <% } %>
-
-                <!-- Sezione Strumenti -->
-                <li class="nav-item mt-3">
-                    <div class="nav-link section-header text-white" data-bs-toggle="collapse" data-bs-target="#menuStrumenti" aria-expanded="false">
-                        <i class="bi bi-wrench me-2"></i> Strumenti
-                    </div>
-                </li>
-                <div class="collapse" id="menuStrumenti">
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/prenotazioni')) ? 'active' : '' %>" href="/admin/prenotazioni">
-                            <i class="bi bi-card-checklist me-2"></i> Prenotazioni
-                        </a>
-                    </li>
-                    <% if (user.tipo_utente_id === 1) { %>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/statistiche')) ? 'active' : '' %>" href="/admin/statistiche">
-                            <i class="bi bi-bar-chart me-2"></i> Statistiche
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link submenu text-white <%= (currentPath && currentPath.startsWith('/admin/temi')) ? 'active' : '' %>" href="/admin/temi">
-                            <i class="bi bi-palette me-2"></i> Gestione Temi
-                        </a>
-                    </li>
-                    <% } %>
-                </div>
-
-                <!-- Torna al Sito -->
-                <li class="nav-item mt-3">
-                    <a class="nav-link text-warning site-link <%= (currentPath && currentPath.toLowerCase().startsWith('/homepage')) ? 'active' : '' %>" href="/homepage">
-                        <i class="bi bi-house me-2"></i> Torna al Sito
+                    <a class="nav-link site-link" href="/homepage">
+                        <i class="bi bi-box-arrow-up-left" aria-hidden="true"></i> Torna al sito
                     </a>
                 </li>
             </ul>
         </nav>
-    </div>
+    </aside>
 </div>

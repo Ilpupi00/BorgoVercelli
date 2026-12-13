@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS CLASSIFICA CASCADE;
 DROP TABLE IF EXISTS CAMPIONATI CASCADE;
 DROP TABLE IF EXISTS EVENTI CASCADE;
 DROP TABLE IF EXISTS NOTIZIE CASCADE;
+DROP TABLE IF EXISTS PRENOTAZIONI_CESTINO CASCADE;
 DROP TABLE IF EXISTS PRENOTAZIONI CASCADE;
 DROP TABLE IF EXISTS GIOCATORI CASCADE;
 DROP TABLE IF EXISTS CAMPI CASCADE;
@@ -275,6 +276,18 @@ CREATE INDEX IF NOT EXISTS idx_prenotazioni_timestamps
 CREATE INDEX IF NOT EXISTS idx_prenotazioni_reminder_check
     ON PRENOTAZIONI (stato, reminder_sent, data_prenotazione, ora_inizio)
     WHERE stato = 'confermata' AND reminder_sent = false;
+
+-- Cestino prenotazioni (solo admin): le prenotazioni eliminate restano qui
+-- per 30 giorni e possono essere ripristinate, poi vengono cancellate.
+CREATE TABLE IF NOT EXISTS PRENOTAZIONI_CESTINO (
+    id SERIAL PRIMARY KEY,
+    prenotazione_id INTEGER NOT NULL,
+    dati JSONB NOT NULL,
+    eliminata_da INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
+    eliminata_il TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_cestino_eliminata_il
+    ON PRENOTAZIONI_CESTINO(eliminata_il);
 
 -- ===================== NOTIZIE =====================
 CREATE TABLE NOTIZIE (

@@ -418,6 +418,19 @@ const cleanupPrenotazioniScadute = async () => {
   }
 };
 
+// Cestino prenotazioni: dopo 30 giorni le prenotazioni eliminate (con i loro
+// dati personali) vengono cancellate definitivamente.
+const cleanupCestinoPrenotazioni = async () => {
+  try {
+    const result = await daoPrenotazione.purgeCestino();
+    if (result.deleted) {
+      console.log(`[AUTO-CLEANUP] Cestino prenotazioni: ${result.deleted} eliminate definitivamente`);
+    }
+  } catch (error) {
+    console.error("[AUTO-CLEANUP] Errore pulizia cestino prenotazioni:", error);
+  }
+};
+
 const cleanupPushSubscriptions = async () => {
   try {
     await require("./shared/services/webpush").cleanupInvalidSubscriptions();
@@ -429,6 +442,8 @@ const cleanupPushSubscriptions = async () => {
 if (process.env.NODE_ENV !== 'test') {
   setImmediate(cleanupPrenotazioniScadute);
   setInterval(cleanupPrenotazioniScadute, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
+  setImmediate(cleanupCestinoPrenotazioni);
+  setInterval(cleanupCestinoPrenotazioni, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
   setImmediate(cleanupPushSubscriptions);
   setInterval(cleanupPushSubscriptions, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
 }
@@ -673,7 +688,7 @@ app.use(function (req, res, next) {
   } else {
     // Per richieste web, mostra pagina di errore
     res.status(404);
-    res.render("error", { message: "Pagina non trovata", error: {} });
+    res.render("error", { message: "Pagina non trovata", error: { status: 404 } });
   }
 });
 

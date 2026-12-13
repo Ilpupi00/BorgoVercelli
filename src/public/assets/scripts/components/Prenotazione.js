@@ -127,7 +127,7 @@ class Prenotazione {
               filteredOrari
                 .map(
                   (o) =>
-                    `<span class="badge bg-success text-light border p-2">${o.inizio}-${o.fine}</span>`
+                    `<span class="badge bg-success text-light border p-2">${String(o.inizio).slice(0, 5)}–${String(o.fine).slice(0, 5)}</span>`
                 )
                 .join("");
             return;
@@ -140,7 +140,7 @@ class Prenotazione {
       resultDiv.innerHTML = filteredOrari
         .map(
           (o) =>
-            `<span class="badge bg-success text-light border p-2">${o.inizio}-${o.fine}</span>`
+            `<span class="badge bg-success text-light border p-2">${String(o.inizio).slice(0, 5)}–${String(o.fine).slice(0, 5)}</span>`
         )
         .join("");
     } catch (e) {

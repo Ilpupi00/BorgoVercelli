@@ -9,50 +9,33 @@
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="/assets/styles/Navbar.css">
-    <link rel="stylesheet" href="/assets/styles/Search.css">
-    <link rel="stylesheet" href="/assets/styles/Footer.css">
-    <link rel="stylesheet" href="/assets/styles/theme-search.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/lista.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/search-page.css?v=1">
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <!-- Search Header -->
-    <section class="search-header bg-light text-dark py-5 reveal reveal--fade-up">
-        <div class="container-fluid px-4">
-            <div class="row justify-content-center">
-                <div class="col-12 col-md-8 col-lg-6">
-                    <div class="text-center">
-                        <h1 class="display-4 fw-bold mb-4">
-                            <i class="fas fa-search me-3"></i>Risultati Ricerca
-                        </h1>
-                        <% if (query) { %>
-                            <p class="lead fs-5 mb-4">
-                                Risultati per: "<strong><%= query %></strong>"
-                            </p>
-                        <% } %>
-                        <div class="search-form-container">
-                            <form class="modern-search-form-page" role="search" action="/search" method="GET">
-                                <div class="modern-search-wrapper-page">
-                                    <i class="fas fa-search search-icon-page"></i>
-                                    <input class="modern-search-input-page" type="search" id="searchQuery" placeholder="Cerca notizie, eventi, squadre, campi..." 
-                                           name="q" value="<%= query %>" aria-label="Cerca" autocomplete="off">
-                                    <button class="modern-search-btn-page" type="submit" aria-label="Cerca">
-                                        <i class="fas fa-arrow-right"></i>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <main class="ui-wrap lista-page srch-page">
+    <header class="ui-page-head">
+        <h1>Cerca</h1>
+        <% if (query) { %>
+            <p>Risultati per «<strong><%= query %></strong>»</p>
+        <% } else { %>
+            <p>Notizie, eventi, squadre e campi.</p>
+        <% } %>
+    </header>
+    <form class="srch-form" role="search" action="/search" method="GET">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input class="form-control" type="search" id="searchQuery" placeholder="Cerca notizie, eventi, squadre, campi…"
+               name="q" value="<%= query %>" aria-label="Cerca" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Cerca</button>
+    </form>
 
     <!-- Search Results -->
-    <section class="search-results py-5">
-        <div class="container-fluid px-4">
+    <section class="search-results">
+        <div>
             <div id="results-container">
                 <% if (typeof error !== 'undefined' && error) { %>
                     <div class="text-center py-5">
@@ -260,8 +243,7 @@
             </div>
         </div>
     </section>
-
-
+    </main>
 
     <%- include('partials/footer') %>
     <script src="/assets/scripts/scroll-reveal.js"></script>

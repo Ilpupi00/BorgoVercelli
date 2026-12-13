@@ -1,0 +1,32 @@
+/* Pagina Prenotazione — elenco campi */
+.pren-list { display: grid; gap: 24px; }
+.pren-card {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl);
+  overflow: hidden; box-shadow: var(--ui-shadow-sm);
+}
+.pren-media { position: relative; min-height: 320px; background: var(--ui-surface-2); }
+.pren-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pren-stato { position: absolute; top: 16px; left: 16px; box-shadow: var(--ui-shadow-sm); }
+.pren-count { position: absolute; bottom: 16px; left: 16px; background: rgba(0, 0, 0, .5); color: #fff; border: 0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pren-body { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.pren-title { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.pren-desc { color: var(--ui-muted); margin: 0; }
+.pren-features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pren-features li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
+.pren-features li i { color: var(--ui-primary); }
+.pren-features li.is-off { color: var(--ui-subtle); }
+.pren-features li.is-off i { color: var(--ui-subtle); }
+.pren-orari { border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 16px; background: var(--ui-surface-2); }
+.pren-orari-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.pren-orari-head .form-control { width: auto; min-width: 160px; }
+.pren-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; }
+.pren-slots .badge { border: 1px solid transparent !important; padding: 8px 12px !important; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pren-slots:empty::before { content: "Nessun orario libero in questa data."; color: var(--ui-muted); font-size: 14px; }
+.pren-body .btn-prenota { align-self: flex-start; margin-top: auto; }
+@media (max-width: 767.98px) {
+  .pren-card { grid-template-columns: 1fr; }
+  .pren-media { min-height: 220px; }
+  .pren-body { padding: 20px; }
+  .pren-body .btn-prenota { align-self: stretch; }
+}

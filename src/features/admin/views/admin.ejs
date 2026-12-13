@@ -9,10 +9,7 @@
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link rel="stylesheet" href="/assets/styles/Admin.css">
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.0">
-    <link rel="stylesheet" href="/assets/styles/Footer.css">
-    <link rel="stylesheet" href="/assets/styles/theme-admin.css?v=2.1">
     <!-- HARD OVERRIDE PER PAGINAZIONE SICURA -->
     <style>
         :root[data-theme="dark"] .pagination .page-item.active .page-link,
@@ -27,6 +24,8 @@
             font-weight: 800 !important;
         }
     </style>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=1">
 </head>
 <body>
 
@@ -44,7 +43,7 @@
                         <header class="admin-page-header slide-up">
                             <div class="admin-page-header-content">
                                 <h1>
-                                    <i class="bi bi-shield-check-fill"></i>
+                                    <i class="bi bi-shield-fill-check"></i>
                                     Pannello Amministratore
                                 </h1>
                                 <p class="admin-page-subtitle">Amministratore del Sistema</p>
@@ -81,19 +80,15 @@
                         </header>
 
                         <!-- Contenuto principale -->
-                        <article class="admin-content animate__animated animate__fadeInUp animate__delay-1s">
-                            <h2 class="mb-4 text-center">
-                                <i class="bi bi-gear-fill text-primary me-2"></i>
-                                Gestione del Sistema
-                            </h2>
+                        <article class="admin-dashboard">
 
                             <!-- Sezione Contenuti -->
                             <% if ([1, 2, 3, 5].includes(user.tipo_utente_id)) { %>
                             <section id="contenuti" class="row mb-5">
                                 <div class="col-12">
-                                    <h4 class="mb-3 text-primary">
-                                        <i class="bi bi-newspaper me-2"></i>Gestione Contenuti
-                                    </h4>
+                                    <h2 class="admin-dash-title">
+                                        Contenuti
+                                    </h2>
                                 </div>
                                 <!-- Prima riga: 3 card -->
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
@@ -189,9 +184,9 @@
                             <% if (user.tipo_utente_id === 1) { %>
                             <section id="utenti" class="row mb-5 reveal reveal--fade-up">
                                 <div class="col-12">
-                                    <h4 class="mb-3 text-primary">
-                                        <i class="bi bi-users me-2"></i>Gestione Utenti
-                                    </h4>
+                                    <h2 class="admin-dash-title">
+                                        Utenti
+                                    </h2>
                                 </div>
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 mb-3">
                                     <div class="card action-card h-100">
@@ -219,9 +214,9 @@
                             <!-- Sezione Strumenti -->
                             <section id="strumenti" class="row">
                                 <div class="col-12">
-                                    <h4 class="mb-3 text-primary">
-                                        <i class="bi bi-tools me-2"></i>Strumenti e Statistiche
-                                    </h4>
+                                    <h2 class="admin-dash-title">
+                                        Strumenti
+                                    </h2>
                                 </div>
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
                                     <div class="card action-card h-100">

@@ -575,22 +575,141 @@ exports.updatePrenotazione = async (
 };
 
 /**
- * Elimina una prenotazione per ID
+ * Elimina una prenotazione per ID spostandola nel cestino (PRENOTAZIONI_CESTINO).
+ * Un'unica istruzione: la riga esce da PRENOTAZIONI ed entra nel cestino
+ * insieme, quindi non può andare persa a metà.
  * @async
  * @param {number} id - ID della prenotazione
+ * @param {number|null} [eliminataDa=null] - ID dell'utente che elimina
  * @returns {Promise<Object>} { success: true, changes }
  * @throws {Error} In caso di errore DB
  */
-exports.deletePrenotazione = async (id) => {
+exports.deletePrenotazione = async (id, eliminataDa = null) => {
   return new Promise((resolve, reject) => {
     db.run(
-      `DELETE FROM PRENOTAZIONI WHERE id = ?`,
-      [id],
+      `WITH rimossa AS (
+         DELETE FROM PRENOTAZIONI WHERE id = ? RETURNING *
+       )
+       INSERT INTO PRENOTAZIONI_CESTINO (prenotazione_id, dati, eliminata_da)
+       SELECT rimossa.id, to_jsonb(rimossa), ? FROM rimossa`,
+      [id, eliminataDa],
       function (err, result) {
         if (err) return reject(err);
         const changes =
           result && typeof result.rowCount === "number" ? result.rowCount : 0;
         resolve({ success: true, changes });
+      },
+    );
+  });
+};
+
+/** Giorni di permanenza nel cestino prima della cancellazione definitiva. */
+exports.CESTINO_RETENTION_DAYS = 30;
+
+/**
+ * Elenco del cestino, dal più recente. Non restituisce codice fiscale né
+ * documento: per decidere se ripristinare bastano campo, data, orario e utente.
+ * @returns {Promise<Array>}
+ */
+exports.getCestino = async () => {
+  return new Promise((resolve, reject) => {
+    db.all(
+      `SELECT c.id,
+              c.prenotazione_id,
+              c.eliminata_il,
+              c.eliminata_il + (?::int * INTERVAL '1 day') AS scade_il,
+              c.dati->>'data_prenotazione' AS data_prenotazione,
+              c.dati->>'ora_inizio' AS ora_inizio,
+              c.dati->>'ora_fine' AS ora_fine,
+              c.dati->>'stato' AS stato,
+              c.dati->>'tipo_attivita' AS tipo_attivita,
+              ca.nome AS campo_nome,
+              TRIM(CONCAT(u.nome, ' ', u.cognome)) AS utente_nome,
+              TRIM(CONCAT(e.nome, ' ', e.cognome)) AS eliminata_da_nome
+         FROM PRENOTAZIONI_CESTINO c
+         LEFT JOIN CAMPI ca ON ca.id = (c.dati->>'campo_id')::int
+         LEFT JOIN UTENTI u ON u.id = (c.dati->>'utente_id')::int
+         LEFT JOIN UTENTI e ON e.id = c.eliminata_da
+        ORDER BY c.eliminata_il DESC`,
+      [exports.CESTINO_RETENTION_DAYS],
+      (err, rows) => (err ? reject(err) : resolve(rows || [])),
+    );
+  });
+};
+
+/**
+ * Ripristina una prenotazione dal cestino con lo stesso ID di prima.
+ * Se nel frattempo lo stesso orario è stato prenotato, il vincolo
+ * prenotazioni_no_overlap rifiuta l'inserimento (errore 23P01) e il
+ * cestino resta com'era.
+ * @param {number} id - ID della riga nel cestino
+ * @returns {Promise<{ success: boolean, prenotazioneId?: number }>}
+ */
+exports.ripristinaDalCestino = async (id) => {
+  return new Promise((resolve, reject) => {
+    db.run(
+      `WITH ripristinata AS (
+         INSERT INTO PRENOTAZIONI
+         SELECT (jsonb_populate_record(NULL::PRENOTAZIONI, c.dati)).*
+           FROM PRENOTAZIONI_CESTINO c
+          WHERE c.id = ?
+         RETURNING id
+       )
+       DELETE FROM PRENOTAZIONI_CESTINO
+        WHERE id = ? AND EXISTS (SELECT 1 FROM ripristinata)
+       RETURNING prenotazione_id`,
+      [id, id],
+      function (err, result) {
+        if (err) return reject(err);
+        const row = result && result.rows && result.rows[0];
+        resolve(
+          row
+            ? { success: true, prenotazioneId: row.prenotazione_id }
+            : { success: false },
+        );
+      },
+    );
+  });
+};
+
+/**
+ * Elimina definitivamente una riga del cestino.
+ * @param {number} id - ID della riga nel cestino
+ * @returns {Promise<{ success: boolean, changes: number }>}
+ */
+exports.eliminaDalCestino = async (id) => {
+  return new Promise((resolve, reject) => {
+    db.run(
+      `DELETE FROM PRENOTAZIONI_CESTINO WHERE id = ?`,
+      [id],
+      function (err, result) {
+        if (err) return reject(err);
+        const changes =
+          result && typeof result.rowCount === "number" ? result.rowCount : 0;
+        resolve({ success: changes > 0, changes });
+      },
+    );
+  });
+};
+
+/**
+ * Cancella definitivamente le righe nel cestino da più di `days` giorni.
+ * @param {number} [days=30]
+ * @returns {Promise<{ deleted: number }>}
+ */
+exports.purgeCestino = async (days = exports.CESTINO_RETENTION_DAYS) => {
+  const giorni = Number.parseInt(days, 10) > 0 ? Number.parseInt(days, 10) : 30;
+  return new Promise((resolve, reject) => {
+    db.run(
+      `DELETE FROM PRENOTAZIONI_CESTINO
+        WHERE eliminata_il <= NOW() - (?::int * INTERVAL '1 day')`,
+      [giorni],
+      function (err, result) {
+        if (err) return reject(err);
+        resolve({
+          deleted:
+            result && typeof result.rowCount === "number" ? result.rowCount : 0,
+        });
       },
     );
   });

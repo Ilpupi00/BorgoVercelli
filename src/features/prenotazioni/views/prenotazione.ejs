@@ -9,114 +9,79 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
-    <link rel="stylesheet" href="/assets/styles/Navbar.css">
-    <link rel="stylesheet" href="/assets/styles/Footer.css">
-    <link rel="stylesheet" href="/assets/styles/Prenotazione.css">
     <link rel="stylesheet" href="/assets/styles/modalPrenotazione.css">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script>
         window.TURNSTILE_SITE_KEY = "<%= typeof turnstileSiteKey !== 'undefined' ? turnstileSiteKey : '1x00000000000000000000AA' %>";
     </script>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=1">
 </head>
 <body>
     <%- include('partials/navbar') %>
-    <div id="page">
+    <main id="page" class="ui-wrap">
+        <header class="ui-page-head">
+            <h1>Prenota un campo</h1>
+            <p>Scegli il campo, controlla gli orari liberi e invia la richiesta: ti arriva un'email per confermarla.</p>
+        </header>
         <% if (campi.length === 0) { %>
-            <div class="alert alert-warning">Nessun campo disponibile al momento.</div>
+            <p class="ui-empty">Nessun campo disponibile al momento.</p>
         <% } else { %>
+            <div class="pren-list">
             <% campi.forEach(campo => { %>
                 <%
-                let imgSrc = '/assets/images/Campo.png';
-                if (campo.immagini && campo.immagini.length > 0) {
-                    if (campo.immagini[0].url.startsWith('/Sito/Immagini')) {
-                        imgSrc = campo.immagini[0].url;
-                    } else {
-                        imgSrc = '/uploads/' + campo.immagini[0].url.replace(/^\/+/, '');
+                const srcImmagine = (url) => (url.startsWith('/Sito/Immagini') || url.startsWith('/uploads')) ? url : '/uploads/' + url.replace(/^\/+/, '');
+                const immagini = (campo.immagini && Array.isArray(campo.immagini) && campo.immagini.length) ? campo.immagini.map(img => srcImmagine(img.url)) : ['/assets/images/Campo.png'];
+                const orari = orariDisponibili[campo.id] || [];
+                const now = new Date();
+                const filteredOrari = orari.filter(o => {
+                    if (typeof o.prenotato !== 'undefined' && o.prenotato) return false;
+                    const orarioDate = new Date(oggi + 'T' + o.inizio);
+                    if (oggi === now.toISOString().slice(0,10)) {
+                        return (orarioDate.getTime() - now.getTime()) >= 2 * 60 * 60 * 1000;
                     }
-                }
-                let immaginiHtml = '';
-                let numImmagini = (campo.immagini && Array.isArray(campo.immagini)) ? campo.immagini.length : 0;
-                if (numImmagini > 0) {
-                    immaginiHtml = campo.immagini.map(img => {
-                        let src = img.url;
-                        if (src.startsWith('/Sito/Immagini')) {
-                        } else if (src.startsWith('/uploads')) {
-                        } else {
-                            src = '/uploads/' + src.replace(/^\/+/, '');
-                        }
-                        return `<img src="${src}" alt="Campo" class="img-fluid w-100 mb-2 rounded">`;
-                    }).join('');
-                } else {
-                    immaginiHtml = `<img src="/assets/images/Campo.png" alt="Campo" class="img-fluid w-100 mb-2 rounded">`;
-                }
+                    return true;
+                });
                 %>
-                <section class="campo-prenotazione reveal reveal--fade-up">
-                    <div class="container py-5">
-                        <div class="row align-items-center">
-                            <div class="col-lg-5 col-md-6 mb-4 mb-md-0">
-                                <div class="campo-img position-relative overflow-hidden rounded-lg shadow-lg">
-                                    <%- immaginiHtml %>
-                                    <div class="campo-overlay d-flex align-items-center justify-content-center">
-                                        <span class="badge bg-primary px-3 py-2 fs-6"><%= campo.attivo ? 'Disponibile' : 'Non disponibile' %></span>
-                                    </div>
-                                </div>
+                <article class="pren-card reveal reveal--fade-up">
+                    <div class="pren-media">
+                        <img src="<%= immagini[0] %>" alt="Foto del campo <%= campo.nome || campo.tipo %>" onerror="this.onerror=null; this.src='/assets/images/Campo.png';">
+                        <span class="ui-chip <%= campo.attivo ? 'is-success' : 'is-danger' %> pren-stato"><%= campo.attivo ? 'Disponibile' : 'Non disponibile' %></span>
+                        <% if (immagini.length > 1) { %><span class="ui-chip pren-count"><i class="bi bi-images" aria-hidden="true"></i> <%= immagini.length %> foto</span><% } %>
+                    </div>
+                    <div class="pren-body">
+                        <h2 class="pren-title"><%= campo.nome || campo.tipo %></h2>
+                        <p class="pren-desc"><%= campo.descrizione || 'Nessuna descrizione' %></p>
+                        <ul class="pren-features">
+                            <li><i class="bi bi-patch-check" aria-hidden="true"></i><%= campo.tipo_superficie ? campo.tipo_superficie : 'Erba sintetica' %></li>
+                            <li class="<%= campo.illuminazione ? '' : 'is-off' %>"><i class="bi bi-lightbulb" aria-hidden="true"></i><%= campo.illuminazione ? 'Illuminazione' : 'Senza illuminazione' %></li>
+                            <li class="<%= campo.docce ? '' : 'is-off' %>"><i class="bi bi-droplet" aria-hidden="true"></i><%= campo.docce ? 'Docce' : 'Senza docce' %></li>
+                            <li class="<%= campo.spogliatoi ? '' : 'is-off' %>"><i class="bi bi-door-open" aria-hidden="true"></i><%= campo.spogliatoi ? 'Spogliatoi' : 'Senza spogliatoi' %></li>
+                            <li><i class="bi bi-p-circle" aria-hidden="true"></i>Parcheggio</li>
+                        </ul>
+                        <div class="pren-orari">
+                            <div class="pren-orari-head">
+                                <span>Orari liberi il</span>
+                                <form onsubmit="return false;" data-campo-id="<%= campo.id %>">
+                                    <label for="data_orari_<%= campo.id %>" class="visually-hidden">Seleziona data</label>
+                                    <input type="date" class="form-control form-control-sm input-orari-campo" id="data_orari_<%= campo.id %>" value="<%= oggi %>" data-campo-id="<%= campo.id %>">
+                                </form>
                             </div>
-                            <div class="col-lg-7 col-md-6">
-                                <div class="campo-dettagli bg-light p-4 rounded-lg shadow-sm">
-                                    <h2 class="campo-tipo fw-bold text-primary mb-3 overflow-hidden"><%= campo.nome || campo.tipo %></h2>
-                                    <div class="campo-features mb-4">
-                                        <div class="row g-3">
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center">
-                                                <i class="bi bi-patch-check me-2 text-success"></i>
-                                                <span><%= campo.tipo_superficie ? campo.tipo_superficie : 'Erba sintetica' %></span>
-                                            </div></div>
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center"><i class="bi bi-lightbulb me-2 text-warning"></i><span><%= campo.illuminazione ? 'Illuminazione' : 'No illuminazione' %></span></div></div>
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center"><i class="bi bi-droplet me-2 text-info"></i><span><%= campo.docce? 'Docce' : 'No docce' %></span></div></div>
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center"><i class="bi bi-door-open me-2 text-secondary"></i><span><%= campo.spogliatoi ? 'Spogliatoi' : 'No spogliatoi' %></span></div></div>
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center"><i class="bi bi-p-circle me-2 text-primary"></i><span>Parcheggio</span></div></div>
-                                            <div class="col-6 col-md-4"><div class="feature-item d-flex align-items-center"><i class="bi bi-calendar3 me-2 text-danger"></i><span>Disponibilità</span></div></div>
-                                        </div>
-                                    </div>
-                                    <p class="campo-descrizione mb-4"><%= campo.descrizione || 'Nessuna descrizione' %></p>
-                                    <div class="d-flex flex-column flex-md-row gap-3 mt-4">
-                                        <button class="btn btn-primary btn-outline-light rounded-pill px-4 py-2 btn-prenota d-flex align-items-center justify-content-center" data-campo-id="<%= campo.id %>">
-                                            <i class="bi bi-calendar-check me-2"></i>
-                                            Prenota ora
-                                        </button>
-                                    </div>
-                                    <div class="mt-4 d-flex align-items-center gap-3">
-                                        <p class="mb-1"><strong>Orari disponibili per</strong></p>
-                                        <form class="d-flex align-items-center ms-3" onsubmit="return false;" data-campo-id="<%= campo.id %>">
-                                            <label for="data_orari_<%= campo.id %>" class="visually-hidden">Seleziona data</label>
-                                            <input type="date" class="form-control form-control-sm input-orari-campo" id="data_orari_<%= campo.id %>" value="<%= oggi %>" style="width:140px;" data-campo-id="<%= campo.id %>">
-                                        </form>
-                                    </div>
-                                    <div class="d-flex flex-wrap gap-2 mt-2" id="orariDisponibili-<%= campo.id %>">
-                                        <% 
-                                        const orari = orariDisponibili[campo.id] || [];
-                                        const now = new Date();
-                                        const filteredOrari = orari.filter(o => {
-                                            if (typeof o.prenotato !== 'undefined' && o.prenotato) return false;
-                                            const [h, m] = o.inizio.split(":");
-                                            const orarioDate = new Date(oggi + 'T' + o.inizio);
-                                            if (oggi === now.toISOString().slice(0,10)) {
-                                                return (orarioDate.getTime() - now.getTime()) >= 2 * 60 * 60 * 1000;
-                                            }
-                                            return true;
-                                        });
-                                        %>
-                                        <% filteredOrari.forEach(o => { %>
-                                            <span class="badge bg-success text-light border p-2"><%= o.inizio %>-<%= o.fine %></span>
-                                        <% }); %>
-                                    </div>
-                                </div>
+                            <div class="pren-slots" id="orariDisponibili-<%= campo.id %>">
+                                <% filteredOrari.forEach(o => { %>
+                                    <span class="badge bg-success text-light border p-2"><%= String(o.inizio).slice(0, 5) %>–<%= String(o.fine).slice(0, 5) %></span>
+                                <% }); %>
                             </div>
                         </div>
+                        <button class="btn btn-primary btn-lg btn-prenota" data-campo-id="<%= campo.id %>">
+                            <i class="bi bi-calendar-check" aria-hidden="true"></i> Prenota questo campo
+                        </button>
                     </div>
-                </section>
+                </article>
             <% }); %>
+            </div>
         <% } %>
-    </div>
+    </main>
     <%- include('partials/footer') %>
     <script type="module">
         import Prenotazione from '/assets/scripts/components/Prenotazione.js';

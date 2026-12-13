@@ -746,17 +746,27 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
   }
 });
 
-// 7. Elimina prenotazione (id numerico)
-// Se la prenotazione è attiva o confermata, deve prima essere annullata
-router.delete("/prenotazioni/:id(\\d+)", isLoggedIn, async (req, res) => {
-  const id = req.params.id;
+// Elimina la propria prenotazione, oppure qualsiasi se si gestiscono i campi.
+const isOwnerOrCanManageCampi = async (req, res, next) => {
   try {
-    // Recupera la prenotazione per verificare lo stato
-    const prenotazione = await daoPrenotazione.getPrenotazioneById(id);
-
+    const prenotazione = await daoPrenotazione.getPrenotazioneById(req.params.id);
     if (!prenotazione) {
       return res.status(404).json({ error: "Prenotazione non trovata" });
     }
+    req.prenotazione = prenotazione;
+    if (String(prenotazione.utente_id) === String(req.user.id)) return next();
+    return canManageCampi(req, res, next);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+};
+
+// 7. Elimina prenotazione (id numerico): finisce nel cestino dell'admin
+// Se la prenotazione è attiva o confermata, deve prima essere annullata
+router.delete("/prenotazioni/:id(\\d+)", isLoggedIn, isOwnerOrCanManageCampi, async (req, res) => {
+  const id = req.params.id;
+  try {
+    const prenotazione = req.prenotazione;
 
     // Se la prenotazione è attiva (in_attesa o confermata), deve prima essere annullata
     if (
@@ -817,9 +827,9 @@ router.delete("/prenotazioni/:id(\\d+)", isLoggedIn, async (req, res) => {
     }
 
     // Ora elimina la prenotazione
-    const result = await daoPrenotazione.deletePrenotazione(id);
+    const result = await daoPrenotazione.deletePrenotazione(id, req.user.id);
     console.log(
-      `[DELETE PRENOTAZIONE] Prenotazione ${id} eliminata definitivamente`
+      `[DELETE PRENOTAZIONE] Prenotazione ${id} spostata nel cestino`
     );
     res.json({
       ...result,

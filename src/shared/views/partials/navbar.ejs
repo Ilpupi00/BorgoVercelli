@@ -1,93 +1,53 @@
-<nav class="navbar navbar-expand-lg bg-primary navbar-dark" id="navbar">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/homepage">
-      <img src="/assets/images/Logo.png" alt="Logo" class="navbar-logo d-inline-block align-text-top">
-    </a>
+<%
+  const _overHero = typeof navOverHero !== 'undefined' && navOverHero;
+  const _links = [
+    ['/homepage', 'Home'],
+    ['/squadre', 'Squadre'],
+    ['/galleria', 'Galleria'],
+    ['/societa', 'Società'],
+    ['/prenotazione', 'Prenotazione'],
+    ['/notizie/all', 'Notizie'],
+    ['/eventi', 'Eventi'],
+    ['/contatti', 'Contatti'],
+  ];
+%>
+<header class="ui-nav<%= _overHero ? ' is-over-hero' : '' %>" id="site-nav">
+  <div class="ui-wrap">
+    <nav class="ui-nav-in" aria-label="Menu principale">
+      <a class="ui-brand" href="/homepage">
+        <img src="/assets/images/Logo.png" alt="" class="navbar-logo" width="36" height="36">
+        <span>A.S.D. BorgoVercelli 2022</span>
+      </a>
 
-    <form class="modern-search-form d-flex me-auto mb-2 mb-lg-0 ms-4" role="search" action="/search" method="GET">
-      <div class="modern-search-wrapper">
-        <i class="bi bi-search search-icon" aria-hidden="true"></i>
-        <input class="modern-search-input" type="search" id="searchInput" placeholder="Cerca..." aria-label="Search" name="q" autocomplete="off">
-        <button class="modern-search-btn" type="submit" aria-label="Cerca">
-          <i class="bi bi-arrow-right" aria-hidden="true"></i>
-        </button>
+      <div class="collapse ui-nav-collapse" id="navbarSupportedContent">
+        <ul class="ui-nav-links">
+          <% _links.forEach(([href, label]) => { %>
+            <li><a class="ui-nav-link<%= currentPath === href ? ' active' : '' %>" href="<%= href %>"<%- currentPath === href ? ' aria-current="page"' : '' %>><%= label %></a></li>
+          <% }) %>
+        </ul>
+        <form class="ui-nav-search" role="search" action="/search" method="GET">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" id="searchInput" placeholder="Cerca…" aria-label="Cerca nel sito" name="q" autocomplete="off">
+        </form>
       </div>
-    </form>
 
-    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav mb-3 mb-lg-0 ms-auto align-items-center">
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/homepage' ? 'active' : '' %>" href="/homepage">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/squadre' ? 'active' : '' %>" href="/squadre">Squadre</a>
-        </li>
-        <!--<li class="nav-item">
-          <a class="nav-link <%= currentPath === '/campionato' ? 'active' : '' %>" href="/campionato">Campionato</a>
-        </li>-->
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/galleria' ? 'active' : '' %>" href="/galleria">Galleria</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/societa' ? 'active' : '' %>" href="/societa">Società</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/prenotazione' ? 'active' : '' %>" href="/prenotazione">Prenotazione</a>
-        </li>
-        <li class="nav-item dropdown">
-          <button class="nav-link dropdown-toggle text-align-center" id="navbarDropdownProfile" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Altro
-          </button>
-          <ul class="dropdown-menu" aria-labelledby="navbarDropdownProfile" style="z-index: 1050;">
-            <li><a class="dropdown-item" href="/notizie/all">Notizie</a></li>
-            <li><a class="dropdown-item" href="/eventi">Eventi</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="/contatti">Contatti</a></li>
-          </ul>
-        </li>
-      </ul>
-
-      <form class="d-flex ms-auto mt-3 mt-lg-0">
+      <div class="ui-nav-actions">
         <% if (typeof isLogged !== 'undefined' && isLogged) { %>
-          <a href="<%= (user && user.tipo_utente_id === 1) ? '/admin' : '/profilo' %>" class="text-light d-flex justify-content-center align-items-center" id="Profilo" title="Profilo">
-            <% const _navFoto = (typeof imageUrl !== 'undefined' && imageUrl) ? imageUrl : (user && user.foto_oauth ? user.foto_oauth : null); %>
+          <% const _navFoto = (typeof imageUrl !== 'undefined' && imageUrl) ? imageUrl : (user && user.foto_oauth ? user.foto_oauth : null); %>
+          <a href="<%= (user && user.tipo_utente_id === 1) ? '/admin' : '/profilo' %>" class="ui-icon-btn" id="Profilo" title="<%= (user && user.tipo_utente_id === 1) ? 'Pannello admin' : 'Profilo' %>" aria-label="<%= (user && user.tipo_utente_id === 1) ? 'Pannello admin' : 'Profilo' %>">
             <% if (_navFoto) { %>
-              <img src="<%= _navFoto %>" alt="Foto Profilo" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='inline-block';">
-              <i class="bi bi-person-circle" style="font-size: 1.8rem; display:none;"></i>
+              <img src="<%= _navFoto %>" alt="" class="ui-avatar" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('i'),{className:'bi bi-person'}));">
             <% } else { %>
-              <i class="bi bi-person-circle" style="font-size: 1.8rem;"></i>
+              <i class="bi bi-person" aria-hidden="true"></i>
             <% } %>
           </a>
         <% } else { %>
-          <a href="/login" class="btn btn-outline-light border-white d-flex align-items-center gap-2" id="Login">
-            <i class="bi bi-box-arrow-in-right"></i>
-            <span>Login</span>
-          </a>
+          <a href="/login" class="btn btn-dark btn-sm ui-nav-login" id="Login">Accedi</a>
         <% } %>
-      </form>
-    </div>
+        <button class="ui-icon-btn ui-burger" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Apri il menu">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
+    </nav>
   </div>
-</nav>
-
-<script>
-  // Ensure dropdown visual state resets when the menu is closed
-  (function () {
-    if (typeof bootstrap === 'undefined') return;
-    document.querySelectorAll('.navbar .dropdown').forEach(function (dd) {
-      dd.addEventListener('hidden.bs.dropdown', function (e) {
-        // Remove focus from toggle button
-        var toggle = dd.querySelector('[data-bs-toggle="dropdown"]');
-        if (toggle && typeof toggle.blur === 'function') toggle.blur();
-        // Remove focus/active classes from dropdown items
-        dd.querySelectorAll('.dropdown-item').forEach(function (it) {
-          it.classList.remove('active');
-          if (it.blur) it.blur();
-        });
-      });
-    });
-  })();
-</script>
+</header>
