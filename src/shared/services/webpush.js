@@ -52,11 +52,15 @@ if (isPlaceholderKey) {
  */
 async function loadSubscriptions() {
   try {
+    // Solo utenti esistenti e attivi: i sospesi tengono la subscription ma non ricevono
+    // nulla finché la sospensione non scade; orfani e bannati li rimuove cleanupInvalidSubscriptions
     const result = await db.query(
-      `SELECT id, user_id, endpoint, p256dh, auth, is_admin, created_at, updated_at 
-       FROM push_subscriptions 
-       WHERE error_count < 5
-       ORDER BY created_at DESC`
+      `SELECT ps.id, ps.user_id, ps.endpoint, ps.p256dh, ps.auth, ps.is_admin, ps.created_at, ps.updated_at
+       FROM push_subscriptions ps
+       JOIN utenti u ON u.id = ps.user_id
+       WHERE ps.error_count < 5
+         AND COALESCE(u.stato, 'attivo') = 'attivo'
+       ORDER BY ps.created_at DESC`
     );
 
     // Converti dal formato DB al formato web-push
@@ -677,7 +681,27 @@ async function cleanupFailedSubscriptions(maxErrors = 5) {
   }
 }
 
+/**
+ * Rimuove le subscription senza utente, di utenti che non esistono più o bannati.
+ * Quelle degli utenti sospesi restano: loadSubscriptions le salta finché sono sospesi.
+ * @returns {Promise<Number>} Numero di subscription rimosse
+ */
+async function cleanupInvalidSubscriptions() {
+  const result = await db.query(
+    `DELETE FROM push_subscriptions ps
+     WHERE ps.user_id IS NULL
+        OR NOT EXISTS (SELECT 1 FROM utenti u WHERE u.id = ps.user_id)
+        OR EXISTS (SELECT 1 FROM utenti u WHERE u.id = ps.user_id AND u.stato = 'bannato')
+     RETURNING ps.id`
+  );
+  if (result.rows.length > 0) {
+    console.log(`[WEBPUSH] 🧹 Rimosse ${result.rows.length} subscriptions orfane o di utenti bannati`);
+  }
+  return result.rows.length;
+}
+
 module.exports = {
+  cleanupInvalidSubscriptions,
   addSubscription,
   removeSubscription,
   sendNotificationToUsers,

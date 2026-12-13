@@ -418,9 +418,19 @@ const cleanupPrenotazioniScadute = async () => {
   }
 };
 
+const cleanupPushSubscriptions = async () => {
+  try {
+    await require("./shared/services/webpush").cleanupInvalidSubscriptions();
+  } catch (error) {
+    console.error("[AUTO-CLEANUP] Errore pulizia push subscriptions:", error);
+  }
+};
+
 if (process.env.NODE_ENV !== 'test') {
   setImmediate(cleanupPrenotazioniScadute);
   setInterval(cleanupPrenotazioniScadute, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
+  setImmediate(cleanupPushSubscriptions);
+  setInterval(cleanupPushSubscriptions, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
 }
 
 // ==================== MIDDLEWARE VARIABILI GLOBALI ====================

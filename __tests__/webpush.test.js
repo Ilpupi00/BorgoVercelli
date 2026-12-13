@@ -69,6 +69,14 @@ describe("Service: WebPush", () => {
       expect(subs[0].isAdmin).toBe(true);
     });
 
+    it("carica solo le subscription di utenti esistenti e attivi (sospesi esclusi)", async () => {
+      db.query.mockResolvedValue({ rows: [] });
+      await webpushService.loadSubscriptions();
+      const sql = db.query.mock.calls[0][0];
+      expect(sql).toMatch(/JOIN utenti u ON u\.id = ps\.user_id/);
+      expect(sql).toMatch(/COALESCE\(u\.stato, 'attivo'\) = 'attivo'/);
+    });
+
     it("should return empty array on failure", async () => {
       db.query.mockRejectedValue(new Error("DB Down"));
       const subs = await webpushService.loadSubscriptions();
@@ -194,6 +202,18 @@ describe("Service: WebPush", () => {
         "DELETE FROM push_subscriptions WHERE error_count >= $1 RETURNING id, endpoint",
         [5]
       );
+    });
+
+    it("cleanupInvalidSubscriptions rimuove orfane, utenti inesistenti e bannati", async () => {
+      db.query.mockResolvedValue({ rows: [{ id: 1 }, { id: 2 }, { id: 3 }] });
+      const removed = await webpushService.cleanupInvalidSubscriptions();
+      expect(removed).toBe(3);
+      const sql = db.query.mock.calls[0][0];
+      expect(sql).toMatch(/^DELETE FROM push_subscriptions/);
+      expect(sql).toMatch(/ps\.user_id IS NULL/);
+      expect(sql).toMatch(/NOT EXISTS \(SELECT 1 FROM utenti u WHERE u\.id = ps\.user_id\)/);
+      expect(sql).toMatch(/u\.stato = 'bannato'/);
+      expect(sql).not.toMatch(/sospeso/);
     });
 
     it("getSubscriptionByEndpoint responds accordingly", async () => {

@@ -710,6 +710,12 @@ exports.deleteUser = async function (userId) {
           if (err) rej(err); else res();
         });
       });
+      // In produzione la FK con ON DELETE CASCADE può mancare: la migrazione la aggiungeva a "users"
+      await new Promise((res, rej) => {
+        sqlite.run("DELETE FROM push_subscriptions WHERE user_id = ?", [userId], (err) => {
+          if (err) rej(err); else res();
+        });
+      });
 
       // 11. Infine, elimina l'utente
       await new Promise((res, rej) => {
