@@ -690,7 +690,91 @@ router.delete(
   }
 );
 
-// Route per eliminare una prenotazione
+// ==================== CESTINO PRENOTAZIONI (solo admin) ====================
+// Le prenotazioni eliminate restano qui 30 giorni, poi la pulizia automatica
+// le cancella. Contengono dati personali: solo l'amministratore (tipo 1).
+
+router.get(
+  "/admin/prenotazioni/cestino",
+  isLoggedIn,
+  isAdmin,
+  async (req, res) => {
+    try {
+      const elementi = await prenotazioniDao.getCestino();
+      res.json({
+        success: true,
+        retentionDays: prenotazioniDao.CESTINO_RETENTION_DAYS,
+        elementi,
+      });
+    } catch (err) {
+      console.error("Errore nel caricamento del cestino prenotazioni:", err);
+      res
+        .status(500)
+        .json({ success: false, error: "Errore interno del server" });
+    }
+  }
+);
+
+router.post(
+  "/admin/prenotazioni/cestino/:id(\\d+)/ripristina",
+  isLoggedIn,
+  isAdmin,
+  async (req, res) => {
+    try {
+      const result = await prenotazioniDao.ripristinaDalCestino(
+        Number(req.params.id)
+      );
+      if (!result.success) {
+        return res
+          .status(404)
+          .json({ success: false, error: "Elemento non trovato nel cestino" });
+      }
+      res.json({ success: true, prenotazioneId: result.prenotazioneId });
+    } catch (err) {
+      // 23P01: l'orario è stato prenotato da qualcun altro nel frattempo
+      // 23503: il campo o l'utente della prenotazione non esiste più
+      if (err && (err.code === "23P01" || err.code === "23503")) {
+        return res.status(409).json({
+          success: false,
+          error:
+            err.code === "23P01"
+              ? "L'orario è già occupato da un'altra prenotazione: non si può ripristinare."
+              : "Il campo o l'utente di questa prenotazione non esiste più.",
+        });
+      }
+      console.error("Errore nel ripristino dal cestino:", err);
+      res
+        .status(500)
+        .json({ success: false, error: "Errore interno del server" });
+    }
+  }
+);
+
+router.delete(
+  "/admin/prenotazioni/cestino/:id(\\d+)",
+  isLoggedIn,
+  isAdmin,
+  async (req, res) => {
+    try {
+      const result = await prenotazioniDao.eliminaDalCestino(
+        Number(req.params.id)
+      );
+      if (!result.success) {
+        return res
+          .status(404)
+          .json({ success: false, error: "Elemento non trovato nel cestino" });
+      }
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Errore nell'eliminazione definitiva dal cestino:", err);
+      res
+        .status(500)
+        .json({ success: false, error: "Errore interno del server" });
+    }
+  }
+);
+
+// Route per eliminare una prenotazione (finisce nel cestino)
 router.delete(
   "/admin/prenotazioni/:id",
   isLoggedIn,
@@ -698,7 +782,7 @@ router.delete(
   async (req, res) => {
     try {
       const id = req.params.id;
-      const result = await prenotazioniDao.deletePrenotazione(id);
+      const result = await prenotazioniDao.deletePrenotazione(id, req.user.id);
       if (result && result.success) {
         return res.json({
           success: true,

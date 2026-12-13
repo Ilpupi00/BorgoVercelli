@@ -5,15 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestione Prenotazioni - Admin</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <%- include('../../shared/views/partials/theme-includes') %>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
-    <link rel="stylesheet" href="/assets/styles/Admin.css">
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.0">
-    <link rel="stylesheet" href="/assets/styles/theme-admin.css">
     <!-- Styles specific for Gestione Prenotazioni -->
     <link rel="stylesheet" href="/assets/styles/GestionePrenotazione.css">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=1">
 </head>
 <body>
 
@@ -174,6 +173,44 @@
                             </div>
                         </div>
                                 </section>  
+                    <% if (user.tipo_utente_id === 1) { %>
+                    <section class="content-card cestino-card" id="cestinoPrenotazioni" aria-labelledby="cestinoTitolo">
+                        <div class="cestino-head">
+                            <div>
+                                <h2 class="section-title" id="cestinoTitolo"><i class="bi bi-trash3 me-2" aria-hidden="true"></i>Cestino <span class="badge badge-secondary" id="cestinoConteggio">0</span></h2>
+                                <p class="cestino-note">Le prenotazioni eliminate restano qui <strong>30 giorni</strong>, poi vengono cancellate per sempre. Puoi ripristinarle finché l'orario è ancora libero.</p>
+                            </div>
+                            <button type="button" class="btn btn-soft btn-sm" id="cestinoAggiorna"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Aggiorna</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table cestino-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Campo</th>
+                                        <th scope="col">Data e orario</th>
+                                        <th scope="col">Prenotata da</th>
+                                        <th scope="col">Eliminata</th>
+                                        <th scope="col">Si cancella il</th>
+                                        <th scope="col"><span class="visually-hidden">Azioni</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cestinoRighe"></tbody>
+                            </table>
+                        </div>
+                        <p class="cestino-vuoto" id="cestinoVuoto" hidden>Il cestino è vuoto.</p>
+                    </section>
+
+                    <dialog class="ui-dialog" id="cestinoDialog" aria-labelledby="cestinoDialogTitolo">
+                        <form method="dialog">
+                            <h2 class="h5" id="cestinoDialogTitolo"></h2>
+                            <p class="text-muted mb-4" id="cestinoDialogTesto"></p>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button class="btn btn-soft" value="annulla">Annulla</button>
+                                <button class="btn btn-primary" value="conferma" id="cestinoDialogConferma">Conferma</button>
+                            </div>
+                        </form>
+                    </dialog>
+                    <% } %>
                                 <section class="calendario-section calendario-center mt-4 reveal reveal--scale-up reveal--delay-4 py-4 container-fluid">
                                     <div class="section-header mb-4 text-center">
                                     <h2 class="section-title mb-3"><i class="bi bi-calendar3-event me-2"></i>Calendario Prenotazioni</h2>
@@ -361,12 +398,12 @@
         });
     </script>
     
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js">
-    <%- include('../../shared/views/partials/theme-includes') %></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
     <script src="/assets/scripts/components/AdminGlobal.js"></script>
     <script src="/assets/scripts/components/Admin.js"></script>
     <script src="/assets/scripts/components/AdminSidebar.js"></script>
     <script src="/assets/scripts/GestionePrenotazione.js"></script>
+    <script src="/assets/scripts/cestino-prenotazioni.js" defer></script>
 </body>
 </html>

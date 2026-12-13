@@ -9,40 +9,27 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css?v=2.0">
-    <link rel="stylesheet" href="/assets/styles/Notizie.css?v=2.0">
-    <link rel="stylesheet" href="/assets/styles/Navbar.css?v=2.0">
-    <link rel="stylesheet" href="/assets/styles/Footer.css?v=2.0">
-    <link rel="stylesheet" href="/assets/styles/theme-notizie.css?v=2.0">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/lista.css?v=1">
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <!-- Hero Section -->
-    <section class="hero-section bg-gradient-primay text-white py-5">
-        <div class="container-fluid px-4">
-            <div class="row justify-content-center">
-                <div class="col-12 col-md-8 col-lg-6 text-center">
-                        <h1 class="display-4 fw-bold mb-4 reveal reveal--text-mask">
-                            <i class="bi bi-newspaper me-3"></i>Notizie del Borgo
-                        </h1>
-                        <p class="lead fs-5 mb-0 reveal reveal--fade-up reveal--delay-1">
-                            Rimani aggiornato sulle ultime novità della nostra società
-                        </p>
-                </div>
-            </div>
-        </div>
-    </section>
+    <main class="ui-wrap lista-page">
+    <header class="ui-page-head">
+        <h1>Notizie</h1>
+        <p>Tutte le novità della società: risultati, iniziative e comunicazioni.</p>
+    </header>
 
-    <!-- Search and Filters Section -->
-    <section class="search-filters-section py-4 bg-light border-bottom">
-        <div class="container-fluid px-4">
+    <section class="search-filters-section ui-panel">
+        <div>
             <div class="row g-3 align-items-end reveal reveal--fade-up">
                                 <div class="col-12 col-md-4">
                     <label for="authorFilter" class="form-label fw-semibold">
                         <i class="fas fa-user me-2"></i>Autore
                     </label>
-                    <select class="form-select form-select-lg" id="authorFilter">
+                    <select class="form-select" id="authorFilter">
                         <option value="">Tutti gli autori</option>
                         <!-- Autori verranno popolati dinamicamente -->
                     </select>
@@ -51,7 +38,7 @@
                     <label for="dateFilter" class="form-label fw-semibold">
                         <i class="fas fa-calendar me-2"></i>Data
                     </label>
-                    <select class="form-select form-select-lg" id="dateFilter">
+                    <select class="form-select" id="dateFilter">
                         <option value="">Tutte le date</option>
                         <option value="oggi">Oggi</option>
                         <option value="settimana">Questa settimana</option>
@@ -61,7 +48,7 @@
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="d-grid">
-                        <button type="button" class="btn btn-outline-primary btn-lg" id="clearFilters">
+                        <button type="button" class="btn btn-soft" id="clearFilters">
                             <i class="fas fa-times me-2"></i>Pulisci filtri
                         </button>
                     </div>
@@ -71,8 +58,8 @@
     </section>
 
     <!-- News Grid -->
-    <section class="notizie-section py-5">
-        <div class="container-fluid px-4">
+    <section class="notizie-section">
+        <div>
             <!-- Loading Spinner -->
             <div id="loadingSpinner" class="text-center py-5 d-none">
                 <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
@@ -149,7 +136,8 @@
                 </button>
             </div>
         </div>
-    </section> 
+    </section>
+</main>
     <%- include('partials/footer') %>
 
     <!-- News Card Template (hidden) -->

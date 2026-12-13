@@ -1,0 +1,20 @@
+/* Profilo: allinea profilo-modern-additions.css al nuovo stile */
+
+:root[data-theme] .profile-modern-header, .profile-modern-header { background: var(--ui-surface) !important; color: var(--ui-text) !important; border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); box-shadow: var(--ui-shadow-sm) !important; }
+.profile-modern-header::before { background: radial-gradient(40rem 14rem at 50% -20%, var(--ui-primary-soft), transparent 70%); }
+.profile-modern-header::after { content: none; }
+.profile-modern-header h1, .profile-modern-header h2, .profile-modern-header .profile-name { color: var(--ui-text) !important; letter-spacing: -.03em; }
+.profile-modern-header .text-white, .profile-modern-header .text-white-50 { color: var(--ui-muted) !important; }
+
+:root[data-theme] .modern-card, .modern-card { background: var(--ui-surface) !important; color: var(--ui-text) !important; border: 1px solid var(--ui-border) !important; border-radius: var(--ui-r-lg); box-shadow: none; }
+.modern-card:hover { transform: none; animation: none; box-shadow: var(--ui-shadow-sm); }
+
+:root[data-theme] .modern-card-header, .modern-card-header, .modern-card-header.green-gradient, .modern-card-header.info-gradient, .modern-card-header.warning-gradient {
+  background: none !important; color: var(--ui-text) !important; box-shadow: none; border-bottom: 1px solid var(--ui-border) !important; padding: 16px 20px;
+}
+.modern-card-header:hover, .modern-card-header:focus { color: var(--ui-text) !important; }
+.modern-card-header h5 { font-size: 16px; color: var(--ui-text); }
+.modern-card-header > i, .modern-card-header h5 > i { color: var(--ui-primary); }
+.modern-card-header.green-gradient > i, .modern-card-header.green-gradient h5 > i { color: var(--ui-accent); }
+.modern-card-header.warning-gradient > i, .modern-card-header.warning-gradient h5 > i { color: var(--ui-warning); }
+.modern-card-body { background: none; padding: 20px; }

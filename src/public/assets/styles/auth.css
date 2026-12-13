@@ -1,0 +1,38 @@
+/* Pagine di accesso: login, registrazione, recupero e reset password */
+body.login-page { min-height: 100vh; background:
+  radial-gradient(60rem 30rem at 10% -10%, var(--ui-primary-soft), transparent 60%),
+  radial-gradient(50rem 30rem at 110% 110%, var(--ui-accent-soft), transparent 60%),
+  var(--ui-bg) !important; }
+body.login-page > main.container { min-height: 100vh; height: auto !important; padding-block: 32px; }
+.login-card { width: 100%; max-width: 440px; padding: 36px !important; background: var(--ui-surface); border: 1px solid var(--ui-border) !important; border-radius: var(--ui-r-xl) !important; box-shadow: var(--ui-shadow-lg) !important; }
+.row .login-card, .login-card:has(.row) { max-width: 560px; }
+.login-card .brand-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 26px; }
+.login-card .title { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 4px; color: var(--ui-text); }
+.login-card .subtitle { color: var(--ui-muted) !important; font-size: 15px; }
+.login-card .form-label { font-size: 13px; font-weight: 600; color: var(--ui-text); }
+.login-card .input-group-icon .input-group-text { background: var(--ui-surface-2); border-color: var(--ui-border-strong); color: var(--ui-subtle); border-radius: var(--ui-r) 0 0 var(--ui-r); }
+.login-card .input-group-icon .form-control { border-left: 0; }
+.login-card .input-group-icon .btn-toggle-pw { border-color: var(--ui-border-strong); color: var(--ui-muted); background: var(--ui-surface); border-radius: 0 var(--ui-r) var(--ui-r) 0 !important; }
+.login-card .btn-login, .login-card button[type="submit"].btn-primary { min-height: 48px; font-weight: 600; }
+.login-card .forgot-link, .login-card .auth-footer a { color: var(--ui-primary); text-decoration: none; font-weight: 600; }
+.login-card .forgot-link:hover, .login-card .auth-footer a:hover { text-decoration: underline; }
+.login-card .btn-social { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; border-radius: 999px; font-weight: 600; background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-border-strong); }
+.login-card .btn-social:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.login-card .divider-wrapper { display: flex; align-items: center; gap: 12px; }
+.login-card .divider-line { flex: 1; height: 1px; background: var(--ui-border); }
+.login-card .divider-text { font-size: 12px; color: var(--ui-subtle); text-transform: uppercase; letter-spacing: .08em; }
+.login-card .password-requirements { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ui-muted); }
+.login-card .password-requirements .req-item { display: flex; align-items: center; gap: 6px; }
+.login-card .password-requirements .req-item.satisfied, .login-card .password-requirements .req-item.satisfied i { color: var(--ui-success); }
+.login-card .progress { height: 6px; border-radius: 999px; background: var(--ui-surface-2); }
+.login-card .btn-close { opacity: .5; }
+:root[data-theme="dark"] .login-card .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+.privacy-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 15, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.privacy-modal { max-width: 460px; width: 100%; padding: 32px; text-align: center; background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); box-shadow: var(--ui-shadow-lg); }
+.privacy-modal-icon { font-size: 36px; color: var(--ui-primary); }
+.privacy-modal h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.privacy-modal p { color: var(--ui-muted); line-height: 1.6; }
+.privacy-modal a { color: var(--ui-primary); }
+.privacy-modal .btn-accept { min-height: 46px; padding-inline: 28px; border: 0; border-radius: 999px; background: var(--ui-primary); color: var(--ui-on-primary); font-weight: 600; }
+.privacy-modal .btn-accept:hover { background: var(--ui-primary-600); }
+@media (max-width: 575.98px) { .login-card { padding: 24px !important; } }

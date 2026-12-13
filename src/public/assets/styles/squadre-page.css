@@ -1,0 +1,36 @@
+/* Pagina Squadre */
+.sq-page { padding-top: 24px; padding-bottom: 72px; }
+.sq-head { display: flex; align-items: center; gap: 32px; margin-bottom: 32px; }
+.sq-crest { flex: 0 0 auto; width: 160px; height: 160px; border-radius: var(--ui-r-xl); background: var(--ui-surface); border: 1px solid var(--ui-border); box-shadow: var(--ui-shadow-sm); display: grid; place-items: center; overflow: hidden; }
+.sq-crest img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+.sq-head-text { display: grid; gap: 12px; min-width: 0; flex: 1; }
+.sq-head-text h1 { font-size: clamp(30px, 4.5vw, 48px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; margin: 0; }
+.sq-pickers { display: flex; flex-wrap: wrap; gap: 12px; }
+.sq-pickers .form-select { width: auto; min-width: 220px; }
+.sq-sub { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.sq-roster { padding: 0; overflow: hidden; }
+.sq-roster-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 20px 16px; }
+.sq-search { position: relative; display: flex; align-items: center; gap: 8px; width: min(360px, 100%); }
+.sq-search > i { position: absolute; left: 14px; color: var(--ui-subtle); pointer-events: none; }
+.sq-search .form-control { padding-left: 38px; }
+.sq-search .btn { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; }
+#resultsContainer:not(:empty) { padding: 0 20px 12px; color: var(--ui-muted); font-size: 14px; }
+.sq-roster .table { --bs-table-bg: transparent; }
+.sq-roster .table thead th { padding-left: 20px; }
+.sq-roster .table td { padding-top: 10px; padding-bottom: 10px; }
+.sq-roster .table td:first-child, .sq-roster .table th:first-child { padding-left: 20px; }
+.sq-roster .fa-user-circle { color: var(--ui-subtle) !important; font-size: 28px; }
+.position-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-text); }
+.position-portiere { background: rgba(217, 119, 6, .14); color: #b45309; }
+.position-difensore { background: var(--ui-primary-soft); color: var(--ui-primary); }
+.position-centrocampista { background: rgba(26, 166, 82, .14); color: #15803d; }
+.position-attaccante { background: rgba(220, 38, 38, .12); color: #dc2626; }
+:root[data-theme="dark"] .position-portiere { color: #fbbf24; }
+:root[data-theme="dark"] .position-centrocampista { color: #4ade80; }
+:root[data-theme="dark"] .position-attaccante { color: #f87171; }
+@media (max-width: 767.98px) {
+  .sq-head { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .sq-crest { width: 112px; height: 112px; }
+  .sq-pickers .form-select { flex: 1 1 160px; min-width: 0; }
+}
+.sq-head-text .ui-eyebrow { justify-self: start; }

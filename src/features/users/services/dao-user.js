@@ -594,10 +594,20 @@ exports.deleteUser = async function (userId) {
         );
       });
 
-      // 2. Elimina prenotazioni dell'utente
+      // 2. Elimina prenotazioni dell'utente (anche quelle nel cestino)
       await new Promise((res, rej) => {
         sqlite.run(
           "DELETE FROM PRENOTAZIONI WHERE utente_id = ?",
+          [userId],
+          (err) => {
+            if (err) rej(err);
+            else res();
+          }
+        );
+      });
+      await new Promise((res, rej) => {
+        sqlite.run(
+          "DELETE FROM PRENOTAZIONI_CESTINO WHERE (dati->>'utente_id')::int = ?",
           [userId],
           (err) => {
             if (err) rej(err);

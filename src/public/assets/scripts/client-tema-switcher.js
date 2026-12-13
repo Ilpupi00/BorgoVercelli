@@ -22,94 +22,22 @@ class TemaSwitcher {
 
     async init() {
         try {
-            await this.bootstrapPreferredTheme();
-
-            // Carica la lista temi dal server senza bloccare il primo paint.
-            await this.caricaTemiPredefiniti();
-
-            // Se era un tema custom, riprova ora che la lista è disponibile.
-            await this.bootstrapPreferredTheme();
-
-            // Assicurati che data-theme sia già impostato (è già fatto inline, ma per sicurezza)
-            document.documentElement.setAttribute('data-theme', this.temaAttuale);
-            document.documentElement.style.colorScheme = this.temaAttuale === 'dark' ? 'dark' : 'light';
-
-            // Event listeners per il dropdown navbar
+            // Listener subito: un click prima che la lista temi sia arrivata non va perso,
+            // loadTema() aspetta la lista da sola.
             this.setupEventListeners();
-
-            // Aggiorna l'UI (badge attivo nel dropdown)
             this.updateUIElements();
+            this.syncThemeStorage(this.temaAttuale);
+
+            this.temiPronti = this.caricaTemiPredefiniti();
+            await this.temiPronti;
 
             // Polling in background solo per utenti non loggati (cambio tema globale admin)
             if (!this.isLoggedIn) {
                 this.observeServerChanges();
             }
-
-            console.log(`[TemaSwitcher] ✅ Inizializzato con tema: ${this.temaAttuale}`);
         } catch (err) {
             console.error('[TemaSwitcher] Errore inizializzazione:', err);
         }
-    }
-
-    /**
-     * Legge la preferenza del browser e la applica se differisce dal tema server.
-     */
-    async bootstrapPreferredTheme() {
-        const VALID_THEMES = ['light', 'dark', 'sport', 'nature'];
-        const preferredTheme = this.getPreferredTheme();
-
-        // Temi predefiniti semplici: applicabili subito senza fetch
-        if (VALID_THEMES.includes(preferredTheme)) {
-            this.temaAttuale = preferredTheme;
-            document.documentElement.setAttribute('data-theme', preferredTheme);
-            document.documentElement.style.colorScheme = preferredTheme === 'dark' ? 'dark' : 'light';
-            window.__BORGO_TEMA = preferredTheme;
-            this.syncThemeStorage(preferredTheme);
-            return;
-        }
-
-        if (preferredTheme && preferredTheme !== this.temaAttuale && this.temiPredefiniti[preferredTheme]) {
-            await this.loadTema(preferredTheme);
-            return;
-        }
-
-        if (preferredTheme) {
-            this.temaAttuale = preferredTheme;
-            document.documentElement.setAttribute('data-theme', preferredTheme);
-            document.documentElement.style.colorScheme = preferredTheme === 'dark' ? 'dark' : 'light';
-            window.__BORGO_TEMA = preferredTheme;
-            this.syncThemeStorage(preferredTheme);
-        }
-    }
-
-    /**
-     * Calcola il tema preferito dal browser, compatibile con la vecchia chiave localStorage.
-     */
-    getPreferredTheme() {
-        const VALID_THEMES = ['light', 'dark', 'sport', 'nature'];
-        try {
-            const saved = localStorage.getItem('site-theme-preference');
-            if (saved && VALID_THEMES.includes(saved)) {
-                return saved;
-            }
-            if (saved === 'auto') {
-                return this.getSystemTheme();
-            }
-        } catch (err) {
-            // ignore storage errors and use server theme
-        }
-
-        return this.temaServer;
-    }
-
-    /**
-     * Restituisce il tema di sistema effettivo.
-     */
-    getSystemTheme() {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-        }
-        return 'light';
     }
 
     /**
@@ -150,13 +78,14 @@ class TemaSwitcher {
         if (!temaId || temaId === this.temaAttuale) return;
 
         const THEME_BG = {
-            'light':  '#ffffff',
-            'dark':   '#0f1117',
-            'sport':  '#F8F9FC',
-            'nature': '#F7FEF9'
+            'light':  '#f6f7f9',
+            'dark':   '#07090e',
+            'sport':  '#f6f7fb',
+            'nature': '#f6faf7'
         };
 
         try {
+            if (this.temiPronti) await this.temiPronti;
             let applicato = false;
 
             // Prova prima temi predefiniti (in memoria, niente fetch)
@@ -183,6 +112,7 @@ class TemaSwitcher {
             // Aggiorna stato interno
             this.temaAttuale = temaId;
             document.documentElement.setAttribute('data-theme', temaId);
+            document.documentElement.setAttribute('data-bs-theme', temaId === 'dark' ? 'dark' : 'light');
             document.documentElement.style.colorScheme = temaId === 'dark' ? 'dark' : 'light';
             // Aggiorna il background immediatamente per evitare flash
             const bg = THEME_BG[temaId];
@@ -376,7 +306,7 @@ class TemaSwitcher {
     }
 }
 
-// Inizializza appena il DOM è pronto
-document.addEventListener('DOMContentLoaded', () => {
+// Inizializza appena il DOM è pronto (lo script è caricato con defer)
+if (!window.temaSwitcher) {
     window.temaSwitcher = new TemaSwitcher();
-});
+}

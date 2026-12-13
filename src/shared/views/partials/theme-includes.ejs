@@ -1,8 +1,7 @@
-<%
-  // Questo partial deve essere incluso UNA SOLA VOLTA nel <head>.
-  // Usa un flag EJS per prevenire iniezioni duplicate sulla stessa pagina.
-  if (typeof locals._themeIncluded === 'undefined') {
-    locals._themeIncluded = true;
+<%#
+  Includere UNA SOLA VOLTA nel <head>, dopo il CSS di Bootstrap.
+  Un flag su locals non basta: EJS passa all'include una copia dei locals.
+  Il test __tests__/theme-includes.test.js controlla che ogni view lo includa al massimo una volta.
 %>
 <!-- ======================== SISTEMA TEMI ======================== -->
 
@@ -10,32 +9,23 @@
 <script>
   (function() {
     var temaServer = '<%= typeof temaId !== "undefined" ? temaId : "light" %>';
-    var VALID_THEMES = ['light', 'dark', 'sport', 'nature'];
     var THEME_BG = {
-      'light':  '#ffffff',
-      'dark':   '#0f1117',
-      'sport':  '#F8F9FC',
-      'nature': '#F7FEF9'
+      'light':  '#f6f7f9',
+      'dark':   '#07090e',
+      'sport':  '#f6f7fb',
+      'nature': '#f6faf7'
     };
+    // Il server è l'unica fonte di verità (preferenza DB, cookie, tema globale):
+    // localStorage viene solo tenuto allineato, non decide il tema.
     var temaCorrente = temaServer;
+    try { localStorage.setItem('site-theme-preference', temaCorrente); } catch (e) { /* storage non disponibile */ }
 
-    try {
-      var savedTheme = localStorage.getItem('site-theme-preference');
-      if (savedTheme && VALID_THEMES.indexOf(savedTheme) !== -1) {
-        temaCorrente = savedTheme;
-      } else if (savedTheme === 'auto' && window.matchMedia) {
-        temaCorrente = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-    } catch (e) {
-      // localStorage may be unavailable; keep server theme
-    }
-
-    var bg = THEME_BG[temaCorrente] || '#ffffff';
+    var bg = THEME_BG[temaCorrente] || '#f6f7f9';
     document.documentElement.setAttribute('data-theme', temaCorrente);
+    document.documentElement.setAttribute('data-bs-theme', temaCorrente === 'dark' ? 'dark' : 'light');
     document.documentElement.style.colorScheme = temaCorrente === 'dark' ? 'dark' : 'light';
     document.documentElement.style.backgroundColor = bg;
     document.body && (document.body.style.backgroundColor = bg);
-    document.cookie = 'tema=' + temaCorrente + '; path=/; max-age=2592000; SameSite=Lax';
     window.__BORGO_TEMA_BOOTSTRAP = temaCorrente;
   })();
 </script>
@@ -43,32 +33,32 @@
 <style id="theme-critical-style">
   /* Blocca FOUC: questo CSS viene eseguito PRIMA di qualsiasi file esterno */
   html {
-    background-color: #ffffff;
+    background-color: #f6f7f9;
   }
 
   html[data-theme="dark"],
   body[data-theme="dark"] {
-    background-color: #0f1117;
+    background-color: #07090e;
     color-scheme: dark;
   }
 
   html[data-theme="light"],
   body[data-theme="light"] {
-    background-color: #ffffff;
+    background-color: #f6f7f9;
     color-scheme: light;
   }
 
   /* SPORT — Royal Navy: sfondo bianco-blu neutro */
   html[data-theme="sport"],
   body[data-theme="sport"] {
-    background-color: #F8F9FC;
+    background-color: #f6f7fb;
     color-scheme: light;
   }
 
   /* NATURE — Emerald Bloom: sfondo bianco-verde freschissimo */
   html[data-theme="nature"],
   body[data-theme="nature"] {
-    background-color: #F7FEF9;
+    background-color: #f6faf7;
     color-scheme: light;
   }
 
@@ -81,8 +71,8 @@
 <!-- 1. CSS variabili base (fallback se il middleware non ha ancora girato) -->
 <link rel="stylesheet" href="/assets/styles/theme-variables.css?v=3.0">
 
-<!-- 2. Dark theme overrides globali (ora include anche sport e nature) -->
-<link rel="stylesheet" href="/assets/styles/theme-dark.css?v=3.0">
+<!-- 2. Colori dei temi e componenti: /assets/styles/ui.css, collegato in fondo all'<head> di ogni pagina.
+        (theme-dark.css non è più incluso: le sue regole !important contrastavano con il nuovo stile.) -->
 
 <!-- 3. CSS variabili dinamico iniettato dal middleware (server-side, previene FOUC) -->
 <% if (typeof temaCSS !== 'undefined' && temaCSS) { %>
@@ -101,4 +91,3 @@
 <!-- 6. Web App Manifest -->
 <link rel="manifest" href="/manifest.json">
 <!-- ============================================================= -->
-<% } %>

@@ -78,6 +78,8 @@ async function loadTema(req, res, next) {
     let temaId = DEFAULT_THEME;
     let temaObj = null;
     let isPersonalizzato = false;
+    // Non basta confrontare con DEFAULT_THEME: un utente può scegliere proprio 'light'.
+    let trovato = false;
 
     // ── STEP 1: Preferenza utente autenticato ──────────────────────────────
     if (req.isAuthenticated && req.isAuthenticated() && req.user && dao) {
@@ -85,6 +87,7 @@ async function loadTema(req, res, next) {
         const preferenza = await dao.getPreferenzaTema(req.user.id);
         if (preferenza && preferenza.tema_id) {
           temaId = preferenza.tema_id;
+          trovato = true;
           console.debug(`[TEMA-MW] Tema da preferenza utente ${req.user.id}: ${temaId}`);
         }
       } catch (err) {
@@ -94,16 +97,17 @@ async function loadTema(req, res, next) {
     }
 
     // ── STEP 2: Cookie 'tema' (se non trovato da DB) ───────────────────────
-    if (temaId === DEFAULT_THEME && req.cookies && req.cookies.tema) {
+    if (!trovato && req.cookies && req.cookies.tema) {
       const cookieTema = req.cookies.tema;
       if (isValidThemeId(cookieTema) || (cookieTema && typeof cookieTema === "string")) {
         temaId = cookieTema;
+        trovato = true;
         console.debug(`[TEMA-MW] Tema da cookie: ${temaId}`);
       }
     }
 
     // ── STEP 3: Tema globale del sito (admin) ──────────────────────────────
-    if (temaId === DEFAULT_THEME && dao) {
+    if (!trovato && dao) {
       try {
         const globale = await dao.getTemaAttivo();
         if (globale && globale.tema_attivo) {

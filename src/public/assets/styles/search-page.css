@@ -1,0 +1,21 @@
+/* Pagina Ricerca (usa anche lista.css) */
+.srch-page { padding-bottom: 72px; }
+.srch-form { position: relative; display: flex; gap: 8px; max-width: 640px; margin-bottom: 32px; }
+.srch-form > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ui-subtle); pointer-events: none; }
+.srch-form .form-control { padding-left: 42px; height: 48px; }
+.srch-form .btn { height: 48px; padding-inline: 22px; }
+.results-section { margin-bottom: 40px; }
+.results-section > h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 16px; }
+.results-section > h2 i { color: var(--ui-primary); }
+.results-section .row { --bs-gutter-y: 16px; }
+.result-card { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); overflow: hidden; }
+.result-card .card-img-container { position: relative; aspect-ratio: 16 / 9; background: var(--ui-surface-2); }
+.result-card .card-img-container img { width: 100%; height: 100%; object-fit: cover; }
+.result-card .result-category { position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(0, 0, 0, .55); color: #fff; text-transform: capitalize; }
+.result-card .card-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.result-card .card-title { font-size: 17px; font-weight: 700; margin: 0; }
+.result-card .card-text { color: var(--ui-muted); font-size: 14px; margin: 0; }
+.result-card .result-meta { font-size: 12px; color: var(--ui-subtle); }
+.result-card .btn { align-self: flex-start; margin-top: auto !important; }
+#results-container > .text-center { border: 1px dashed var(--ui-border-strong); border-radius: var(--ui-r-lg); background: var(--ui-surface); }
+#results-container > .text-center i { font-size: 40px !important; }
