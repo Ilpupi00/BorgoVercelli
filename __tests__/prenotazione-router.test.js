@@ -1,0 +1,224 @@
+process.env.DATABASE_URL = "postgres://dummy:dummy@localhost:5432/dummy";
+const request = require("supertest");
+const express = require("express");
+const prenotazioneRouter = require("../src/features/prenotazioni/routes/prenotazione");
+const daoPrenotazione = require("../src/features/prenotazioni/services/dao-prenotazione");
+const emailService = require("../src/shared/services/email-service");
+
+jest.mock("../src/features/prenotazioni/services/dao-prenotazione");
+jest.mock("../src/shared/services/email-service");
+jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({
+    getCampoById: jest.fn().mockResolvedValue({ id: 1, nome: "Campo Test" })
+}));
+jest.mock("../src/shared/services/notifications", () => ({
+    queueNotificationForAdmins: jest.fn(),
+    queueNotificationForUsers: jest.fn()
+}));
+
+// Helper per mockare isLoggedIn e req.user
+let mockUser = null;
+const mockIsLoggedIn = (req, res, next) => {
+    if (mockUser) {
+        req.user = mockUser;
+        req.isAuthenticated = () => true;
+        next();
+    } else {
+        res.status(401).json({ error: "Non autorizzato" });
+    }
+};
+
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Override middleware isLoggedIn per i test
+prenotazioneRouter.stack.forEach(layer => {
+    if (layer.route) {
+        layer.route.stack.forEach(rLayer => {
+            if (rLayer.name === 'isLoggedIn') {
+                rLayer.handle = mockIsLoggedIn;
+            }
+        });
+    }
+});
+
+app.use("/prenotazione", prenotazioneRouter);
+
+describe("Router Prenotazioni (prenotazione.js)", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockUser = null;
+        process.env.TURNSTILE_SECRET_KEY = "test_secret";
+    });
+
+    describe("GET /prenotazione/prenotazioni/verifica/:token", () => {
+        it("should return 404 if token is invalid or not found", async () => {
+            daoPrenotazione.getPrenotazioneByToken.mockResolvedValue(null);
+            const res = await request(app).get("/prenotazione/prenotazioni/verifica/badtoken");
+            expect(res.status).toBe(404);
+            expect(res.text).toContain("Token non valido");
+        });
+
+        it("should verify successfully and send admin notification", async () => {
+            daoPrenotazione.getPrenotazioneByToken.mockResolvedValue({ id: 1, campo_id: 1, data_prenotazione: "2026-05-05" });
+            daoPrenotazione.verifyPrenotazione.mockResolvedValue({ success: true });
+            
+            const res = await request(app).get("/prenotazione/prenotazioni/verifica/goodtoken");
+            expect(res.status).toBe(200);
+            expect(res.text).toContain("Prenotazione confermata con successo");
+        });
+
+        it("should return 400 if verification fails (e.g. already verified)", async () => {
+            daoPrenotazione.getPrenotazioneByToken.mockResolvedValue({ id: 1, campo_id: 1 });
+            daoPrenotazione.verifyPrenotazione.mockResolvedValue({ success: false });
+            
+            const res = await request(app).get("/prenotazione/prenotazioni/verifica/goodtoken");
+            expect(res.status).toBe(400);
+            expect(res.text).toContain("Errore");
+        });
+    });
+
+    describe("GET /prenotazione/prenotazioni/annulla/:token", () => {
+        it("should cancel successfully", async () => {
+            daoPrenotazione.cancelPrenotazioneByToken.mockResolvedValue({ success: true });
+            
+            const res = await request(app).get("/prenotazione/prenotazioni/annulla/goodtoken");
+            expect(res.status).toBe(200);
+            expect(res.text).toContain("Prenotazione annullata");
+        });
+
+        it("should return 400 if cancellation fails", async () => {
+            daoPrenotazione.cancelPrenotazioneByToken.mockResolvedValue({ success: false });
+            
+            const res = await request(app).get("/prenotazione/prenotazioni/annulla/goodtoken");
+            expect(res.status).toBe(400);
+            expect(res.text).toContain("Errore");
+        });
+    });
+
+    describe("Accesso ai dati delle prenotazioni", () => {
+        const utente = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+        const gestoreCampo = { id: 8, tipo_utente_id: 6, isBannato: () => false };
+        const admin = { id: 1, tipo_utente_id: 1, isBannato: () => false };
+
+        it.each([
+            ["get", "/prenotazione/export-report?dataInizio=2030-01-01&dataFine=2030-01-31"],
+            ["get", "/prenotazione/prenotazioni/5"],
+            ["get", "/prenotazione/prenotazioni/user/7"],
+            ["get", "/prenotazione/user/7"],
+            ["get", "/prenotazione/prenotazioni/debug-list"],
+            ["post", "/prenotazione/prenotazioni/debug-create"],
+            ["post", "/prenotazione/prenotazioni/check-scadute"],
+            ["delete", "/prenotazione/prenotazioni/scadute"],
+            ["post", "/prenotazione/prenotazioni/auto-accept"],
+        ])("%s %s senza login → 401", async (method, url) => {
+            const res = await request(app)[method](url).set("Accept", "application/json");
+            expect(res.status).toBe(401);
+            expect(daoPrenotazione.getPrenotazioneById).not.toHaveBeenCalled();
+            expect(daoPrenotazione.getPrenotazioniByUserId).not.toHaveBeenCalled();
+            expect(daoPrenotazione.checkAndUpdateScadute).not.toHaveBeenCalled();
+            expect(daoPrenotazione.autoAcceptPendingBookings).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["get", "/prenotazione/export-report?dataInizio=2030-01-01&dataFine=2030-01-31"],
+            ["get", "/prenotazione/prenotazioni/user/99"],
+            ["get", "/prenotazione/user/99"],
+            ["get", "/prenotazione/prenotazioni/debug-list"],
+            ["post", "/prenotazione/prenotazioni/check-scadute"],
+            ["delete", "/prenotazione/prenotazioni/scadute"],
+            ["post", "/prenotazione/prenotazioni/auto-accept"],
+        ])("%s %s da utente semplice → 403", async (method, url) => {
+            mockUser = utente;
+            const res = await request(app)[method](url).set("Accept", "application/json");
+            expect(res.status).toBe(403);
+        });
+
+        it("il gestore campo non può scaricare l'export (solo admin)", async () => {
+            mockUser = gestoreCampo;
+            const res = await request(app)
+                .get("/prenotazione/export-report?dataInizio=2030-01-01&dataFine=2030-01-31")
+                .set("Accept", "application/json");
+            expect(res.status).toBe(403);
+        });
+
+        it("l'utente vede le proprie prenotazioni", async () => {
+            mockUser = utente;
+            daoPrenotazione.getPrenotazioniByUserId.mockResolvedValue([{ id: 5, utente_id: 7 }]);
+            const res = await request(app).get("/prenotazione/user/7");
+            expect(res.status).toBe(200);
+            expect(daoPrenotazione.getPrenotazioniByUserId).toHaveBeenCalledWith("7");
+        });
+
+        it("il gestore campo vede le prenotazioni di un altro utente", async () => {
+            mockUser = gestoreCampo;
+            daoPrenotazione.getPrenotazioniByUserId.mockResolvedValue([]);
+            const res = await request(app).get("/prenotazione/prenotazioni/user/99");
+            expect(res.status).toBe(200);
+        });
+
+        it("GET /prenotazioni/:id: il proprietario la vede, un altro utente no", async () => {
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, codice_fiscale: "RSSMRA80A01H501U" });
+
+            mockUser = utente;
+            const own = await request(app).get("/prenotazione/prenotazioni/5");
+            expect(own.status).toBe(200);
+            expect(own.body.id).toBe(5);
+
+            mockUser = { id: 99, tipo_utente_id: 0, isBannato: () => false };
+            const other = await request(app).get("/prenotazione/prenotazioni/5").set("Accept", "application/json");
+            expect(other.status).toBe(403);
+            expect(other.body).not.toHaveProperty("codice_fiscale");
+        });
+
+        it("GET /prenotazioni/:id: l'admin vede qualunque prenotazione", async () => {
+            mockUser = admin;
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7 });
+            const res = await request(app).get("/prenotazione/prenotazioni/5");
+            expect(res.status).toBe(200);
+        });
+    });
+
+    describe("POST /prenotazione/prenotazioni (Turnstile & Rate Limit)", () => {
+        beforeEach(() => {
+            mockUser = { id: 1, ruolo: "user", isBannato: () => false };
+        });
+
+        it("should block request if turnstile response is missing for normal user", async () => {
+            const res = await request(app)
+                .post("/prenotazione/prenotazioni")
+                .send({ campo_id: 1, data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00", cf: "RSSMRA80A01H501U", telefono: "+393331234567" });
+            
+            expect(res.status).toBe(400);
+            expect(res.body.error).toContain("Captcha");
+        });
+
+        it("should bypass turnstile if user is admin", async () => {
+            mockUser = { id: 2, ruolo: "admin", isBannato: () => false, email: "admin@test.com" };
+            daoPrenotazione.prenotaCampo.mockResolvedValue({ success: true, id: 99, token_verifica: "token123" });
+            
+            const res = await request(app)
+                .post("/prenotazione/prenotazioni")
+                .send({ 
+                    campo_id: 1, data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00", 
+                    codice_fiscale: "RSSMRA80A01H501U", telefono: "+393331234567" 
+                });
+            
+            // Turnstile bypassed, so we expect a 200 (if booking validation passes)
+            // Wait, validatePrenotazioneCreate requires 'cf' or 'codice_fiscale'. We provided 'codice_fiscale'.
+            expect(res.status).toBe(200);
+            expect(res.body.success).toBe(true);
+            expect(emailService.sendPrenotazioneVerificationEmail).toHaveBeenCalled();
+
+            // I link dell'email devono puntare alle route montate su /prenotazione
+            const [, , , verificationLink, cancelLink] = emailService.sendPrenotazioneVerificationEmail.mock.calls[0];
+            expect(new URL(verificationLink).pathname).toBe("/prenotazione/prenotazioni/verifica/token123");
+            expect(new URL(cancelLink).pathname).toBe("/prenotazione/prenotazioni/annulla/token123");
+
+            daoPrenotazione.getPrenotazioneByToken.mockResolvedValue({ id: 99, campo_id: 1, data_prenotazione: "2030-05-05" });
+            daoPrenotazione.verifyPrenotazione.mockResolvedValue({ success: true });
+            const verifica = await request(app).get(new URL(verificationLink).pathname);
+            expect(verifica.status).toBe(200);
+        });
+    });
+});

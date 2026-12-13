@@ -55,7 +55,7 @@ exports.createUser = function (user) {
             user.nome,
             user.cognome,
             user.telefono || "",
-            0, // tipo_utente_id di default (5 = Utente normale)
+            0, // tipo_utente_id: 0 = Utente standard (vedi TIPI_UTENTE)
             now,
             now,
             now,
@@ -707,6 +707,12 @@ exports.deleteUser = async function (userId) {
       });
       await new Promise((res, rej) => {
         sqlite.run("DELETE FROM UTENTI_DATI_PERSONALI WHERE utente_id = ?", [userId], (err) => {
+          if (err) rej(err); else res();
+        });
+      });
+      // In produzione la FK con ON DELETE CASCADE può mancare: la migrazione la aggiungeva a "users"
+      await new Promise((res, rej) => {
+        sqlite.run("DELETE FROM push_subscriptions WHERE user_id = ?", [userId], (err) => {
           if (err) rej(err); else res();
         });
       });

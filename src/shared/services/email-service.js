@@ -1489,3 +1489,72 @@ exports.sendTestViaResend = async function (toEmail) {
   };
   return await sendViaResend(mailOptions);
 };
+
+exports.sendPrenotazioneVerificationEmail = async function (
+  toEmail,
+  userName,
+  prenotazioneDetails,
+  verificationLink,
+  cancelLink
+) {
+  try {
+    const mailOptions = {
+      from: process.env.DEFAULT_FROM || "noreply@asdborgovercelli.app",
+      to: toEmail,
+      subject: "Conferma la tua prenotazione - Borgo Vercelli",
+      html: `
+            <!DOCTYPE html>
+            <html lang="it">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    body { font-family: Arial, sans-serif; background-color: #f4f7fa; padding: 20px; }
+                    .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 20px; border-radius: 8px; }
+                    .header { text-align: center; padding: 20px 0; }
+                    .button { display: inline-block; padding: 12px 24px; background-color: #0d6efd; color: white !important; text-decoration: none; border-radius: 5px; font-weight: bold; }
+                    .button-cancel { display: inline-block; padding: 12px 24px; background-color: #dc3545; color: white !important; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 10px; }
+                    .footer { text-align: center; padding: 20px 0; font-size: 12px; color: #666; }
+                    .details { background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h2>Conferma la tua Prenotazione</h2>
+                    </div>
+                    <p>Ciao <strong>${userName || "Utente"}</strong>,</p>
+                    <p>Abbiamo ricevuto la tua richiesta di prenotazione. Per completarla e confermarla definitivamente, clicca sul pulsante qui sotto <strong>entro 24 ore</strong>.</p>
+                    
+                    <div class="details">
+                        <p><strong>Campo:</strong> ${prenotazioneDetails.campo_nome || "Non specificato"}</p>
+                        <p><strong>Data:</strong> ${prenotazioneDetails.data_prenotazione || "Non specificata"}</p>
+                        <p><strong>Orario:</strong> dalle ${prenotazioneDetails.ora_inizio || "?"} alle ${prenotazioneDetails.ora_fine || "?"}</p>
+                    </div>
+
+                    <p style="text-align: center;">
+                        <a href="${verificationLink}" class="button">Conferma Prenotazione</a>
+                    </p>
+
+                    <p style="text-align: center; margin-top: 30px; font-size: 14px;">
+                        Se hai cambiato idea o non hai richiesto tu questa prenotazione, puoi annullarla cliccando qui sotto:
+                        <br><br>
+                        <a href="${cancelLink}" class="button-cancel">Annulla Prenotazione</a>
+                    </p>
+
+                    <div class="footer">
+                        <p>Borgo Vercelli - Società Sportiva Dilettantistica</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            `,
+    };
+
+    const info = await sendWithRetry(mailOptions);
+    console.log("Email di verifica prenotazione inviata:", info && info.messageId);
+    return { messageId: info.messageId };
+  } catch (err) {
+    console.error("Errore invio email verifica prenotazione:", err);
+    throw err;
+  }
+};

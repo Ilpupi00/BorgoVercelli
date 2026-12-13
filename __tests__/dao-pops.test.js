@@ -19,16 +19,47 @@ describe("DAO Pops", () => {
     await expect(dao.getAllPops()).rejects.toEqual({ error: "Errore nel recupero dei POPS: err" });
   });
 
-  it("getPopsAttivi", async () => {
-    const today = new Date();
-    sqlite.all.mockImplementation((sql, cb) => cb(null, [
-      { id: 1, tipo: "default", mese_inizio: 1, giorno_inizio: 1, mese_fine: 12, giorno_fine: 31, attivo: true },
-      { id: 2, tipo: "custom", data_inizio: new Date(today.getTime() - 86400000), data_fine: new Date(today.getTime() + 86400000), attivo: true },
-      { id: 3, tipo: "default", mese_inizio: 6, giorno_inizio: 1, mese_fine: 8, giorno_fine: 31, attivo: true } // Summer (includes July)
-    ]));
-    await expect(dao.getPopsAttivi()).resolves.toHaveLength(3);
-    sqlite.all.mockImplementation((sql, cb) => cb(new Error("err")));
-    await expect(dao.getPopsAttivi()).rejects.toEqual({ error: "Errore nel recupero POPS attivi: err" });
+  describe("getPopsAttivi", () => {
+    // Il risultato dipende dalla data di oggi: la fissiamo per rendere il test stabile
+    const attiviIl = async (data, rows) => {
+      jest.useFakeTimers({ now: data });
+      sqlite.all.mockImplementation((sql, cb) => cb(null, rows));
+      const attivi = await dao.getPopsAttivi();
+      return attivi.map((p) => p.id);
+    };
+    afterEach(() => jest.useRealTimers());
+
+    const estate = { id: 3, tipo: "default", mese_inizio: 6, giorno_inizio: 1, mese_fine: 8, giorno_fine: 31, attivo: true };
+    const feste = { id: 4, tipo: "default", mese_inizio: 12, giorno_inizio: 8, mese_fine: 1, giorno_fine: 6, attivo: true };
+
+    it("include default e custom attivi nella data corrente", async () => {
+      const oggi = new Date(2026, 6, 15); // 15 luglio
+      const ids = await attiviIl(oggi, [
+        { id: 1, tipo: "default", mese_inizio: 1, giorno_inizio: 1, mese_fine: 12, giorno_fine: 31, attivo: true },
+        { id: 2, tipo: "custom", data_inizio: new Date(oggi.getTime() - 86400000), data_fine: new Date(oggi.getTime() + 86400000), attivo: true },
+        estate,
+      ]);
+      expect(ids).toEqual([1, 2, 3]);
+    });
+
+    it("esclude un default fuori dal suo periodo", async () => {
+      expect(await attiviIl(new Date(2026, 11, 13), [estate])).toEqual([]);
+    });
+
+    it.each([
+      ["prima del periodo", new Date(2026, 11, 7), []],
+      ["a dicembre", new Date(2026, 11, 20), [4]],
+      ["a gennaio", new Date(2027, 0, 3), [4]],
+      ["ultimo giorno", new Date(2027, 0, 6, 18), [4]],
+      ["dopo il periodo", new Date(2027, 0, 7), []],
+    ])("default a cavallo d'anno (8/12 → 6/1): %s", async (_, data, atteso) => {
+      expect(await attiviIl(data, [feste])).toEqual(atteso);
+    });
+
+    it("propaga l'errore del DB", async () => {
+      sqlite.all.mockImplementation((sql, cb) => cb(new Error("err")));
+      await expect(dao.getPopsAttivi()).rejects.toEqual({ error: "Errore nel recupero POPS attivi: err" });
+    });
   });
 
   it("createPop", async () => {

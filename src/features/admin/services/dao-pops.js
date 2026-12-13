@@ -88,15 +88,8 @@ exports.getPopsAttivi = async function () {
           if (inizio <= fine) {
             return oggi >= inizio && oggi <= fine;
           } else {
-            // Range cross-year
-            const inizioAnnoPrec = new Date(anno - 1, row.mese_inizio - 1, row.giorno_inizio);
-            const fineAnnoPrec   = new Date(anno - 1, row.mese_fine   - 1, row.giorno_fine);
-            fineAnnoPrec.setHours(23, 59, 59);
-            const inizioAnnoSucc = new Date(anno + 1, row.mese_inizio - 1, row.giorno_inizio);
-            const fineAnnoSucc   = new Date(anno    , row.mese_fine   - 1, row.giorno_fine);
-            fineAnnoSucc.setHours(23, 59, 59);
-            return (oggi >= inizioAnnoPrec && oggi <= fineAnnoPrec) ||
-                   (oggi >= inizio         && oggi <= fineAnnoSucc);
+            // Range cross-year: attivo da inizio a fine anno, o da inizio anno a fine
+            return oggi >= inizio || oggi <= fine;
           }
         }
 

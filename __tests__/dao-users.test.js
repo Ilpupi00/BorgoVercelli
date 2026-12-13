@@ -48,7 +48,7 @@ describe("DAO: Users (dao-user.js)", () => {
             "RECENSIONI", "PRENOTAZIONI", "PARTECIPAZIONI_EVENTI", "GIOCATORI",
             "DIRIGENTI_SQUADRE", "NOTIZIE", "EVENTI", "SQUADRE", "IMMAGINI",
             "UTENTI_SOSPENSIONI", "UTENTI_RESET_TOKEN", "UTENTI_PREFERENZE",
-            "UTENTI_DATI_PERSONALI", "UTENTI WHERE id"
+            "UTENTI_DATI_PERSONALI", "push_subscriptions", "UTENTI WHERE id"
         ];
         
         deleteSteps.forEach(step => {
@@ -66,6 +66,14 @@ describe("DAO: Users (dao-user.js)", () => {
         });
     });
     
+    it("deleteUser elimina anche le push subscriptions dell'utente", async () => {
+        db.run.mockImplementation((sql, params, cb) => cb(null, { rowCount: 1 }));
+        await daoUser.deleteUser(7).catch(() => {});
+        expect(db.run).toHaveBeenCalledWith(
+            "DELETE FROM push_subscriptions WHERE user_id = ?", [7], expect.any(Function)
+        );
+    });
+
     describe("getStatistiche", () => {
         it("should calculate correct stats on success", async () => {
              db.query.mockImplementation((sql, cb) => {

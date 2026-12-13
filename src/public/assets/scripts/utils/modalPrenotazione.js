@@ -166,6 +166,13 @@ export function showModalPrenotazione(
                 <div class="form-text"><i class="bi bi-info-circle me-1"></i>Massimo 500 caratteri</div>
               </div>
             </div>
+            
+            <hr class="my-4">
+            
+            <!-- Step 5: Verifica Sicurezza -->
+            <div class="booking-section d-flex justify-content-center">
+              <div id="turnstile-container"></div>
+            </div>
           </div>
           <div class="modal-footer bg-light">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
@@ -200,6 +207,15 @@ export function showModalPrenotazione(
   // Mostra il modal con Bootstrap
   let bsModal = new bootstrap.Modal(modal);
   bsModal.show();
+
+  // Inizializza Turnstile
+  if (typeof turnstile !== "undefined") {
+    setTimeout(() => {
+      turnstile.render(modal.querySelector("#turnstile-container"), {
+        sitekey: window.TURNSTILE_SITE_KEY || "1x00000000000000000000AA",
+      });
+    }, 100);
+  }
 
   // Pre-popola il telefono e codice fiscale dall'utente se disponibile
   (async () => {
@@ -541,6 +557,16 @@ export function showModalPrenotazione(
       return;
     }
 
+    // Recupera valore Turnstile se attivo
+    let turnstileResponse = null;
+    if (typeof turnstile !== "undefined") {
+      turnstileResponse = form.querySelector('[name="cf-turnstile-response"]')?.value || null;
+      if (!turnstileResponse) {
+        alert("Per favore, completa la verifica di sicurezza (Captcha).");
+        return;
+      }
+    }
+
     onSubmit({
       campo_id: campo.id,
       data_prenotazione: data,
@@ -551,6 +577,7 @@ export function showModalPrenotazione(
       tipo_documento,
       codice_fiscale,
       numero_documento,
+      "cf-turnstile-response": turnstileResponse
     });
     bsModal.hide();
     setTimeout(() => modal.remove(), 500);

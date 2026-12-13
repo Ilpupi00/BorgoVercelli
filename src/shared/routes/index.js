@@ -301,6 +301,7 @@ router.get("/prenotazione", async (req, res) => {
       orariDisponibili: orariDisponibili,
       oggi: oggi,
       isLoggedIn: isLoggedIn,
+      turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
     });
   } catch (error) {
     console.error("Errore nel caricamento della prenotazione:", error);

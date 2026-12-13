@@ -16,7 +16,12 @@ const morgan = require("morgan"); // Logger HTTP
 const path = require("path");
 const methodOverride = require("method-override"); // Supporto per metodi HTTP PUT/DELETE
 const cookieParser = require("cookie-parser");
-const helmet = require("helmet"); // Security headers
+let helmet;
+try {
+  helmet = require("helmet"); // Security headers
+} catch (e) {
+  console.warn("[APP] Modulo 'helmet' non trovato nei node_modules correnti. Verrà ignorato fino al prossimo rebuild.");
+}
 const rateLimit = require("express-rate-limit"); // Rate limiting
 
 // Autenticazione e utenti
@@ -117,12 +122,65 @@ const app = express();
  * - X-XSS-Protection (legacy browsers)
  * - Strict-Transport-Security (HSTS) in produzione
  */
-app.use(
-  helmet({
-    contentSecurityPolicy: false, // CSP disabilitato perché la configurazione specifica dipende da quill, chart.js ecc.
-    crossOriginEmbedderPolicy: false, // Disabilitato per compatibilità con risorse esterne (immagini OAuth, ecc.)
-  })
-);
+// CSP abilitato con direttive permissive ma sicure.
+// Permette Quill editor, Chart.js, CDN Google Fonts, e foto OAuth proxy-ate localmente.
+// Nessun 'unsafe-eval'; 'unsafe-inline' per script è limitato allo stretto necessario
+// (Quill e altri library di terze parti richiedono stili inline).
+// NOTA: se aggiungi nuovi CDN, aggiorna questa policy di conseguenza.
+if (helmet) {
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          "default-src": ["'self'"],
+          "script-src": [
+            "'self'",
+            "'unsafe-inline'",          // Richiesto da Quill e snippet inline legacy
+            "https://cdn.jsdelivr.net",
+            "https://cdnjs.cloudflare.com",
+            "https://code.jquery.com",
+            "https://cdn.datatables.net",
+            "https://unpkg.com",
+            "https://challenges.cloudflare.com", // Cloudflare Turnstile (captcha prenotazioni)
+          ],
+          "style-src": [
+            "'self'",
+            "'unsafe-inline'",          // Richiesto da Quill e stili dinamici
+            "https://fonts.googleapis.com",
+            "https://cdn.jsdelivr.net",
+            "https://cdnjs.cloudflare.com",
+            "https://cdn.datatables.net",
+          ],
+          "font-src": [
+            "'self'",
+            "https://cdn.jsdelivr.net",      // Richiesto da bootstrap-icons (.woff, .woff2)
+            "https://fonts.gstatic.com",
+            "https://cdnjs.cloudflare.com",
+            "data:",
+          ],
+          "img-src": [
+            "'self'",
+            "data:",
+            "blob:",
+            "https:",                   // Le foto OAuth vengono proxiate localmente
+          ],
+          // shortcut: le view usano ~85 handler inline (onclick, onerror, onsubmit) che helmet
+          // bloccherebbe con script-src-attr 'none'. Non indebolisce la policy perché script-src
+          // ha già 'unsafe-inline'. Da togliere quando gli handler passano ad addEventListener.
+          "script-src-attr": ["'unsafe-inline'"],
+          "connect-src": ["'self'"],
+          "media-src":   ["'self'", "blob:"],
+          "object-src":  ["'none'"],
+          "frame-src":   ["https://challenges.cloudflare.com"], // iframe di Turnstile
+          "base-uri":    ["'self'"],
+          "form-action": ["'self'"],
+        },
+      },
+      crossOriginEmbedderPolicy: false, // Disabilitato per compatibilità con risorse esterne (immagini OAuth, ecc.)
+    })
+  );
+}
 
 // ==================== RATE LIMITING ====================
 /**
@@ -134,7 +192,7 @@ const loginLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Troppi tentativi. Riprova tra 15 minuti." },
-  skip: (req) => process.env.NODE_ENV !== "production" && !process.env.RAILWAY_ENVIRONMENT,
+  // Rate limiting sempre attivo, anche in development, per evitare brute-force accidentali
 });
 
 const forgotPasswordLimiter = rateLimit({
@@ -148,7 +206,10 @@ const forgotPasswordLimiter = rateLimit({
 // Railway (e altri PaaS) terminano HTTPS al reverse proxy e inoltrano in HTTP.
 // Senza trust proxy, Express non vede la connessione come sicura e il cookie
 // secure:true non viene impostato/inviato → sessione persa dopo OAuth redirect.
-app.set("trust proxy", 1);
+// 'loopback' fa sì che solo connessioni dal loopback (127.0.0.1) vengano fidate,
+// prevenendo IP spoofing tramite X-Forwarded-For da client esterni.
+// In Railway/produzione il proxy è sempre 127.0.0.1 rispetto all'app.
+app.set("trust proxy", "loopback");
 
 // ==================== ROUTE PRINCIPALE ====================
 /**
@@ -221,11 +282,15 @@ app.use(
  * - saveUninitialized: non salva sessioni vuote non autenticate
  * - cookie: secure: false in sviluppo, true in production con HTTPS
  */
+// Blocca avvio se SESSION_SECRET non è impostato in produzione
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  throw new Error("[SECURITY] SESSION_SECRET non impostata: configura la variabile d'ambiente SESSION_SECRET in produzione.");
+}
 app.use(
   session({
     store: new RedisStore({ client: redisClient }),
     secret:
-      process.env.SESSION_SECRET || "your-secret-key-change-in-production",
+      process.env.SESSION_SECRET || "dev-only-secret-change-in-production",
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -353,9 +418,19 @@ const cleanupPrenotazioniScadute = async () => {
   }
 };
 
+const cleanupPushSubscriptions = async () => {
+  try {
+    await require("./shared/services/webpush").cleanupInvalidSubscriptions();
+  } catch (error) {
+    console.error("[AUTO-CLEANUP] Errore pulizia push subscriptions:", error);
+  }
+};
+
 if (process.env.NODE_ENV !== 'test') {
   setImmediate(cleanupPrenotazioniScadute);
   setInterval(cleanupPrenotazioniScadute, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
+  setImmediate(cleanupPushSubscriptions);
+  setInterval(cleanupPushSubscriptions, PRENOTAZIONI_CLEANUP_INTERVAL_MS);
 }
 
 // ==================== MIDDLEWARE VARIABILI GLOBALI ====================

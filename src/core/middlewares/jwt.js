@@ -10,11 +10,15 @@ const userDao = require("../../features/users/services/dao-user");
 
 /**
  * Chiave segreta per firmare i JWT
- * In produzione dovrebbe essere caricata da variabile d'ambiente
+ * In produzione DEVE essere impostata tramite variabile d'ambiente JWT_SECRET.
+ * Blocca l'avvio se mancante in produzione (prevenzione di secret deboli).
  * @constant {string}
  */
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+  throw new Error("[SECURITY] JWT_SECRET non impostata: configura la variabile d'ambiente JWT_SECRET in produzione.");
+}
 const JWT_SECRET =
-  process.env.JWT_SECRET || "your-secret-key-change-this-in-production";
+  process.env.JWT_SECRET || "dev-only-jwt-secret-change-in-production";
 
 /**
  * Durata di validità del token JWT

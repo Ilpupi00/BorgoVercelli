@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="/assets/styles/Footer.css">
     <link rel="stylesheet" href="/assets/styles/Prenotazione.css">
     <link rel="stylesheet" href="/assets/styles/modalPrenotazione.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+        window.TURNSTILE_SITE_KEY = "<%= typeof turnstileSiteKey !== 'undefined' ? turnstileSiteKey : '1x00000000000000000000AA' %>";
+    </script>
 </head>
 <body>
     <%- include('partials/navbar') %>

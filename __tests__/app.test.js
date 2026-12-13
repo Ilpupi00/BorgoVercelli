@@ -31,6 +31,21 @@ describe('App Server', () => {
     expect(response.headers.location).toBe('/homepage');
   });
 
+  it('la CSP permette lo script e l\'iframe di Cloudflare Turnstile', async () => {
+    const response = await request(app).get('/');
+    const csp = response.headers['content-security-policy'];
+    const directive = (name) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(name + ' '));
+    expect(directive('script-src')).toContain('https://challenges.cloudflare.com');
+    expect(directive('frame-src')).toContain('https://challenges.cloudflare.com');
+  });
+
+  it('la CSP non blocca gli handler inline (onclick, onerror) usati dalle view', async () => {
+    const response = await request(app).get('/');
+    const csp = response.headers['content-security-policy'];
+    const attr = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src-attr '));
+    expect(attr).toBe("script-src-attr 'unsafe-inline'");
+  });
+
   it('GET /api/proxy-image should reject missing url', async () => {
     const response = await request(app).get('/api/proxy-image');
     expect(response.status).toBe(400);
