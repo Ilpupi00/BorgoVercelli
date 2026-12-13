@@ -134,7 +134,7 @@ exports.getUser = function (email, password) {
             SELECT u.*, t.nome AS tipo_utente_nome
             FROM UTENTI u
             LEFT JOIN TIPI_UTENTE t ON u.tipo_utente_id = t.id
-            WHERE u.email = ?
+            WHERE LOWER(u.email) = ?
         `;
     sqlite.get(sql, [email], (err, user) => {
       if (err) {
@@ -173,7 +173,7 @@ exports.getUserByEmail = function (email) {
             SELECT u.*, t.nome AS tipo_utente_nome
             FROM UTENTI u
             LEFT JOIN TIPI_UTENTE t ON u.tipo_utente_id = t.id
-            WHERE u.email = ?
+            WHERE LOWER(u.email) = ?
         `;
     sqlite.get(sql, [email], (err, user) => {
       if (err) {

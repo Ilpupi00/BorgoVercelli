@@ -485,8 +485,8 @@ app.use(async function (req, res, next) {
  */
 app.use("/", routes); // Homepage e pagine generiche
 
-// Applica rate limiting agli endpoint sensibili
-app.use("/session", loginLimiter);
+// Applica rate limiting agli endpoint sensibili (solo POST /session, non GET /session/user)
+app.post("/session", loginLimiter);
 app.use("/forgot-password", forgotPasswordLimiter);
 app.use("/reset-password", forgotPasswordLimiter);
 

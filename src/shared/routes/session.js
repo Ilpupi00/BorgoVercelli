@@ -90,20 +90,28 @@ function doLogin(req, res, next, user) {
       // Controlla se l'utente ha già una subscription attiva
       let hasSubscription = false;
       try {
-        const pushService = require("./webpush");
-        const subscriptions = pushService.loadSubscriptions();
-        hasSubscription = subscriptions.some(
+        const pushService = require("../services/webpush");
+        const subscriptions = await pushService.loadSubscriptions();
+        hasSubscription = Array.isArray(subscriptions) && subscriptions.some(
           (s) => String(s.userId) === String(user.id)
         );
       } catch (subErr) {
         console.error("[LOGIN] Errore verifica subscription:", subErr);
       }
 
-      return res.status(200).json({
-        message: "Login effettuato",
-        showNotificationPrompt: !hasSubscription,
-        tipo_utente_id: user.tipo_utente_id,
-        isAdmin: user.tipo_utente_id === 1,
+      // Salva esplicitamente la sessione in Redis prima di rispondere al client,
+      // evitando race condition sul redirect immediato verso /admin o /homepage
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("[SESSION] ❌ Errore salvataggio sessione in Redis:", saveErr);
+          return next(saveErr);
+        }
+        return res.status(200).json({
+          message: "Login effettuato",
+          showNotificationPrompt: !hasSubscription,
+          tipo_utente_id: user.tipo_utente_id,
+          isAdmin: user.tipo_utente_id === 1,
+        });
       });
   });
 }
