@@ -99,20 +99,27 @@ function doLogin(req, res, next, user) {
         console.error("[LOGIN] Errore verifica subscription:", subErr);
       }
 
-      // Salva esplicitamente la sessione in Redis prima di rispondere al client,
-      // evitando race condition sul redirect immediato verso /admin o /homepage
-      req.session.save((saveErr) => {
-        if (saveErr) {
-          console.error("[SESSION] ❌ Errore salvataggio sessione in Redis:", saveErr);
-          return next(saveErr);
-        }
-        return res.status(200).json({
+      const sendLoginResponse = () =>
+        res.status(200).json({
           message: "Login effettuato",
           showNotificationPrompt: !hasSubscription,
           tipo_utente_id: user.tipo_utente_id,
           isAdmin: user.tipo_utente_id === 1,
         });
-      });
+
+      // Salva esplicitamente la sessione in Redis prima di rispondere al client,
+      // evitando race condition sul redirect immediato verso /admin o /homepage
+      if (req.session && typeof req.session.save === "function") {
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("[SESSION] ❌ Errore salvataggio sessione in Redis:", saveErr);
+            return next(saveErr);
+          }
+          return sendLoginResponse();
+        });
+      } else {
+        return sendLoginResponse();
+      }
   });
 }
 
