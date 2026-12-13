@@ -221,4 +221,146 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
             expect(verifica.status).toBe(200);
         });
     });
+
+    describe("POST /prenotazione/prenotazioni/carrello (solo admin)", () => {
+        const url = "/prenotazione/prenotazioni/carrello";
+        const admin = { id: 1, tipo_utente_id: 1, isBannato: () => false };
+        const item = (extra = {}) => ({
+            campo_id: 1, data_prenotazione: "2099-03-02", ora_inizio: "18:00", ora_fine: "19:00",
+            telefono: "+39 3331234567", ...extra,
+        });
+
+        it("senza login → 401", async () => {
+            const res = await request(app).post(url).send({ items: [item()] });
+            expect(res.status).toBe(401);
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+
+        it("utente semplice o gestore campo → 403", async () => {
+            for (const tipo of [0, 6]) {
+                mockUser = { id: 7, tipo_utente_id: tipo, isBannato: () => false };
+                const res = await request(app).post(url).set("Accept", "application/json").send({ items: [item()] });
+                expect(res.status).toBe(403);
+            }
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+
+        it("l'admin salva tutte le prenotazioni insieme", async () => {
+            mockUser = admin;
+            daoPrenotazione.checkOrarioCustom.mockResolvedValue({ ok: true });
+            daoPrenotazione.prenotaCarrello.mockResolvedValue({ success: true, ids: [10, 11] });
+            const res = await request(app).post(url).send({
+                items: [item(), item({ campo_id: 2, ora_inizio: "18:00:00", ora_fine: "19:00:00" })],
+            });
+            expect(res.status).toBe(201);
+            expect(res.body.ids).toEqual([10, 11]);
+            const [items, utenteId] = daoPrenotazione.prenotaCarrello.mock.calls[0];
+            expect(utenteId).toBe(1);
+            expect(items[1]).toMatchObject({ campo_id: 2, ora_inizio: "18:00", ora_fine: "19:00" });
+        });
+
+        it("rifiuta un carrello vuoto o troppo grande", async () => {
+            mockUser = admin;
+            expect((await request(app).post(url).send({ items: [] })).status).toBe(400);
+            const tante = Array.from({ length: 21 }, (_, i) => item({ data_prenotazione: `2099-03-${String(i + 1).padStart(2, "0")}` }));
+            expect((await request(app).post(url).send({ items: tante })).status).toBe(400);
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+
+        it("rifiuta due prenotazioni del carrello che si sovrappongono", async () => {
+            mockUser = admin;
+            const res = await request(app).post(url).send({
+                items: [item(), item({ ora_inizio: "18:30", ora_fine: "19:30" })],
+            });
+            expect(res.status).toBe(409);
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+
+        it("non salva nulla se una fascia è già occupata", async () => {
+            mockUser = admin;
+            daoPrenotazione.checkOrarioCustom
+                .mockResolvedValueOnce({ ok: true })
+                .mockResolvedValueOnce({ ok: false, message: "Orario si sovrappone a una prenotazione esistente" });
+            const res = await request(app).post(url).send({ items: [item(), item({ campo_id: 2 })] });
+            expect(res.status).toBe(409);
+            expect(res.body.error).toContain("Prenotazione 2");
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+
+        it("rifiuta orari nel passato e un codice fiscale non valido", async () => {
+            mockUser = admin;
+            const passato = await request(app).post(url).send({ items: [item({ data_prenotazione: "2020-01-01" })] });
+            expect(passato.status).toBe(400);
+            const cf = await request(app).post(url).send({ items: [item({ tipo_documento: "CF", codice_fiscale: "XXX" })] });
+            expect(cf.status).toBe(400);
+            expect(daoPrenotazione.prenotaCarrello).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("DELETE /prenotazione/prenotazioni/:id (solo proprietario o gestore)", () => {
+        beforeEach(() => {
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "annullata" });
+            daoPrenotazione.deletePrenotazione.mockResolvedValue({ success: true });
+        });
+
+        it("un altro utente non può eliminarla", async () => {
+            mockUser = { id: 99, tipo_utente_id: 0, isBannato: () => false };
+            const res = await request(app).delete("/prenotazione/prenotazioni/5").set("Accept", "application/json");
+            expect(res.status).toBe(403);
+            expect(daoPrenotazione.deletePrenotazione).not.toHaveBeenCalled();
+        });
+
+        it("il proprietario la sposta nel cestino", async () => {
+            mockUser = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+            const res = await request(app).delete("/prenotazione/prenotazioni/5");
+            expect(res.status).toBe(200);
+            expect(daoPrenotazione.deletePrenotazione).toHaveBeenCalledWith("5", 7);
+        });
+
+        it("il gestore campo può eliminarla", async () => {
+            mockUser = { id: 8, tipo_utente_id: 6, isBannato: () => false };
+            const res = await request(app).delete("/prenotazione/prenotazioni/5");
+            expect(res.status).toBe(200);
+        });
+
+        it("404 se non esiste", async () => {
+            mockUser = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue(null);
+            const res = await request(app).delete("/prenotazione/prenotazioni/5");
+            expect(res.status).toBe(404);
+        });
+    });
+    describe("Proprietario della prenotazione preso dalla sessione", () => {
+        const dati = {
+            campo_id: 1, data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00",
+            codice_fiscale: "RSSMRA80A01H501U", telefono: "+393331234567",
+        };
+
+        it("l'admin che crea può indicare un altro utente", async () => {
+            mockUser = { id: 2, ruolo: "admin", isBannato: () => false, email: "admin@test.com" };
+            daoPrenotazione.prenotaCampo.mockResolvedValue({ success: true, id: 99, token_verifica: "t" });
+            await request(app).post("/prenotazione/prenotazioni").send({ ...dati, utente_id: 42 });
+            expect(daoPrenotazione.prenotaCampo.mock.calls[0][0].utente_id).toBe(42);
+        });
+
+        it("un utente non può modificare la prenotazione di un altro", async () => {
+            mockUser = { id: 99, tipo_utente_id: 0, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });
+            const res = await request(app).put("/prenotazione/prenotazioni/5").send(dati);
+            expect(res.status).toBe(403);
+            expect(daoPrenotazione.updatePrenotazione).not.toHaveBeenCalled();
+        });
+
+        it("il proprietario modifica senza poter cambiare utente né saltare il ritorno in attesa", async () => {
+            mockUser = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });
+            daoPrenotazione.updatePrenotazione.mockResolvedValue({ success: true });
+            daoPrenotazione.updateStatoPrenotazione.mockResolvedValue({ success: true });
+            const res = await request(app).put("/prenotazione/prenotazioni/5")
+                .send({ ...dati, utente_id: 42, modified_by_admin: true });
+            expect(res.status).toBeLessThan(400);
+            expect(daoPrenotazione.updatePrenotazione.mock.calls[0][1].utente_id).toBe(7);
+            expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("5", "in_attesa", null);
+        });
+    });
 });

@@ -253,12 +253,12 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.classList.contains("btn-outline-success") &&
       btn.title === "Conferma"
     ) {
-      confermaPrenotazione(prenotazioneId);
+      confermaPrenotazione(prenotazioneId, btn);
     } else if (
       btn.classList.contains("btn-outline-danger") &&
       btn.title === "Annulla"
     ) {
-      annullaPrenotazione(prenotazioneId);
+      annullaPrenotazione(prenotazioneId, btn);
     } else if (
       btn.classList.contains("btn-outline-warning") &&
       btn.title === "Modifica"
@@ -268,12 +268,12 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.classList.contains("btn-outline-danger") &&
       btn.title === "Elimina"
     ) {
-      eliminaPrenotazione(prenotazioneId);
+      eliminaPrenotazione(prenotazioneId, btn);
     } else if (
       btn.classList.contains("btn-outline-success") &&
       btn.title === "Riattiva"
     ) {
-      riattivaPrenotazione(prenotazioneId);
+      riattivaPrenotazione(prenotazioneId, btn);
     }
   });
 });
@@ -442,102 +442,25 @@ async function visualizzaPrenotazione(id) {
   }
 }
 
-async function confermaPrenotazione(id) {
-  const doConfirm = async () => {
-    try {
-      const response = await fetch(`/admin/prenotazioni/${id}/conferma`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            "Prenotazione confermata",
-            "success"
-          );
-        }
-        setTimeout(() => location.reload(), 1500);
-      } else {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            data.error || "Errore durante la conferma",
-            "error"
-          );
-        }
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-        window.AdminGlobal.ToastManager.show("Errore di connessione", "error");
-      }
-    }
-  };
-
-  if (window.AdminGlobal && window.AdminGlobal.modalManager) {
-    window.AdminGlobal.modalManager.confirm({
-      title: "Conferma prenotazione",
-      message: "Confermare questa prenotazione?",
-      confirmText: "Conferma",
-      cancelText: "Annulla",
-      type: "success",
-      onConfirm: doConfirm,
-    });
-  } else {
-    if (!confirm("Confermare questa prenotazione?")) return;
-    await doConfirm();
-  }
+// Prima modifico, poi salvo: conferma, annulla, elimina e riattiva vanno in
+// coda (una sola azione per prenotazione, vince l'ultima) e partono con "Salva modifiche".
+function accodaAzionePrenotazione(id, btn, { url, metodo, etichetta, tipo = "modifica" }) {
+  window.ModificheAdmin.accoda({
+    chiave: `prenotazione-${id}`,
+    etichetta: `Prenotazione #${id}: ${etichetta}`,
+    url,
+    metodo,
+    tipo,
+    riga: btn && btn.closest("tr"),
+  });
 }
 
-async function annullaPrenotazione(id) {
-  const doAnnul = async () => {
-    try {
-      const response = await fetch(`/admin/prenotazioni/${id}/annulla`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-      });
+function confermaPrenotazione(id, btn) {
+  accodaAzionePrenotazione(id, btn, { url: `/admin/prenotazioni/${id}/conferma`, metodo: "PUT", etichetta: "conferma" });
+}
 
-      const data = await response.json();
-
-      if (response.ok) {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            "Prenotazione annullata",
-            "success"
-          );
-        }
-        setTimeout(() => location.reload(), 1500);
-      } else {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            data.error || "Errore durante l'annullamento",
-            "error"
-          );
-        }
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-        window.AdminGlobal.ToastManager.show("Errore di connessione", "error");
-      }
-    }
-  };
-
-  if (window.AdminGlobal && window.AdminGlobal.modalManager) {
-    window.AdminGlobal.modalManager.confirm({
-      title: "Annulla prenotazione",
-      message: "Annullare questa prenotazione?",
-      confirmText: "Annulla",
-      cancelText: "Indietro",
-      type: "warning",
-      onConfirm: doAnnul,
-    });
-  } else {
-    if (!confirm("Annullare questa prenotazione?")) return;
-    await doAnnul();
-  }
+function annullaPrenotazione(id, btn) {
+  accodaAzionePrenotazione(id, btn, { url: `/admin/prenotazioni/${id}/annulla`, metodo: "PUT", etichetta: "annulla" });
 }
 
 async function modificaPrenotazione(id) {
@@ -768,100 +691,10 @@ async function salvaModificaPrenotazione() {
   }
 }
 
-async function eliminaPrenotazione(id) {
-  const doDelete = async () => {
-    try {
-      const response = await fetch(`/admin/prenotazioni/${id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            "Prenotazione eliminata",
-            "success"
-          );
-        }
-        setTimeout(() => location.reload(), 1500);
-      } else {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            data.error || "Errore durante l'eliminazione",
-            "error"
-          );
-        }
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-        window.AdminGlobal.ToastManager.show("Errore di connessione", "error");
-      }
-    }
-  };
-
-  if (window.AdminGlobal && window.AdminGlobal.modalManager) {
-    window.AdminGlobal.modalManager.confirm({
-      title: "Elimina prenotazione",
-      message: "Eliminare definitivamente questa prenotazione?",
-      confirmText: "Elimina",
-      cancelText: "Annulla",
-      type: "danger",
-      onConfirm: doDelete,
-    });
-  } else {
-    if (!confirm("Eliminare definitivamente questa prenotazione?")) return;
-    await doDelete();
-  }
+function eliminaPrenotazione(id, btn) {
+  accodaAzionePrenotazione(id, btn, { url: `/admin/prenotazioni/${id}`, metodo: "DELETE", etichetta: "elimina (va nel cestino)", tipo: "elimina" });
 }
 
-async function riattivaPrenotazione(id) {
-  const doReactivate = async () => {
-    try {
-      const response = await fetch(`/admin/prenotazioni/${id}/riattiva`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            "Prenotazione riattivata",
-            "success"
-          );
-        }
-        setTimeout(() => location.reload(), 1500);
-      } else {
-        if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-          window.AdminGlobal.ToastManager.show(
-            data.error || "Errore durante la riattivazione",
-            "error"
-          );
-        }
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      if (window.AdminGlobal && window.AdminGlobal.ToastManager) {
-        window.AdminGlobal.ToastManager.show("Errore di connessione", "error");
-      }
-    }
-  };
-
-  if (window.AdminGlobal && window.AdminGlobal.modalManager) {
-    window.AdminGlobal.modalManager.confirm({
-      title: "Riattiva prenotazione",
-      message: "Riattivare questa prenotazione?",
-      confirmText: "Riattiva",
-      cancelText: "Annulla",
-      type: "success",
-      onConfirm: doReactivate,
-    });
-  } else {
-    if (!confirm("Riattivare questa prenotazione?")) return;
-    await doReactivate();
-  }
+function riattivaPrenotazione(id, btn) {
+  accodaAzionePrenotazione(id, btn, { url: `/admin/prenotazioni/${id}/riattiva`, metodo: "PUT", etichetta: "riattiva" });
 }

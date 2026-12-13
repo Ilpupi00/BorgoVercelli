@@ -30,3 +30,44 @@
   .pren-body { padding: 20px; }
   .pren-body .btn-prenota { align-self: stretch; }
 }
+
+/* Carrello prenotazioni (solo admin) */
+.cart-fab {
+  position: fixed; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 1040; display: inline-flex; align-items: center; gap: .5rem;
+  border-radius: 999px; padding: .7rem 1.1rem; box-shadow: var(--ui-shadow-lg);
+}
+.cart-fab-count {
+  min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px;
+  display: inline-grid; place-items: center; font-size: .8rem; font-weight: 700;
+  background: var(--ui-on-primary); color: var(--ui-primary);
+}
+.cart-fab.is-empty { opacity: .85; }
+.cart-fab.is-bump { animation: cart-bump .35s var(--ui-ease); }
+@keyframes cart-bump { 40% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .cart-fab.is-bump { animation: none; } }
+
+dialog.ui-dialog.cart-dialog { width: min(34rem, calc(100vw - 2rem)); }
+.cart-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+.cart-head h2 { margin: 0; display: flex; align-items: center; gap: .5rem; }
+.cart-head h2 i { color: var(--ui-primary); }
+.cart-hint, .cart-empty { color: var(--ui-muted); font-size: .9rem; }
+.cart-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; max-height: 50vh; overflow-y: auto; }
+.cart-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem .9rem; border: 1px solid var(--ui-border); border-radius: var(--ui-r);
+  background: var(--ui-surface-2);
+}
+.cart-item div { display: grid; gap: .1rem; }
+.cart-item span { color: var(--ui-muted); font-size: .9rem; }
+.cart-error { color: var(--ui-danger); font-weight: 600; margin: 0 0 .75rem; }
+.cart-error:empty { display: none; }
+.cart-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+[data-theme="dark"] .btn-close { filter: invert(1) grayscale(1); }
+@media (max-width: 575.98px) {
+  .cart-fab { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+  .cart-actions .btn { flex: 1; }
+}
+
+/* Stato del campo sopra la foto: sfondo pieno, leggibile su qualsiasi immagine */
+.pren-stato.ui-chip { background: var(--ui-surface) !important; box-shadow: var(--ui-shadow-sm); }

@@ -11,6 +11,7 @@ const {
   canEditNotizia,
   isStaffOrAdmin,
 } = require("../../../core/middlewares/auth");
+const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 const multer = require("multer");
 const { upload } = require("../../../core/config/multer");
 const {
@@ -187,7 +188,7 @@ router.post(
 
       const notiziaData = {
         titolo,
-        contenuto,
+        contenuto: pulisciHtml(contenuto),
         sottotitolo: sottotitolo || "",
         immagine_principale_id: immagineId,
         autore_id: req.user ? req.user.id : 1, // default to user 1 if not logged in
@@ -273,7 +274,7 @@ router.post(
 
       const notiziaData = {
         titolo,
-        contenuto,
+        contenuto: pulisciHtml(contenuto),
         sottotitolo: sottotitolo || "",
         immagine_principale_id: immagineId,
         pubblicata: pubblicata ? true : false,

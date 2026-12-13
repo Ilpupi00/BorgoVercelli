@@ -15,6 +15,9 @@
 .modern-card-header:hover, .modern-card-header:focus { color: var(--ui-text) !important; }
 .modern-card-header h5 { font-size: 16px; color: var(--ui-text); }
 .modern-card-header > i, .modern-card-header h5 > i { color: var(--ui-primary); }
-.modern-card-header.green-gradient > i, .modern-card-header.green-gradient h5 > i { color: var(--ui-accent); }
+.modern-card-header.green-gradient > i, .modern-card-header.green-gradient h5 > i { color: var(--ui-success); }
 .modern-card-header.warning-gradient > i, .modern-card-header.warning-gradient h5 > i { color: var(--ui-warning); }
 .modern-card-body { background: none; padding: 20px; }
+
+/* Bolla della timeline su fondo ambra: icona scura, leggibile in ogni tema */
+.timeline-bubble.bg-warning { color: #2b1d00; }

@@ -21,13 +21,10 @@
 .sq-roster .table td:first-child, .sq-roster .table th:first-child { padding-left: 20px; }
 .sq-roster .fa-user-circle { color: var(--ui-subtle) !important; font-size: 28px; }
 .position-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-text); }
-.position-portiere { background: rgba(217, 119, 6, .14); color: #b45309; }
+.position-portiere { background: var(--ui-warning-soft); color: var(--ui-warning); }
 .position-difensore { background: var(--ui-primary-soft); color: var(--ui-primary); }
-.position-centrocampista { background: rgba(26, 166, 82, .14); color: #15803d; }
-.position-attaccante { background: rgba(220, 38, 38, .12); color: #dc2626; }
-:root[data-theme="dark"] .position-portiere { color: #fbbf24; }
-:root[data-theme="dark"] .position-centrocampista { color: #4ade80; }
-:root[data-theme="dark"] .position-attaccante { color: #f87171; }
+.position-centrocampista { background: var(--ui-success-soft); color: var(--ui-success); }
+.position-attaccante { background: var(--ui-danger-soft); color: var(--ui-danger); }
 @media (max-width: 767.98px) {
   .sq-head { flex-direction: column; align-items: flex-start; gap: 20px; }
   .sq-crest { width: 112px; height: 112px; }

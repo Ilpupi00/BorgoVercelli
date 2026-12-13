@@ -72,154 +72,39 @@ class GestioneRecensioni {
     return stars + ` <span>${valutazione}/5</span>`;
   }
 
-  async toggleVisibile(id, currentStatus) {
-    const newStatus = !currentStatus;
-    const action = newStatus ? "mostrare" : "nascondere";
-    // Use ShowModal modalConfirm when available to get confirmation
-    if (typeof ShowModal !== "undefined" && typeof bootstrap !== "undefined") {
-      // Determine label and style for confirm button depending on action
-      const confirmLabel = newStatus ? "Mostra" : "Sospendi";
-      const confirmClass = newStatus ? "btn-success" : "btn-warning";
-      const iconClass = newStatus ? "bi-eye" : "bi-eye-slash";
-
-      // open confirm modal
-      ShowModal.modalConfirm(
-        `Sei sicuro di voler ${action} questa recensione?`,
-        "Conferma",
-        confirmLabel,
-        confirmClass,
-        iconClass,
-        newStatus ? "text-success" : "text-warning"
-      );
-      const modal = document.getElementById("modalConfirmAction");
-      if (!modal) return;
-      const bsModal = bootstrap.Modal.getInstance(modal);
-      const confirmBtn = modal.querySelector("#confirmActionBtn");
-      if (!confirmBtn) return;
-
-      const onConfirm = async () => {
-        if (bsModal) bsModal.hide();
-        try {
-          const response = await fetch(`/admin/recensioni/${id}/toggle`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ visibile: newStatus }),
-          });
-          if (!response.ok) throw new Error("Errore nell'aggiornamento");
-          // Aggiorna immediatamente la riga nella tabella così l'utente vede il cambiamento
-          this.updateRowVisibility(id, newStatus);
-          // Mostra conferma (ShowModal preferito) senza forzare reload completo
-          if (typeof ShowModal !== "undefined" && ShowModal.showModalSuccess) {
-            await ShowModal.showModalSuccess(
-              "Operazione completata",
-              `Recensione ${newStatus ? "mostrata" : "nascosta"} con successo`
-            );
-          } else {
-            this.mostraSuccesso(
-              `Recensione ${newStatus ? "mostrata" : "nascosta"} con successo`
-            );
-          }
-        } catch (error) {
-          this.mostraErrore("Errore nell'aggiornamento: " + error.message);
-        }
-      };
-
-      confirmBtn.addEventListener("click", onConfirm, { once: true });
-      return;
-    }
-
-    // Fallback to native confirm
-    if (!confirm(`Sei sicuro di voler ${action} questa recensione?`)) return;
-
-    try {
-      const response = await fetch(`/admin/recensioni/${id}/toggle`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visibile: newStatus }),
-      });
-
-      if (!response.ok) throw new Error("Errore nell'aggiornamento");
-
-      // Aggiorna immediatamente la tabella invece di ricaricare
-      this.updateRowVisibility(id, newStatus);
-      this.mostraSuccesso(
-        `Recensione ${newStatus ? "mostrata" : "nascosta"} con successo`
-      );
-    } catch (error) {
-      this.mostraErrore("Errore nell'aggiornamento: " + error.message);
-    }
+  // Prima modifico, poi salvo: le azioni vanno in coda e partono con "Salva modifiche".
+  rigaRecensione(id) {
+    return document.querySelector(`#recensioniTableBody tr[data-recensione-id="${id}"]`);
   }
 
-  async eliminaRecensione(id) {
-    // Use ShowModal modalDelete when available
-    if (typeof ShowModal !== "undefined" && typeof bootstrap !== "undefined") {
-      ShowModal.modalDelete(
-        "Sei sicuro di voler eliminare definitivamente questa recensione? Questa azione non può essere annullata.",
-        "Conferma eliminazione"
-      );
-      const modal = document.getElementById("modalDelete");
-      if (!modal) return;
-      const confirmBtn = modal.querySelector("#confirmDeleteBtn");
-      if (!confirmBtn) return;
+  toggleVisibile(id, currentStatus) {
+    const newStatus = !currentStatus;
+    const chiave = `recensione-visibile-${id}`;
+    this.updateRowVisibility(id, newStatus);
+    // Secondo clic: si torna allo stato salvato, niente da salvare
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Recensione #${id}: ${newStatus ? "mostra" : "nascondi"}`,
+      url: `/admin/recensioni/${id}/toggle`,
+      metodo: "PUT",
+      body: { visibile: newStatus },
+      riga: this.rigaRecensione(id),
+      annulla: () => this.updateRowVisibility(id, currentStatus),
+    });
+  }
 
-      const onConfirm = async () => {
-        try {
-          // close the confirm modal first
-          const bsConfirm =
-            bootstrap.Modal.getInstance(modal) || new bootstrap.Modal(modal);
-          if (bsConfirm) bsConfirm.hide();
-
-          const response = await fetch(`/admin/recensioni/${id}`, {
-            method: "DELETE",
-          });
-          if (!response.ok) throw new Error("Errore nell'eliminazione");
-
-          // Rimuovi la riga dalla tabella subito
-          this.removeRow(id);
-          const staticSuccessModalEl = document.getElementById("successModal");
-          if (typeof ShowModal !== "undefined" && ShowModal.showModalSuccess) {
-            await ShowModal.showModalSuccess(
-              "Operazione completata",
-              "Recensione eliminata con successo"
-            );
-          } else if (staticSuccessModalEl && typeof bootstrap !== "undefined") {
-            document.getElementById("successMessage").textContent =
-              "Recensione eliminata con successo";
-            const bs = new bootstrap.Modal(staticSuccessModalEl);
-            bs.show();
-          } else {
-            this.mostraSuccesso("Recensione eliminata con successo");
-          }
-        } catch (error) {
-          this.mostraErrore("Errore nell'eliminazione: " + error.message);
-        }
-      };
-
-      confirmBtn.addEventListener("click", onConfirm, { once: true });
-      return;
-    }
-
-    // Fallback
-    if (
-      !confirm(
-        "Sei sicuro di voler eliminare definitivamente questa recensione? Questa azione non può essere annullata."
-      )
-    )
-      return;
-
-    try {
-      const response = await fetch(`/admin/recensioni/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) throw new Error("Errore nell'eliminazione");
-
-      // Rimuovi la riga dalla tabella e mostra conferma
-      this.removeRow(id);
-      this.mostraSuccesso("Recensione eliminata con successo");
-    } catch (error) {
-      this.mostraErrore("Errore nell'eliminazione: " + error.message);
-    }
+  eliminaRecensione(id) {
+    const chiave = `recensione-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Recensione #${id}: elimina`,
+      url: `/admin/recensioni/${id}`,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga: this.rigaRecensione(id),
+    });
   }
 
   mostraSuccesso(messaggio) {

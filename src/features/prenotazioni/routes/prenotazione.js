@@ -9,6 +9,7 @@ const emailService = require("../../../shared/services/email-service");
 const {
   validatePrenotazioneCheck,
   validatePrenotazioneCreate,
+  validatePrenotazioneCarrello,
   validatePrenotazioneUpdate,
   validatePrenotazioneStato,
   validateDisponibilita,
@@ -127,7 +128,6 @@ router.post("/prenotazioni", prenotazioneLimiter, isLoggedIn, validatePrenotazio
 
   const {
     campo_id,
-    utente_id,
     squadra_id,
     data_prenotazione,
     ora_inizio,
@@ -139,9 +139,11 @@ router.post("/prenotazioni", prenotazioneLimiter, isLoggedIn, validatePrenotazio
     tipo_documento,
     numero_documento,
   } = req.body;
-  console.log("[PRENOTAZIONE] Dati ricevuti:", req.body);
 
   const isAdmin = req.user && (req.user.ruolo === "admin" || req.user.tipo_utente_id === 1);
+  // L'utente della prenotazione viene dalla sessione: solo l'admin può prenotare per un altro utente
+  const utente_id = isAdmin && req.body.utente_id ? req.body.utente_id : req.user.id;
+  console.log(`[PRENOTAZIONE] Richiesta utente ${req.user.id}: campo ${campo_id}, ${data_prenotazione} ${ora_inizio}-${ora_fine}`);
 
   if (!isAdmin) {
     const turnstileResponse = req.body["cf-turnstile-response"];
@@ -347,6 +349,49 @@ router.post("/prenotazioni", prenotazioneLimiter, isLoggedIn, validatePrenotazio
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Carrello admin: più prenotazioni confermate insieme, tutte o nessuna.
+router.post("/prenotazioni/carrello", isLoggedIn, isAdmin, validatePrenotazioneCarrello, async (req, res) => {
+  const items = req.body.items.map((i) => ({
+    ...i,
+    ora_inizio: String(i.ora_inizio).slice(0, 5),
+    ora_fine: String(i.ora_fine).slice(0, 5),
+  }));
+  const minTime = Date.now() + 2 * 60 * 60 * 1000;
+
+  for (const [n, i] of items.entries()) {
+    const pos = `Prenotazione ${n + 1}`;
+    if (i.ora_inizio >= i.ora_fine) {
+      return res.status(400).json({ error: `${pos}: l'orario di inizio deve essere precedente alla fine` });
+    }
+    const [h, m] = i.ora_inizio.split(":").map(Number);
+    const inizio = new Date(i.data_prenotazione);
+    inizio.setHours(h, m, 0, 0);
+    if (isNaN(inizio.getTime()) || inizio.getTime() < minTime) {
+      return res.status(400).json({ error: `${pos}: serve almeno 2 ore di anticipo` });
+    }
+    const doppia = items.findIndex((a, k) => k !== n && a.campo_id == i.campo_id &&
+      a.data_prenotazione === i.data_prenotazione && a.ora_inizio < i.ora_fine && i.ora_inizio < a.ora_fine);
+    if (doppia !== -1) {
+      return res.status(409).json({ error: `${pos} e ${doppia + 1} si sovrappongono`, conflict: true });
+    }
+  }
+
+  try {
+    for (const [n, i] of items.entries()) {
+      const check = await daoPrenotazione.checkOrarioCustom(i.campo_id, i.data_prenotazione, i.ora_inizio, i.ora_fine);
+      if (!check.ok) {
+        return res.status(409).json({ error: `Prenotazione ${n + 1}: ${check.message}`, conflict: true, indice: n });
+      }
+    }
+    const result = await daoPrenotazione.prenotaCarrello(items, req.user.id);
+    if (result.error) return res.status(409).json(result);
+    res.status(201).json(result);
+  } catch (err) {
+    console.error("[CARRELLO] Errore:", err);
+    res.status(500).json({ error: "Errore durante il salvataggio delle prenotazioni" });
   }
 });
 
@@ -612,7 +657,6 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
   const id = req.params.id;
   const {
     campo_id,
-    utente_id,
     squadra_id,
     data_prenotazione,
     ora_inizio,
@@ -623,11 +667,11 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
     codice_fiscale,
     tipo_documento,
     numero_documento,
-    modified_by_admin,
   } = req.body;
 
-  // Verifica se l'utente è admin
+  // Verifica se l'utente è admin (dalla sessione, mai da un flag inviato dal client)
   const isAdmin = req.user && req.user.tipo_utente_id === 1;
+  const modified_by_admin = isAdmin;
 
   console.log(
     `[UPDATE PRENOTAZIONE] ID: ${id}, isAdmin: ${isAdmin}, modified_by_admin flag: ${modified_by_admin}`
@@ -640,6 +684,13 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
     if (!prenotazioneCorrente) {
       return res.status(404).json({ error: "Prenotazione non trovata" });
     }
+
+    // Solo il proprietario o l'admin possono modificarla
+    if (!isAdmin && String(prenotazioneCorrente.utente_id) !== String(req.user.id)) {
+      return res.status(403).json({ error: "Non puoi modificare questa prenotazione" });
+    }
+    // Solo l'admin può assegnarla a un altro utente
+    const utente_id = isAdmin && req.body.utente_id ? req.body.utente_id : prenotazioneCorrente.utente_id;
 
     // Determina se cambiare lo stato
     let nuovoStato = prenotazioneCorrente.stato;

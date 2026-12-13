@@ -3,9 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Profilo di <%= user.nome %> <%= user.cognome %> - Borgo Vercelli
-    </title>
+    <title>Profilo di <%= user.nome %> <%= user.cognome %> - A.S.D. BorgoVercelli 2022</title>
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -26,8 +24,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/image-editor-common.js"></script>
     <script src="/assets/scripts/Profilo.js" defer></script>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
-    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=2">
 </head>
   <body>
     <%- include('partials/navbar') %>
@@ -559,7 +557,7 @@
                   <div class="timeline-dot-modern"></div>
                   <div class="d-flex align-items-start gap-3">
                     <div
-                      class="rounded-circle bg-warning d-flex align-items-center justify-content-center text-white timeline-bubble"
+                      class="rounded-circle bg-warning d-flex align-items-center justify-content-center timeline-bubble"
                     >
                       <i class="bi bi-star fs-4"></i>
                     </div>
@@ -717,13 +715,13 @@
                 dirigente.forEach(function(d){ %>
                 <a
                   href="/squadre/gestione/<%= d.squadra_id %>"
-                  class="btn btn-warning modern-btn text-white mb-2 me-2"
-                  ><%= d.squadra_nome || ('Squadra ' + d.squadra_id) %></a
+                  class="btn btn-warning modern-btn mb-2 me-2"
+                  ><%= d.squadra_nome || (d.squadra_id ? 'Squadra ' + d.squadra_id : 'Gestione squadra') %></a
                 >
                 <% }); %> <% } else if (primoDir && primoDir.squadra_id) { %>
                 <a
                   href="/squadre/gestione/<%= primoDir.squadra_id %>"
-                  class="btn btn-warning modern-btn text-white"
+                  class="btn btn-warning modern-btn"
                   >Gestione Squadra</a
                 >
                 <% } else { %>
@@ -1449,14 +1447,14 @@
       // Dati utente esposti per Profilo.js
       window.currentUser = {
         id: <%- user.id %>,
-        nome: <%- JSON.stringify(user.nome || "") %>,
-        cognome: <%- JSON.stringify(user.cognome || "") %>,
-        email: <%- JSON.stringify(user.email || "") %>,
-        telefono: <%- JSON.stringify(user.telefono || "") %>,
-        data_nascita: <%- JSON.stringify(user.data_nascita ? String(user.data_nascita) : "") %>,
-        codice_fiscale: <%- JSON.stringify(user.codice_fiscale || "") %>,
-        ruolo_preferito: <%- JSON.stringify(user.ruolo_preferito || "") %>,
-        piede_preferito: <%- JSON.stringify(user.piede_preferito || "") %>
+        nome: <%- JSON.stringify(user.nome || "").replace(/</g, '\\u003c') %>,
+        cognome: <%- JSON.stringify(user.cognome || "").replace(/</g, '\\u003c') %>,
+        email: <%- JSON.stringify(user.email || "").replace(/</g, '\\u003c') %>,
+        telefono: <%- JSON.stringify(user.telefono || "").replace(/</g, '\\u003c') %>,
+        data_nascita: <%- JSON.stringify(user.data_nascita ? String(user.data_nascita) : "").replace(/</g, '\\u003c') %>,
+        codice_fiscale: <%- JSON.stringify(user.codice_fiscale || "").replace(/</g, '\\u003c') %>,
+        ruolo_preferito: <%- JSON.stringify(user.ruolo_preferito || "").replace(/</g, '\\u003c') %>,
+        piede_preferito: <%- JSON.stringify(user.piede_preferito || "").replace(/</g, '\\u003c') %>
       };
     </script>
     <script src="/assets/scripts/scroll-reveal.js"></script>

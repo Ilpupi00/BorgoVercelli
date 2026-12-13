@@ -14,7 +14,7 @@
 .soc-values p { color: var(--ui-muted); margin: 0; font-size: 15px; }
 .soc-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 20px; }
 .soc-ico.is-red { background: rgba(220, 38, 38, .1); color: #dc2626; }
-.soc-ico.is-amber { background: rgba(217, 119, 6, .12); color: #d97706; }
+.soc-ico.is-amber { background: var(--ui-warning-soft); color: var(--ui-warning); }
 .soc-group .ui-sec-head { margin: 0 0 16px; }
 .soc-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .soc-member { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }

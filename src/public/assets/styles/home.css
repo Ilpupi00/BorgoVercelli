@@ -31,7 +31,7 @@
 .home-quick-item b { display: block; font-size: 15px; }
 .home-quick-item small { color: var(--ui-muted); font-size: 13px; }
 .home-quick-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 19px; flex: none; }
-.home-quick-ico.is-accent { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.home-quick-ico.is-accent { background: var(--ui-accent-soft); color: color-mix(in srgb, var(--ui-accent) 75%, var(--ui-text)); }
 
 .home-events { display: grid; gap: 12px; }
 .home-event {
@@ -48,7 +48,7 @@
 .home-event p { margin: 4px 0 0; color: var(--ui-muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .home-review { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 22px; box-shadow: var(--ui-shadow-sm); }
-.home-stars { color: #f5b000; display: flex; gap: 3px; font-size: 14px; }
+.home-stars { color: var(--ui-star); display: flex; gap: 3px; font-size: 14px; }
 .home-review blockquote { margin: 12px 0 18px; font-size: 16px; line-height: 1.5; flex: 1; }
 .home-review figcaption { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
 .home-review-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; }

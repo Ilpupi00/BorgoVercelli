@@ -4,6 +4,7 @@ const dao = require("../services/dao-eventi");
 const daoSquadre = require("../../squadre/services/dao-squadre");
 const daoCampi = require("../../prenotazioni/services/dao-campi");
 const daoAdmin = require("../../admin/services/dao-admin");
+const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 const {
   isLoggedIn,
   isAdminOrDirigente,
@@ -100,7 +101,7 @@ router.post(
     try {
       const eventoData = {
         titolo: req.body.titolo,
-        descrizione: req.body.descrizione,
+        descrizione: pulisciHtml(req.body.descrizione),
         data_inizio: req.body.data_inizio,
         data_fine: req.body.data_fine,
         luogo: req.body.luogo,
@@ -196,7 +197,7 @@ router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, asy
     const id = req.params.id;
     const eventoData = {
       titolo: req.body.titolo,
-      descrizione: req.body.descrizione,
+      descrizione: pulisciHtml(req.body.descrizione),
       data_inizio: req.body.data_inizio,
       data_fine: req.body.data_fine,
       luogo: req.body.luogo,

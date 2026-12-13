@@ -196,9 +196,7 @@ class MiePrenotazioni {
                                 <i class="bi bi-clock text-primary" aria-hidden="true"></i>
                                 <div class="info-content">
                                     <dt class="info-label">Orario</dt>
-                                    <dd class="info-value">${
-                                      prenotazione.ora_inizio
-                                    } - ${prenotazione.ora_fine}</dd>
+                                    <dd class="info-value">${String(prenotazione.ora_inizio).slice(0, 5)}–${String(prenotazione.ora_fine).slice(0, 5)}</dd>
                                 </div>
                             </div>
                             ${
@@ -394,9 +392,7 @@ class MiePrenotazioni {
                     </div>
                     <div class="col-md-6 mb-3">
                         <strong><i class="bi bi-clock text-primary me-2"></i>Orario:</strong>
-                        <p class="mb-0">${prenotazione.ora_inizio} - ${
-      prenotazione.ora_fine
-    }</p>
+                        <p class="mb-0">${String(prenotazione.ora_inizio).slice(0, 5)}–${String(prenotazione.ora_fine).slice(0, 5)}</p>
                     </div>
                     ${
                       prenotazione.tipo_attivita

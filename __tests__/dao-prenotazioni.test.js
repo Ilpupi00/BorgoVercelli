@@ -208,6 +208,52 @@ describe("DAO: Prenotazioni (dao-prenotazione.js)", () => {
         });
     });
 
+    describe("Carrello e cestino", () => {
+        const runOk = (rows) => db.run.mockImplementation((...args) => args[args.length - 1](null, { rowCount: rows.length, rows }));
+
+        it("prenotaCarrello inserisce tutto con un solo comando e restituisce gli id", async () => {
+            runOk([{ id: 10 }, { id: 11 }]);
+            const res = await daoPrenotazione.prenotaCarrello([
+                { campo_id: "1", data_prenotazione: "2099-03-02", ora_inizio: "18:00", ora_fine: "19:00", telefono: "+39 333" },
+                { campo_id: 2, data_prenotazione: "2099-03-02", ora_inizio: "18:00", ora_fine: "19:00", telefono: "+39 333" },
+            ], 1);
+            expect(res).toEqual({ success: true, ids: [10, 11] });
+            expect(db.run).toHaveBeenCalledTimes(1);
+            const [sql, params] = db.run.mock.calls[0];
+            expect(sql).toContain("jsonb_to_recordset");
+            expect(sql).toContain("'confermata'");
+            expect(params[0]).toBe(1);
+            expect(JSON.parse(params[1])[0]).toMatchObject({ campo_id: 1, note: null });
+        });
+
+        it("prenotaCarrello: una sovrapposizione annulla tutto e restituisce conflict", async () => {
+            db.run.mockImplementation((...args) => args[args.length - 1](Object.assign(new Error("overlap"), { code: "23P01" })));
+            const res = await daoPrenotazione.prenotaCarrello([{ campo_id: 1, data_prenotazione: "2099-03-02", ora_inizio: "18:00", ora_fine: "19:00" }], 1);
+            expect(res.conflict).toBe(true);
+        });
+
+        it("deletePrenotazione sposta la prenotazione nel cestino con chi l'ha eliminata", async () => {
+            runOk([{}]);
+            await daoPrenotazione.deletePrenotazione(5, 1);
+            const [sql, params] = db.run.mock.calls[0];
+            expect(sql).toContain("PRENOTAZIONI_CESTINO");
+            expect(params).toEqual([5, 1]);
+        });
+
+        it("ripristinaDalCestino ed eliminaDalCestino", async () => {
+            runOk([{ prenotazione_id: 9 }]);
+            await expect(daoPrenotazione.ripristinaDalCestino(3)).resolves.toMatchObject({ success: true });
+            runOk([]);
+            await expect(daoPrenotazione.eliminaDalCestino(3)).resolves.toMatchObject({ success: false });
+        });
+
+        it("purgeCestino usa i giorni di conservazione", async () => {
+            runOk([{}, {}]);
+            await daoPrenotazione.purgeCestino();
+            expect(db.run.mock.calls[0][1]).toContain(30);
+        });
+    });
+
     describe("Background jobs / cleanup (deleteScadute, autoAccept)", () => {
         it("autoAcceptPendingBookings marks elements older than 3 days as confermata", async () => {
             // Select older records

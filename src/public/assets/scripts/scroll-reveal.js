@@ -110,7 +110,7 @@
         const insideMemberCard =
           heading.closest &&
           heading.closest(
-            ".member-card, .player-card, .manager-card, .feature-card, .profile-info"
+            ".member-card, .player-card, .manager-card, .feature-card, .profile-info, dialog"
           );
         const isMemberName =
           heading.classList &&
