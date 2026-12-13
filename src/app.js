@@ -165,6 +165,10 @@ if (helmet) {
             "blob:",
             "https:",                   // Le foto OAuth vengono proxiate localmente
           ],
+          // shortcut: le view usano ~85 handler inline (onclick, onerror, onsubmit) che helmet
+          // bloccherebbe con script-src-attr 'none'. Non indebolisce la policy perché script-src
+          // ha già 'unsafe-inline'. Da togliere quando gli handler passano ad addEventListener.
+          "script-src-attr": ["'unsafe-inline'"],
           "connect-src": ["'self'"],
           "media-src":   ["'self'", "blob:"],
           "object-src":  ["'none'"],
