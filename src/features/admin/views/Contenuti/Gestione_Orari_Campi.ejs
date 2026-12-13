@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pianificazione Orari Campo <%= campo.nome %> - Admin</title>
+    <title>Pianificazione Orari Campo <%= campo.nome %> - Admin | A.S.D. BorgoVercelli 2022</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <%- include('../../shared/views/partials/theme-includes') %>
@@ -189,7 +189,7 @@
                     
                     <!-- Iniettiamo i dati base qui -->
                     <script id="serverData" type="application/json">
-                        <%- JSON.stringify([...orariDefault, ...giorniSettimana.flatMap(g => g.orari)]) %>
+                        <%- JSON.stringify([...orariDefault, ...giorniSettimana.flatMap(g => g.orari)]).replace(/</g, '\\u003c') %>
                     </script>
 
                     <button type="button" class="btn btn-primary btn-lg px-5 fw-bold shadow-sm" id="btnProcediSalvataggio">

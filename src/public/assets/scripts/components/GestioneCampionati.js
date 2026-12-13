@@ -103,7 +103,9 @@ class GestioneCampionati {
         [5, 10, 25, 50, "Tutti"],
       ],
       language: {
-        url: "//cdn.datatables.net/plug-ins/1.13.7/i18n/it-IT.json",
+        // Traduzioni inline: il file i18n remoto è bloccato dalla CSP (connect-src 'self')
+        loadingRecords: "Caricamento...",
+        processing: "Elaborazione...",
         search: "_INPUT_",
         searchPlaceholder: "Cerca...",
         lengthMenu: "Mostra _MENU_ campionati",

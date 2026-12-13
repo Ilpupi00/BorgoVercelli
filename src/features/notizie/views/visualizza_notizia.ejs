@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= notizia.titolo %> - Borgo Vercelli</title>
+    <title><%= notizia.titolo %> - A.S.D. BorgoVercelli 2022</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <%- include('../../shared/views/partials/theme-includes') %>
@@ -43,7 +43,7 @@
                  onerror="this.onerror=null; this.src='/assets/images/Campo.png'; this.alt='';">
         </figure>
         <article class="art-body notizia-contenuto ql-editor">
-            <%- notizia.contenuto || '' %>
+            <%- pulisciHtml(notizia.contenuto) %>
         </article>
         <div class="art-share">
             <span>Condividi</span>

@@ -162,7 +162,7 @@ CREATE TABLE GIOCATORI (
     attivo BOOLEAN DEFAULT TRUE,
     Nome VARCHAR(255),
     Cognome VARCHAR(255),
-    "Nazionalità" VARCHAR(255),
+    nazionalità VARCHAR(255),
     immagini_id INTEGER,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
@@ -184,7 +184,7 @@ CREATE TABLE CAMPI (
     capienza_pubblico INTEGER,
     attivo BOOLEAN DEFAULT TRUE,
     descrizione TEXT,
-    "Docce" BOOLEAN,
+    docce BOOLEAN,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW()
 );

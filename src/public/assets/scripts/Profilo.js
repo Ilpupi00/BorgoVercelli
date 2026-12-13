@@ -1,3 +1,7 @@
+// Testo inserito dagli utenti: va sempre trattato come testo, mai come HTML.
+const escHtml = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 class Profilo {
   constructor() {
     this.currentUser = window.currentUser || {};
@@ -205,10 +209,10 @@ class Profilo {
                                 <span class="stars text-warning me-2">${stelle}</span>
                                 <small class="text-muted">${data}</small>
                             </div>
-                            <h6 class="mb-2">${recensione.titolo}</h6>
-                            <p class="mb-2">${recensione.contenuto}</p>
+                            <h6 class="mb-2">${escHtml(recensione.titolo)}</h6>
+                            <p class="mb-2">${escHtml(recensione.contenuto)}</p>
                             <small class="text-muted">
-                                <i class="bi bi-tag me-1"></i>${recensione.entita_tipo} #${recensione.entita_id}
+                                <i class="bi bi-tag me-1"></i>${escHtml(recensione.entita_tipo)} #${escHtml(recensione.entita_id)}
                             </small>
                         </div>
                         <div class="btn-group" role="group">

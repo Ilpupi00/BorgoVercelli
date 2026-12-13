@@ -1,3 +1,7 @@
+// Testo inserito dagli utenti: va sempre trattato come testo, mai come HTML.
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 class Reviews {
   constructor() {
     this.allReviews = window.reviews || [];
@@ -109,29 +113,29 @@ class Reviews {
         review.immagine_utente.trim() &&
         review.immagine_utente !== "null";
       const avatarHtml = hasImage
-        ? `<img src="${
+        ? `<img src="${esc(
             review.immagine_utente
-          }" alt="Foto profilo" class="review-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="review-avatar" style="display:none;">${(review.nome_utente &&
+          )}" alt="Foto profilo" class="review-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="review-avatar" style="display:none;">${esc((review.nome_utente &&
                 review.cognome_utente
                   ? review.nome_utente.charAt(0) +
                     review.cognome_utente.charAt(0)
                   : "U"
-                ).toUpperCase()}</div>`
-        : `<div class="review-avatar">${(review.nome_utente &&
+                ).toUpperCase())}</div>`
+        : `<div class="review-avatar">${esc((review.nome_utente &&
           review.cognome_utente
             ? review.nome_utente.charAt(0) + review.cognome_utente.charAt(0)
             : "U"
-          ).toUpperCase()}</div>`;
+          ).toUpperCase())}</div>`;
 
       card.innerHTML = `
                 <div class="card-body p-4">
                     <div class="review-header mb-3">
                         ${avatarHtml}
                         <div class="flex-grow-1">
-                            <h6 class="mb-1 fw-bold">${
+                            <h6 class="mb-1 fw-bold">${esc(
                               review.nome_utente || "Utente"
-                            } ${review.cognome_utente || ""}</h6>
+                            )} ${esc(review.cognome_utente || "")}</h6>
                             <div class="review-stars mb-2">
                                 ${this.generateStars(review.valutazione)}
                             </div>
@@ -140,10 +144,10 @@ class Reviews {
                           review.data_recensione
                         ).toLocaleDateString("it-IT")}</small>
                     </div>
-                    <h5 class="card-title mb-3">${review.titolo}</h5>
-                    <p class="review-content card-text text-muted">${
+                    <h5 class="card-title mb-3">${esc(review.titolo)}</h5>
+                    <p class="review-content card-text text-muted">${esc(
                       review.contenuto
-                    }</p>
+                    )}</p>
                 </div>
             `;
       this.reviewsContainer.appendChild(card);

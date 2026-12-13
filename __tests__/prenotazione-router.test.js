@@ -330,4 +330,37 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
             expect(res.status).toBe(404);
         });
     });
+    describe("Proprietario della prenotazione preso dalla sessione", () => {
+        const dati = {
+            campo_id: 1, data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00",
+            codice_fiscale: "RSSMRA80A01H501U", telefono: "+393331234567",
+        };
+
+        it("l'admin che crea può indicare un altro utente", async () => {
+            mockUser = { id: 2, ruolo: "admin", isBannato: () => false, email: "admin@test.com" };
+            daoPrenotazione.prenotaCampo.mockResolvedValue({ success: true, id: 99, token_verifica: "t" });
+            await request(app).post("/prenotazione/prenotazioni").send({ ...dati, utente_id: 42 });
+            expect(daoPrenotazione.prenotaCampo.mock.calls[0][0].utente_id).toBe(42);
+        });
+
+        it("un utente non può modificare la prenotazione di un altro", async () => {
+            mockUser = { id: 99, tipo_utente_id: 0, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });
+            const res = await request(app).put("/prenotazione/prenotazioni/5").send(dati);
+            expect(res.status).toBe(403);
+            expect(daoPrenotazione.updatePrenotazione).not.toHaveBeenCalled();
+        });
+
+        it("il proprietario modifica senza poter cambiare utente né saltare il ritorno in attesa", async () => {
+            mockUser = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });
+            daoPrenotazione.updatePrenotazione.mockResolvedValue({ success: true });
+            daoPrenotazione.updateStatoPrenotazione.mockResolvedValue({ success: true });
+            const res = await request(app).put("/prenotazione/prenotazioni/5")
+                .send({ ...dati, utente_id: 42, modified_by_admin: true });
+            expect(res.status).toBeLessThan(400);
+            expect(daoPrenotazione.updatePrenotazione.mock.calls[0][1].utente_id).toBe(7);
+            expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("5", "in_attesa", null);
+        });
+    });
 });

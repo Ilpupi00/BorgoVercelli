@@ -3,9 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Profilo di <%= user.nome %> <%= user.cognome %> - Borgo Vercelli
-    </title>
+    <title>Profilo di <%= user.nome %> <%= user.cognome %> - A.S.D. BorgoVercelli 2022</title>
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -1449,14 +1447,14 @@
       // Dati utente esposti per Profilo.js
       window.currentUser = {
         id: <%- user.id %>,
-        nome: <%- JSON.stringify(user.nome || "") %>,
-        cognome: <%- JSON.stringify(user.cognome || "") %>,
-        email: <%- JSON.stringify(user.email || "") %>,
-        telefono: <%- JSON.stringify(user.telefono || "") %>,
-        data_nascita: <%- JSON.stringify(user.data_nascita ? String(user.data_nascita) : "") %>,
-        codice_fiscale: <%- JSON.stringify(user.codice_fiscale || "") %>,
-        ruolo_preferito: <%- JSON.stringify(user.ruolo_preferito || "") %>,
-        piede_preferito: <%- JSON.stringify(user.piede_preferito || "") %>
+        nome: <%- JSON.stringify(user.nome || "").replace(/</g, '\\u003c') %>,
+        cognome: <%- JSON.stringify(user.cognome || "").replace(/</g, '\\u003c') %>,
+        email: <%- JSON.stringify(user.email || "").replace(/</g, '\\u003c') %>,
+        telefono: <%- JSON.stringify(user.telefono || "").replace(/</g, '\\u003c') %>,
+        data_nascita: <%- JSON.stringify(user.data_nascita ? String(user.data_nascita) : "").replace(/</g, '\\u003c') %>,
+        codice_fiscale: <%- JSON.stringify(user.codice_fiscale || "").replace(/</g, '\\u003c') %>,
+        ruolo_preferito: <%- JSON.stringify(user.ruolo_preferito || "").replace(/</g, '\\u003c') %>,
+        piede_preferito: <%- JSON.stringify(user.piede_preferito || "").replace(/</g, '\\u003c') %>
       };
     </script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
