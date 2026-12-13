@@ -302,6 +302,35 @@ const validatePrenotazioneCreate = [
   handleValidation,
 ];
 
+/** POST /prenotazioni/carrello (solo admin): da 1 a 20 prenotazioni insieme */
+const validatePrenotazioneCarrello = [
+  body("items")
+    .isArray({ min: 1, max: 20 })
+    .withMessage("Il carrello deve contenere da 1 a 20 prenotazioni"),
+  body("items.*.campo_id").isInt({ min: 1 }).withMessage("Campo non valido"),
+  body("items.*.data_prenotazione")
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .withMessage("Data non valida"),
+  body("items.*.ora_inizio").matches(timeRegex).withMessage("Formato orario non valido. Usa HH:MM"),
+  body("items.*.ora_fine").matches(timeRegex).withMessage("Formato orario non valido. Usa HH:MM"),
+  body("items.*.telefono").trim().notEmpty().withMessage("Numero di telefono obbligatorio"),
+  body("items.*.note").optional({ values: "null" }).isString().isLength({ max: 500 }),
+  body("items.*.tipo_documento")
+    .optional({ values: "falsy" })
+    .isIn(["CF", "ID"])
+    .withMessage('Il tipo documento deve essere "CF" o "ID"'),
+  body("items.*").custom((item) => {
+    if (item.tipo_documento === "CF" && !cfPattern.test(String(item.codice_fiscale || "").trim())) {
+      throw new Error("Codice fiscale non valido");
+    }
+    if (item.tipo_documento === "ID" && String(item.numero_documento || "").trim().length < 5) {
+      throw new Error("Numero documento non valido");
+    }
+    return true;
+  }),
+  handleValidation,
+];
+
 /** PUT /prenotazioni/:id */
 const validatePrenotazioneUpdate = [
   param("id")
@@ -755,6 +784,7 @@ module.exports = {
   // Prenotazioni
   validatePrenotazioneCheck,
   validatePrenotazioneCreate,
+  validatePrenotazioneCarrello,
   validatePrenotazioneUpdate,
   validatePrenotazioneStato,
   validateDisponibilita,

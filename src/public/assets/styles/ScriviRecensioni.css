@@ -15,8 +15,9 @@
 }
 
 .card-header {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-  color: white;
+  background: var(--ui-surface-2, #f1f3f6);
+  color: var(--ui-text, #0b1220);
+  border-bottom: 1px solid var(--ui-border, #e4e7ec) !important;
   padding: 2rem 1.5rem;
   border-bottom: none;
 }
@@ -56,14 +57,14 @@
 
 .rating-stars i {
   font-size: 2rem;
-  color: #ddd;
+  color: var(--ui-subtle, #646d7e);
   cursor: pointer;
   transition: color 0.2s ease, transform 0.1s ease;
 }
 
 .rating-stars i:hover,
 .rating-stars i.active {
-  color: #ffc107;
+  color: var(--ui-star, #c27803);
   transform: scale(1.1);
 }
 
@@ -173,12 +174,12 @@ body[data-theme="dark"] .review-form-card .form-text {
 
 :root[data-theme="dark"] .review-form-card .rating-stars i,
 body[data-theme="dark"] .review-form-card .rating-stars i {
-  color: #394259; /* subtle star color in dark mode */
+  color: var(--ui-subtle); /* stella vuota: visibile ma discreta */
 }
 
 :root[data-theme="dark"] .review-form-card .rating-stars i.active,
 body[data-theme="dark"] .review-form-card .rating-stars i.active {
-  color: var(--accent-color);
+  color: var(--ui-star);
 }
 
 :root[data-theme="dark"] .review-form-card .card-header,

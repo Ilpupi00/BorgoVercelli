@@ -239,287 +239,58 @@ class GestioneEventi {
     window.location.href = "/evento/crea-evento/" + id;
   }
 
-  async eliminaEvento(id) {
-    // Se è disponibile ShowModal, apri il modal di conferma personalizzato
-    if (typeof ShowModal !== "undefined" && typeof bootstrap !== "undefined") {
-      // ShowModal.modalDelete returns a Promise<boolean> that resolves when user confirms/cancels.
-      // Instead of awaiting and then trying to attach handlers to a modal that ShowModal removes,
-      // use the resolved value to perform the delete action.
-      ShowModal.modalDelete(
-        "Sei sicuro di voler eliminare questo evento? Questa azione non può essere annullata.",
-        "Conferma eliminazione"
-      )
-        .then(async (confirmed) => {
-          if (!confirmed) return;
-          try {
-            const response = await fetch("/evento/" + id, {
-              method: "DELETE",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (response.ok && result.success) {
-              // Rimuovi l'evento dall'array originale
-              this.originalEventi = this.originalEventi.filter(
-                (e) => e.id !== id
-              );
-
-              // Rimuovi la riga dalla tabella
-              const row = document.querySelector(`tr[data-evento-id="${id}"]`);
-              if (row) row.remove();
-
-              // Aggiorna i contatori
-              this.updateCounters(
-                this.originalEventi.filter(
-                  (e) => e.element.style.display !== "none"
-                ).length
-              );
-
-              if (typeof ShowModal !== "undefined") {
-                await ShowModal.showModalSuccess(
-                  "Eliminazione completata",
-                  "Evento eliminato con successo!"
-                );
-              } else {
-                this.showAlert("Evento eliminato con successo!", "success");
-              }
-            } else {
-              if (typeof ShowModal !== "undefined") {
-                await ShowModal.showModalError(
-                  result.error || "Errore sconosciuto",
-                  "Errore durante l'eliminazione"
-                );
-              } else {
-                this.showAlert(
-                  "Errore nell'eliminazione: " +
-                    (result.error || "Errore sconosciuto"),
-                  "danger"
-                );
-              }
-            }
-          } catch (error) {
-            console.error("Errore:", error);
-            if (typeof ShowModal !== "undefined") {
-              await ShowModal.showModalError(
-                "Impossibile contattare il server",
-                "Errore di connessione"
-              );
-            } else {
-              this.showAlert("Errore di connessione", "danger");
-            }
-          }
-        })
-        .catch((err) => {
-          console.error("Errore modalDelete promise:", err);
-        });
-      return;
-    }
-
-    // Fallback: comportamento precedente con confirm e alert
-    if (
-      !confirm(
-        "Sei sicuro di voler eliminare questo evento? Questa azione non può essere annullata."
-      )
-    ) {
-      return;
-    }
-
-    try {
-      const response = await fetch("/evento/" + id, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        // Rimuovi l'evento dall'array originale
-        this.originalEventi = this.originalEventi.filter((e) => e.id !== id);
-
-        // Rimuovi la riga dalla tabella
-        const row = document.querySelector(`tr[data-evento-id="${id}"]`);
-        if (row) {
-          row.remove();
-        }
-
-        // Aggiorna i contatori
-        this.updateCounters(
-          this.originalEventi.filter((e) => e.element.style.display !== "none")
-            .length
-        );
-
-        // Mostra messaggio di successo
-        this.showAlert("Evento eliminato con successo!", "success");
-      } else {
-        this.showAlert(
-          "Errore nell'eliminazione: " + (result.error || "Errore sconosciuto"),
-          "danger"
-        );
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      this.showAlert("Errore di connessione", "danger");
-    }
+  // Prima modifico, poi salvo: le azioni vanno in coda e partono con "Salva modifiche".
+  righeEvento(id) {
+    return document.querySelectorAll(`.admin-mobile-card[data-evento-id="${id}"], tr[data-evento-id="${id}"]`);
   }
 
-  async togglePubblicazione(id, currentStatus) {
-    const action = currentStatus ? "sospendere" : "pubblicare";
+  eliminaEvento(id) {
+    const chiave = `evento-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Evento #${id}: elimina`,
+      url: "/evento/" + id,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga: this.righeEvento(id),
+    });
+  }
 
-    if (typeof ShowModal !== "undefined" && typeof bootstrap !== "undefined") {
-      ShowModal.modalConfirm(
-        `Sei sicuro di voler ${action} questo evento?`,
-        "Conferma",
-        currentStatus ? "Sospendi" : "Pubblica",
-        currentStatus ? "btn-warning" : "btn-success",
-        currentStatus ? "bi-eye-slash" : "bi-eye"
-      )
-        .then(async (confirmed) => {
-          if (!confirmed) return;
-          try {
-            const response = await fetch("/evento/" + id + "/publish", {
-              method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-              body: JSON.stringify({ pubblicato: !currentStatus }),
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (response.ok && result.success) {
-              if (typeof ShowModal !== "undefined") {
-                await ShowModal.showModalSuccess(
-                  result.message || "Operazione completata",
-                  "Successo"
-                );
-              } else {
-                this.showAlert(
-                  result.message || "Operazione completata",
-                  "success"
-                );
-              }
-
-              // Aggiorna il badge nella tabella
-              const badge = document.querySelector(
-                `tr[data-evento-id="${id}"] .badge`
-              );
-              if (badge) {
-                badge.className = !currentStatus
-                  ? "badge bg-success"
-                  : "badge bg-warning";
-                badge.textContent = !currentStatus ? "Pubblicato" : "Bozza";
-
-                // Aggiorna anche i dati per il filtraggio
-                const evento = this.originalEventi.find((e) => e.id === id);
-                if (evento) {
-                  evento.stato = !currentStatus ? "published" : "draft";
-                }
-              }
-
-              // Aggiorna l'icona e l'attributo data-current-status del bottone
-              const toggleBtn = document.querySelector(
-                `tr[data-evento-id="${id}"] .toggle-pubblicazione`
-              );
-              if (toggleBtn) {
-                // Aggiorna l'icona: eye <-> eye-slash
-                const icon = toggleBtn.querySelector("i");
-                if (icon) {
-                  icon.className = `bi bi-${
-                    !currentStatus ? "eye-slash" : "eye"
-                  }`;
-                }
-                // Aggiorna il titolo e il data-current-status
-                toggleBtn.setAttribute(
-                  "data-current-status",
-                  !currentStatus ? "1" : "0"
-                );
-                toggleBtn.title = !currentStatus ? "Sospendi" : "Pubblica";
-              }
-            } else {
-              if (typeof ShowModal !== "undefined") {
-                await ShowModal.showModalError(
-                  result.error || "Errore sconosciuto",
-                  "Errore"
-                );
-              } else {
-                this.showAlert(
-                  "Errore nell'operazione: " +
-                    (result.error || "Errore sconosciuto"),
-                  "danger"
-                );
-              }
-            }
-          } catch (error) {
-            console.error("Errore:", error);
-            if (typeof ShowModal !== "undefined") {
-              await ShowModal.showModalError(
-                "Impossibile contattare il server",
-                "Errore di connessione"
-              );
-            } else {
-              this.showAlert("Errore di connessione", "danger");
-            }
-          }
-        })
-        .catch((err) => {
-          console.error("Errore modalConfirm promise:", err);
+  togglePubblicazione(id, currentStatus) {
+    const chiave = `evento-pubblica-${id}`;
+    // Aggiorna solo il badge dello stato (tabella e scheda mobile)
+    const badge = (stato) => {
+      const testo = stato ? "Pubblicato" : "Bozza";
+      const icona = stato ? "bi-check-circle" : "bi-pencil";
+      document
+        .querySelectorAll(`tr[data-evento-id="${id}"] .badge-success, tr[data-evento-id="${id}"] .badge-warning`)
+        .forEach((b) => {
+          b.className = `badge ${stato ? "badge-success" : "badge-warning"}`;
+          b.innerHTML = `<i class="bi ${icona} me-1"></i>${testo}`;
         });
+      document
+        .querySelectorAll(`.admin-mobile-card[data-evento-id="${id}"] .mobile-badge-pubblicato, .admin-mobile-card[data-evento-id="${id}"] .mobile-badge-bozza`)
+        .forEach((b) => {
+          b.className = `mobile-badge ${stato ? "mobile-badge-pubblicato" : "mobile-badge-bozza"}`;
+          b.innerHTML = `<i class="bi ${icona} me-1"></i>${testo}`;
+        });
+    };
+    // Secondo clic: si torna allo stato salvato
+    if (window.ModificheAdmin.rimuovi(chiave)) {
+      badge(currentStatus);
       return;
     }
-
-    // Fallback sincronizzato con confirm
-    if (!confirm(`Sei sicuro di voler ${action} questo evento?`)) {
-      return;
-    }
-
-    try {
-      const response = await fetch("/evento/" + id + "/publish", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ pubblicato: !currentStatus }),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        this.showAlert(result.message, "success");
-
-        // Aggiorna il badge nella tabella
-        const badge = document.querySelector(
-          `tr[data-evento-id="${id}"] .badge`
-        );
-        if (badge) {
-          badge.className = currentStatus
-            ? "badge bg-warning"
-            : "badge bg-success";
-          badge.textContent = currentStatus ? "Bozza" : "Pubblicato";
-
-          // Aggiorna anche i dati per il filtraggio
-          const evento = this.originalEventi.find((e) => e.id === id);
-          if (evento) {
-            evento.stato = currentStatus ? "draft" : "published";
-          }
-        }
-      } else {
-        this.showAlert(
-          "Errore nell'operazione: " + (result.error || "Errore sconosciuto"),
-          "danger"
-        );
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      this.showAlert("Errore di connessione", "danger");
-    }
+    badge(!currentStatus);
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Evento #${id}: ${currentStatus ? "rimetti in bozza" : "pubblica"}`,
+      url: "/evento/" + id + "/publish",
+      metodo: "PUT",
+      body: { pubblicato: !currentStatus },
+      riga: this.righeEvento(id),
+      annulla: () => badge(currentStatus),
+    });
   }
 
   showAlert(message, type = "info") {

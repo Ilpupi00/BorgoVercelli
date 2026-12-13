@@ -1,17 +1,20 @@
 import ShowModal from "../utils/showModal.js";
 import { setupEmailFormListener } from "./send_email.js";
+import CarrelloPrenotazioni from "./CarrelloPrenotazioni.js";
 
 class Prenotazione {
   constructor(page) {
     this.page = page;
     this.campi = [];
     this.orariDisponibili = {};
+    this.carrello = null;
     this.init();
   }
 
   async init() {
     document.title = "Prenotazione";
     await this.fetchCampi();
+    await this.initCarrello();
     this.addEventListeners();
     setupEmailFormListener();
   }
@@ -23,6 +26,32 @@ class Prenotazione {
     } catch (e) {
       this.campi = [];
     }
+  }
+
+  // Solo l'admin ha il carrello: più prenotazioni confermate con un solo OK.
+  async initCarrello() {
+    try {
+      const res = await fetch("/session/user");
+      if (!res.ok) return;
+      const user = await res.json();
+      if (user.tipo_utente_id !== 1) return;
+    } catch {
+      return;
+    }
+    this.carrello = new CarrelloPrenotazioni({
+      nomeCampo: (id) => this.campi.find((c) => c.id == id)?.nome || `Campo ${id}`,
+      dopoConferma: async (quante, campi) => {
+        ShowModal?.showModalInfo?.(
+          quante === 1 ? "La prenotazione è stata salvata e confermata." : `${quante} prenotazioni salvate e confermate.`,
+          "Prenotazioni confermate"
+        );
+        for (const chiave of campi) {
+          const [campoId] = chiave.split("|");
+          const input = this.page.querySelector(`.input-orari-campo[data-campo-id='${campoId}']`);
+          if (input?.value) await this.updateOrariDisponibili(campoId, input.value);
+        }
+      },
+    });
   }
 
   addEventListeners() {
@@ -194,6 +223,12 @@ class Prenotazione {
         filteredOrari,
         inputData,
         async (datiPrenotazione) => {
+          if (this.carrello) {
+            const { "cf-turnstile-response": _captcha, ...item } = datiPrenotazione;
+            const errore = this.carrello.aggiungi(item);
+            if (errore) ShowModal?.showModalError?.(errore, "Carrello");
+            return;
+          }
           let utenteId = null;
           try {
             const resUser = await fetch("/session/user");
@@ -271,7 +306,8 @@ class Prenotazione {
               ShowModal.showModalError("Errore di rete nella prenotazione");
             }
           }
-        }
+        },
+        { carrello: Boolean(this.carrello) }
       );
     } catch (e) {
       console.error("Errore nel recupero orari per modal:", e);

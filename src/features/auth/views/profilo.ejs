@@ -26,8 +26,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/image-editor-common.js"></script>
     <script src="/assets/scripts/Profilo.js" defer></script>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
-    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=2">
 </head>
   <body>
     <%- include('partials/navbar') %>
@@ -559,7 +559,7 @@
                   <div class="timeline-dot-modern"></div>
                   <div class="d-flex align-items-start gap-3">
                     <div
-                      class="rounded-circle bg-warning d-flex align-items-center justify-content-center text-white timeline-bubble"
+                      class="rounded-circle bg-warning d-flex align-items-center justify-content-center timeline-bubble"
                     >
                       <i class="bi bi-star fs-4"></i>
                     </div>
@@ -717,13 +717,13 @@
                 dirigente.forEach(function(d){ %>
                 <a
                   href="/squadre/gestione/<%= d.squadra_id %>"
-                  class="btn btn-warning modern-btn text-white mb-2 me-2"
-                  ><%= d.squadra_nome || ('Squadra ' + d.squadra_id) %></a
+                  class="btn btn-warning modern-btn mb-2 me-2"
+                  ><%= d.squadra_nome || (d.squadra_id ? 'Squadra ' + d.squadra_id : 'Gestione squadra') %></a
                 >
                 <% }); %> <% } else if (primoDir && primoDir.squadra_id) { %>
                 <a
                   href="/squadre/gestione/<%= primoDir.squadra_id %>"
-                  class="btn btn-warning modern-btn text-white"
+                  class="btn btn-warning modern-btn"
                   >Gestione Squadra</a
                 >
                 <% } else { %>

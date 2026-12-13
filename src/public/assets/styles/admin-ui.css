@@ -189,3 +189,78 @@ body:has(.admin-sidebar) .bg-white { background: var(--ui-surface) !important; }
 .cestino-note { margin: 4px 0 0; color: var(--ui-muted); font-size: 14px; max-width: 70ch; }
 .cestino-vuoto { margin: 0; padding: 24px 18px 28px; color: var(--ui-muted); text-align: center; border-top: 1px solid var(--ui-border); }
 .cestino-table td .btn { white-space: nowrap; }
+
+/* Prima modifico, poi salvo: righe in sospeso e barra di salvataggio */
+.mod-pending { position: relative; outline: 2px dashed var(--ui-warning); outline-offset: -2px; }
+tr.mod-pending > td { background: var(--ui-warning-soft) !important; }
+.mod-pending-delete { outline-color: var(--ui-danger); }
+tr.mod-pending-delete > td { background: var(--ui-danger-soft) !important; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ui-danger) 60%, transparent); }
+tr.mod-pending-delete > td:last-child { text-decoration: none; }
+.mod-pending:not(tr)::after {
+  content: attr(data-mod-etichetta); position: absolute; top: 8px; left: 8px; z-index: 2;
+  padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--ui-warning); color: #1a1400;
+}
+.mod-pending-delete:not(tr)::after { background: var(--ui-danger); color: #fff; }
+.mod-pending-delete:not(tr) > * { opacity: .55; }
+
+.mod-bar {
+  /* inset + margin auto (non left:50% + transform): la barra non sborda e non allarga la pagina su mobile */
+  position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom));
+  margin-inline: auto; max-width: 680px;
+  z-index: 1060;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px 12px 18px; border-radius: var(--ui-r-lg);
+  background: var(--ui-surface); border: 1px solid var(--ui-border-strong); box-shadow: var(--ui-shadow-lg);
+}
+.mod-bar[hidden] { display: none; }
+.mod-bar p { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--ui-text); }
+.mod-bar p i { color: var(--ui-warning); }
+.mod-bar-actions { display: flex; gap: 8px; }
+body.has-mod-bar { padding-bottom: 96px; }
+dialog.mod-dialog { width: min(520px, calc(100vw - 24px)); }
+.mod-dialog-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; max-height: 45vh; overflow-y: auto; }
+.mod-dialog-list li { padding: 8px 12px; border-radius: var(--ui-r-sm); background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
+.mod-dialog-list li.is-delete i { color: var(--ui-danger); }
+.mod-dialog-error { color: var(--ui-danger); font-weight: 600; }
+.mod-dialog-error:empty { display: none; }
+.mod-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 575.98px) {
+  .mod-bar-actions { width: 100%; }
+  .mod-bar-actions .btn { flex: 1; }
+}
+
+/* Pulsanti: Admin_Global.css fissa gradienti e testo bianco pensati per il vecchio
+   admin (illeggibili nei temi chiari). Qui ogni variante usa i colori del tema (ui.css). */
+body:has(.admin-sidebar) .btn:not(.btn-link):not(.btn-close):not(.btn-modern) {
+  background-color: var(--bs-btn-bg) !important;
+  background-image: none !important;
+  border-color: var(--bs-btn-border-color) !important;
+  color: var(--bs-btn-color) !important;
+  text-shadow: none !important;
+}
+body:has(.admin-sidebar) .btn:not(.btn-link):not(.btn-close):not(.btn-modern):hover,
+body:has(.admin-sidebar) .btn:not(.btn-link):not(.btn-close):not(.btn-modern):focus-visible {
+  background-color: var(--bs-btn-hover-bg) !important;
+  border-color: var(--bs-btn-hover-border-color) !important;
+  color: var(--bs-btn-hover-color) !important;
+}
+body:has(.admin-sidebar) .btn:not(.btn-link):not(.btn-close):not(.btn-modern).active,
+body:has(.admin-sidebar) .btn:not(.btn-link):not(.btn-close):not(.btn-modern):active {
+  background-color: var(--bs-btn-active-bg) !important;
+  color: var(--bs-btn-active-color) !important;
+}
+body:has(.admin-sidebar) .admin-page-header-actions .btn::before { display: none; }
+
+/* Badge di stato delle notizie e stelle: colori del tema */
+body:has(.admin-sidebar) .notizia-status-badge.badge-pubblicata { background: var(--ui-success-soft) !important; color: var(--ui-success) !important; }
+body:has(.admin-sidebar) .notizia-status-badge.badge-bozza { background: var(--ui-warning-soft) !important; color: var(--ui-warning) !important; }
+body:has(.admin-sidebar) main :is(.bi-star-fill, .bi-star-half, .bi-star) { color: var(--ui-star); }
+
+/* Testi di galleria e POPS: token del tema (le variabili legacy restavano scure nel tema scuro) */
+body:has(.admin-sidebar) .gallery-item-title, body:has(.admin-sidebar) .pops-stat-value { color: var(--ui-text); }
+body:has(.admin-sidebar) .gallery-item-date, body:has(.admin-sidebar) .pops-stat-label { color: var(--ui-muted); }
+body:has(.admin-sidebar) .gallery-item-content { background: var(--ui-surface); }
+body:has(.admin-sidebar) .pops-stat-card { background: var(--ui-surface); border-color: var(--ui-border); }
+body:has(.admin-sidebar) .page-link { color: var(--ui-primary); background: var(--ui-surface); border-color: var(--ui-border); }
+body:has(.admin-sidebar) .page-item.active .page-link { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-primary); }

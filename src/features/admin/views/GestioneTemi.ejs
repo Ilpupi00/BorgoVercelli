@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- CSS Admin -->
-    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.0">
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.1">
 
     <!-- Sistema Temi (variabili CSS + client switcher) -->
     <%- include('../../shared/views/partials/theme-includes') %>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=1">
-    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=2">
 </head>
 <body>
     <div class="container-fluid">
@@ -113,8 +113,8 @@
                         <div class="row g-4">
                             <% temiPredefiniti.forEach(t => { %>
                             <div class="col-md-6 col-lg-4">
-                                <div class="card h-100 shadow-sm <%= temaAttivo === t.id ? 'border-primary border-2' : '' %>"
-                                     style="transition: box-shadow 0.2s, transform 0.2s;">
+                                <div class="card h-100 shadow-sm tema-preview <%= temaAttivo === t.id ? 'border-primary border-2' : '' %>"
+                                     data-theme="<%= t.id %>" style="transition: box-shadow 0.2s, transform 0.2s;">
                                     <!-- Preview visiva del tema nella card header -->
                                     <div class="card-img-top rounded-top overflow-hidden" style="height:60px; background: <%= t.colori.navbar_bg %>;">
                                         <div class="d-flex align-items-center px-3 h-100 gap-2">
@@ -124,18 +124,17 @@
                                         </div>
                                     </div>
 
-                                    <div class="card-header border-0 pt-3 pb-0 d-flex justify-content-between align-items-center"
-                                         style="background-color: <%= t.colori.card_background || t.colori.background %>;">
-                                        <h5 class="card-title mb-0" style="color: <%= t.colori.text_primary %>;">
-                                            <i class="bi <%= t.icona %> me-2" style="color: <%= t.colori.primary %>;"></i><%= t.nome %>
+                                    <div class="card-header border-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title mb-0">
+                                            <i class="bi <%= t.icona %> me-2" aria-hidden="true"></i><%= t.nome %>
                                         </h5>
                                         <% if (temaAttivo === t.id) { %>
-                                        <span class="badge" style="background-color: <%= t.colori.primary %>; color: <%= t.colori.btn_primary_text || '#fff' %>;">Globale</span>
+                                        <span class="badge bg-primary">Globale</span>
                                         <% } %>
                                     </div>
 
-                                    <div class="card-body" style="background-color: <%= t.colori.card_background || t.colori.background %>;">
-                                        <p class="small mb-3" style="color: <%= t.colori.text_secondary %>;">
+                                    <div class="card-body">
+                                        <p class="small mb-3 tema-preview-desc">
                                             <%= t.descrizione %>
                                         </p>
                                         <!-- Palette Preview -->
@@ -146,21 +145,18 @@
                                             <div class="rounded-circle shadow-sm border" style="width:22px;height:22px;background:<%= t.colori.surface %>;" title="Surface"></div>
                                             <div class="rounded-circle shadow-sm" style="width:22px;height:22px;background:<%= t.colori.success %>;" title="Successo"></div>
                                         </div>
-                                        <small style="color: <%= t.colori.text_secondary %>; font-size:0.7rem;">primary · secondary · bg · surface · success</small>
+                                        <small class="tema-preview-desc" style="font-size:0.7rem;">primary · secondary · bg · surface · success</small>
                                     </div>
 
-                                    <div class="card-footer border-0 pb-3 pt-0 d-flex gap-2"
-                                         style="background-color: <%= t.colori.card_background || t.colori.background %>;">
+                                    <div class="card-footer border-0 pb-3 pt-0 d-flex gap-2">
                                         <!-- Anteprima: applica solo al proprio browser -->
-                                        <button class="btn btn-sm w-50" 
-                                                style="border: 1px solid <%= t.colori.border %>; color: <%= t.colori.text_secondary %>; background: transparent;"
+                                        <button class="btn btn-sm w-50 btn-soft"
                                                 onclick="window.temaSwitcher && window.temaSwitcher.loadTema('<%= t.id %>')">
                                             <i class="bi bi-eye"></i> Prova
                                         </button>
                                         <!-- Imposta globale -->
                                         <% if (temaAttivo !== t.id) { %>
-                                        <button class="btn btn-sm w-50"
-                                                style="background-color: <%= t.colori.primary %>; color: <%= t.colori.btn_primary_text || '#fff' %>; border: none;"
+                                        <button class="btn btn-sm w-50 btn-primary"
                                                 onclick="attivaTema('<%= t.id %>')">
                                             <i class="bi bi-globe"></i> Globale
                                         </button>

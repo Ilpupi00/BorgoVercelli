@@ -7,7 +7,7 @@
  * TEMI DISPONIBILI:
  *   - light  : Tema chiaro (default)
  *   - dark   : Tema scuro
- *   - sport  : Blu scuro + verde vivace (squadre/sport)
+ *   - sport  : Blu navy + ambra (squadre/sport)
  *   - nature : Verde naturale + sfondo crema
  */
 
@@ -67,7 +67,7 @@ const THEMES = {
     descrizione: "Chiaro e luminoso: blu Borgo e verde campo",
     icona: "bi-sun-fill",
     colori: {
-      primary:            "#1f5eff",
+      primary:            "#1a56f0",
       primary_hover:      "#1748d6",
       secondary:          "#1aa652",
       success:            "#138a44",
@@ -82,7 +82,7 @@ const THEMES = {
       card_background:    "#ffffff",
       card_border:        "#e4e7ec",
       card_shadow:        "0 1px 2px rgba(16,24,40,0.05)",
-      btn_primary_bg:     "#1f5eff",
+      btn_primary_bg:     "#1a56f0",
       btn_primary_text:   "#ffffff",
       btn_primary_hover:  "#1748d6",
       input_border:       "#d3d8e0",
@@ -92,7 +92,7 @@ const THEMES = {
       navbar_text:        "#0b1220",
       footer_bg:          "#ffffff",
       footer_text:        "#5b6475",
-      gradient_primary:   "linear-gradient(135deg,#1f5eff 0%,#1aa652 100%)",
+      gradient_primary:   "linear-gradient(135deg,#1a56f0 0%,#1aa652 100%)",
       gradient_success:   "linear-gradient(135deg,#1aa652 0%,#138a44 100%)",
     },
   },
@@ -178,7 +178,7 @@ const THEMES = {
     descrizione: "Verde smeraldo e oro",
     icona: "bi-tree-fill",
     colori: {
-      primary:            "#15803d",
+      primary:            "#137a3a",
       primary_hover:      "#116a32",
       secondary:          "#ca8a04",
       success:            "#15803d",
@@ -193,7 +193,7 @@ const THEMES = {
       card_background:    "#ffffff",
       card_border:        "#dbe8de",
       card_shadow:        "0 1px 2px rgba(18,48,29,0.06)",
-      btn_primary_bg:     "#15803d",
+      btn_primary_bg:     "#137a3a",
       btn_primary_text:   "#ffffff",
       btn_primary_hover:  "#116a32",
       input_border:       "#c3d8c8",
@@ -203,7 +203,7 @@ const THEMES = {
       navbar_text:        "#12301d",
       footer_bg:          "#ffffff",
       footer_text:        "#4b6354",
-      gradient_primary:   "linear-gradient(135deg,#15803d 0%,#ca8a04 100%)",
+      gradient_primary:   "linear-gradient(135deg,#137a3a 0%,#ca8a04 100%)",
       gradient_success:   "linear-gradient(135deg,#ca8a04 0%,#a16207 100%)",
     },
   },

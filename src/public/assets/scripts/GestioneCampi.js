@@ -16,61 +16,23 @@ class CampoManager {
     });
   }
 
-  async handleDelete(e, btn) {
+  // Prima modifico, poi salvo: l'eliminazione va in coda e parte con "Salva modifiche".
+  handleDelete(e, btn) {
     const id = btn.getAttribute("data-id");
     if (!id) return;
-
-    const proceedDelete = async () => {
-      try {
-        const resp = await fetch(`/admin/campi/elimina/${id}`, {
-          method: "DELETE",
-          headers: {
-            "X-Requested-With": "XMLHttpRequest",
-            "Content-Type": "application/json",
-          },
-        });
-
-        const result = await resp.json();
-        if (result && result.success) {
-          const row = document.querySelector(`tr[data-campo-id="${id}"]`);
-          if (row) row.remove();
-          const alert = document.createElement("div");
-          alert.className = "alert alert-success mt-3";
-          alert.textContent = result.message || "Campo eliminato con successo";
-          document.querySelector(".admin-content").prepend(alert);
-          setTimeout(() => alert.remove(), 3000);
-        } else {
-          const msg =
-            result && result.error
-              ? result.error
-              : "Errore durante l'eliminazione";
-          alert(msg);
-        }
-      } catch (err) {
-        console.error("Errore eliminazione campo:", err);
-        alert("Errore di connessione. Riprova.");
-      }
-    };
-
-    // If ShowModal is available, use its delete modal
-    if (window.ShowModal && typeof ShowModal.modalDelete === "function") {
-      const confirmed = await ShowModal.modalDelete(
-        "Sei sicuro di voler eliminare questo campo? Questa operazione è irreversibile.",
-        "Conferma eliminazione"
-      );
-      if (confirmed) {
-        await proceedDelete();
-      }
-    } else {
-      // fallback to native confirm
-      if (
-        confirm(
-          "Sei sicuro di voler eliminare questo campo? Questa operazione è irreversibile."
-        )
-      ) {
-        await proceedDelete();
-      }
-    }
+    const chiave = `campo-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    const riga = btn.closest("tr") || document.querySelector(`tr[data-campo-id="${id}"]`);
+    const cellaNome = riga && riga.querySelector("td:nth-child(2)");
+    const nome = cellaNome ? cellaNome.textContent.trim() : `#${id}`;
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Campo "${nome}": elimina`,
+      url: `/admin/campi/elimina/${id}`,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga,
+    });
   }
 
   setupEditHandlers() {

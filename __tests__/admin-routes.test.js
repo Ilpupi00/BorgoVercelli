@@ -63,8 +63,13 @@ jest.mock("../src/features/admin/services/dao-admin");
 jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({
    getAllPrenotazioni: jest.fn().mockResolvedValue([]),
    checkAndUpdateScadute: jest.fn().mockResolvedValue({}),
-   deleteScaduteOlderThanDays: jest.fn().mockResolvedValue({deleted: 1})
+   deleteScaduteOlderThanDays: jest.fn().mockResolvedValue({deleted: 1}),
+   CESTINO_RETENTION_DAYS: 30,
+   getCestino: jest.fn(),
+   ripristinaDalCestino: jest.fn(),
+   eliminaDalCestino: jest.fn()
 }));
+const prenotazioniDao = require("../src/features/prenotazioni/services/dao-prenotazione");
 
 const app = express();
 app.use(express.json());
@@ -127,5 +132,42 @@ describe("Routes: Admin", () => {
        const res = await request(app).delete("/admin/prenotazioni/elimina-scadute");
        expect(res.status).toBe(200);
        expect(res.body.success).toBe(true);
+   });
+
+   describe("Cestino prenotazioni", () => {
+       it("GET elenca gli elementi con i giorni di conservazione", async () => {
+           prenotazioniDao.getCestino.mockResolvedValue([{ id: 3, prenotazione_id: 9 }]);
+           const res = await request(app).get("/admin/prenotazioni/cestino");
+           expect(res.status).toBe(200);
+           expect(res.body).toMatchObject({ success: true, retentionDays: 30, elementi: [{ id: 3 }] });
+       });
+
+       it("ripristina un elemento", async () => {
+           prenotazioniDao.ripristinaDalCestino.mockResolvedValue({ success: true, prenotazioneId: 9 });
+           const res = await request(app).post("/admin/prenotazioni/cestino/3/ripristina");
+           expect(res.status).toBe(200);
+           expect(prenotazioniDao.ripristinaDalCestino).toHaveBeenCalledWith(3);
+       });
+
+       it.each([["23P01"], ["23503"]])("ripristino in conflitto (%s) → 409", async (code) => {
+           prenotazioniDao.ripristinaDalCestino.mockRejectedValue(Object.assign(new Error("x"), { code }));
+           const res = await request(app).post("/admin/prenotazioni/cestino/3/ripristina");
+           expect(res.status).toBe(409);
+           expect(res.body.success).toBe(false);
+       });
+
+       it("404 se l'elemento non c'è", async () => {
+           prenotazioniDao.ripristinaDalCestino.mockResolvedValue({ success: false });
+           prenotazioniDao.eliminaDalCestino.mockResolvedValue({ success: false });
+           expect((await request(app).post("/admin/prenotazioni/cestino/3/ripristina")).status).toBe(404);
+           expect((await request(app).delete("/admin/prenotazioni/cestino/3")).status).toBe(404);
+       });
+
+       it("elimina definitivamente un elemento", async () => {
+           prenotazioniDao.eliminaDalCestino.mockResolvedValue({ success: true });
+           const res = await request(app).delete("/admin/prenotazioni/cestino/3");
+           expect(res.status).toBe(200);
+           expect(prenotazioniDao.eliminaDalCestino).toHaveBeenCalledWith(3);
+       });
    });
 });

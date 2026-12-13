@@ -4,13 +4,16 @@
  * @param {Array} orariDisponibili - Orari disponibili per la prenotazione
  * @param {String} dataSelezionata - Data selezionata dall'utente (formato YYYY-MM-DD)
  * @param {Function} onSubmit - Funzione da chiamare al submit
+ * @param {Object} [opzioni] - { carrello: true } per l'admin: aggiunge al carrello, senza captcha
  */
 export function showModalPrenotazione(
   campo,
   orariDisponibili,
   dataSelezionata,
-  onSubmit
+  onSubmit,
+  opzioni = {}
 ) {
+  const carrello = opzioni.carrello === true;
   // Crea il contenitore del modal
   let modal = document.createElement("div");
   modal.className = "modal fade";
@@ -179,7 +182,7 @@ export function showModalPrenotazione(
               <i class="bi bi-x-circle me-2"></i>Annulla
             </button>
             <button type="submit" class="btn btn-primary btn-lg px-4">
-              <i class="bi bi-check-circle me-2"></i>Conferma Prenotazione
+              ${carrello ? '<i class="bi bi-cart-plus me-2"></i>Aggiungi al carrello' : '<i class="bi bi-check-circle me-2"></i>Conferma Prenotazione'}
             </button>
           </div>
           </form>
@@ -208,8 +211,8 @@ export function showModalPrenotazione(
   let bsModal = new bootstrap.Modal(modal);
   bsModal.show();
 
-  // Inizializza Turnstile
-  if (typeof turnstile !== "undefined") {
+  // Inizializza Turnstile (l'admin non lo usa)
+  if (!carrello && typeof turnstile !== "undefined") {
     setTimeout(() => {
       turnstile.render(modal.querySelector("#turnstile-container"), {
         sitekey: window.TURNSTILE_SITE_KEY || "1x00000000000000000000AA",
@@ -559,7 +562,7 @@ export function showModalPrenotazione(
 
     // Recupera valore Turnstile se attivo
     let turnstileResponse = null;
-    if (typeof turnstile !== "undefined") {
+    if (!carrello && typeof turnstile !== "undefined") {
       turnstileResponse = form.querySelector('[name="cf-turnstile-response"]')?.value || null;
       if (!turnstileResponse) {
         alert("Per favore, completa la verifica di sicurezza (Captcha).");

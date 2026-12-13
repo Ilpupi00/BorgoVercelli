@@ -257,10 +257,19 @@ class GestioneSquadreAdmin {
       });
   }
 
+  // Prima modifico, poi salvo: l'eliminazione va in coda e parte con "Salva modifiche".
   eliminaSquadra(id, nome) {
-    this.currentSquadraId = id;
-    document.getElementById("deleteSquadraNome").textContent = nome;
-    new bootstrap.Modal(document.getElementById("deleteModal")).show();
+    const chiave = `squadra-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    const btn = document.querySelector(`.elimina-btn[data-id="${id}"]`);
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Squadra "${nome || id}": elimina`,
+      url: `/deletesquadra/${id}`,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga: btn && btn.closest("tr"),
+    });
   }
 
   confermaEliminazione() {

@@ -208,172 +208,48 @@ class GestioneNotizie {
     window.location.href = `/notizie/edit/${id}`;
   }
 
-  async eliminaNotizia(id) {
-    if (window.ShowModal) {
-      window.ShowModal.modalDelete(
-        "Sei sicuro di voler eliminare questa notizia? Questa azione non può essere annullata.",
-        "Conferma eliminazione"
-      );
-
-      const confirmBtn = document.getElementById("confirmDeleteBtn");
-      if (confirmBtn) {
-        const handleDelete = async () => {
-          confirmBtn.removeEventListener("click", handleDelete); // Evita click multipli
-
-          try {
-            const response = await fetch("/notizia/" + id, {
-              method: "DELETE",
-              headers: {
-                "Content-Type": "application/json",
-              },
-            });
-
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-              // Rimuovi la notizia dall'array originale
-              this.originalNotizie = this.originalNotizie.filter(
-                (n) => n.id !== id
-              );
-
-              // Rimuovi la riga dalla tabella
-              const row = document.querySelector(`tr[data-notizia-id="${id}"]`);
-              if (row) {
-                row.remove();
-              }
-
-              // Aggiorna i contatori
-              this.updateCounters(
-                this.originalNotizie.filter(
-                  (n) => n.element.style.display !== "none"
-                ).length
-              );
-
-              // Mostra messaggio di successo
-              this.showAlert("Notizia eliminata con successo!", "success");
-
-              // Chiudi il modal
-              const modal = document.getElementById("modalDelete");
-              if (modal) {
-                const bsModal = bootstrap.Modal.getInstance(modal);
-                if (bsModal) bsModal.hide();
-              }
-            } else {
-              this.showAlert(
-                "Errore nell'eliminazione: " +
-                  (result.error || "Errore sconosciuto"),
-                "danger"
-              );
-            }
-          } catch (error) {
-            console.error("Errore:", error);
-            this.showAlert("Errore di connessione", "danger");
-          }
-        };
-
-        confirmBtn.addEventListener("click", handleDelete);
-      }
-    } else {
-      // Fallback al confirm se ShowModal non è disponibile
-      if (
-        !confirm(
-          "Sei sicuro di voler eliminare questa notizia? Questa azione non può essere annullata."
-        )
-      ) {
-        return;
-      }
-
-      try {
-        const response = await fetch("/notizia/" + id, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        const result = await response.json();
-
-        if (response.ok && result.success) {
-          // Rimuovi la notizia dall'array originale
-          this.originalNotizie = this.originalNotizie.filter(
-            (n) => n.id !== id
-          );
-
-          // Rimuovi la riga dalla tabella
-          const row = document.querySelector(`tr[data-notizia-id="${id}"]`);
-          if (row) {
-            row.remove();
-          }
-
-          // Aggiorna i contatori
-          this.updateCounters(
-            this.originalNotizie.filter(
-              (n) => n.element.style.display !== "none"
-            ).length
-          );
-
-          // Mostra messaggio di successo
-          this.showAlert("Notizia eliminata con successo!", "success");
-        } else {
-          this.showAlert(
-            "Errore nell'eliminazione: " +
-              (result.error || "Errore sconosciuto"),
-            "danger"
-          );
-        }
-      } catch (error) {
-        console.error("Errore:", error);
-        this.showAlert("Errore di connessione", "danger");
-      }
-    }
+  // Prima modifico, poi salvo: le azioni vanno in coda e partono con "Salva modifiche".
+  righeNotizia(id) {
+    return document.querySelectorAll(`article[data-notizia-id="${id}"], tr[data-notizia-id="${id}"]`);
   }
 
-  async togglePubblicazione(id, currentStatus) {
-    const action = currentStatus ? "sospendere" : "pubblicare";
-    if (!confirm(`Sei sicuro di voler ${action} questa notizia?`)) {
+  eliminaNotizia(id) {
+    const chiave = `notizia-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Notizia #${id}: elimina`,
+      url: "/notizia/" + id,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga: this.righeNotizia(id),
+    });
+  }
+
+  togglePubblicazione(id, currentStatus) {
+    const chiave = `notizia-pubblica-${id}`;
+    // Aggiorna solo il badge dello stato
+    const badge = (stato) => {
+      document.querySelectorAll(`article[data-notizia-id="${id}"] .notizia-status-badge`).forEach((b) => {
+        b.className = `notizia-status-badge badge-${stato ? "pubblicata" : "bozza"}`;
+        b.innerHTML = stato ? '<i class="fas fa-check"></i> Pubblicata' : '<i class="fas fa-file-alt"></i> Bozza';
+      });
+    };
+    // Secondo clic: si torna allo stato salvato
+    if (window.ModificheAdmin.rimuovi(chiave)) {
+      badge(currentStatus);
       return;
     }
-
-    try {
-      const response = await fetch("/notizia/" + id + "/publish", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ pubblicata: !currentStatus }),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        this.showAlert(result.message, "success");
-
-        // Aggiorna il badge nella tabella
-        const badge = document.querySelector(
-          `tr[data-notizia-id="${id}"] .badge`
-        );
-        if (badge) {
-          badge.className = currentStatus
-            ? "badge bg-warning"
-            : "badge bg-success";
-          badge.textContent = currentStatus ? "Bozza" : "Pubblicata";
-
-          // Aggiorna anche i dati per il filtraggio
-          const notizia = this.originalNotizie.find((n) => n.id === id);
-          if (notizia) {
-            notizia.stato = currentStatus ? "draft" : "published";
-          }
-        }
-      } else {
-        this.showAlert(
-          "Errore nell'operazione: " + (result.error || "Errore sconosciuto"),
-          "danger"
-        );
-      }
-    } catch (error) {
-      console.error("Errore:", error);
-      this.showAlert("Errore di connessione", "danger");
-    }
+    badge(!currentStatus);
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Notizia #${id}: ${currentStatus ? "rimetti in bozza" : "pubblica"}`,
+      url: "/notizia/" + id + "/publish",
+      metodo: "PUT",
+      body: { pubblicata: !currentStatus },
+      riga: this.righeNotizia(id),
+      annulla: () => badge(currentStatus),
+    });
   }
 
   showAlert(message, type = "info") {

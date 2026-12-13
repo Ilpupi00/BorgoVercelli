@@ -338,6 +338,51 @@ exports.prenotaCampo = async ({
 };
 
 /**
+ * Crea più prenotazioni insieme (carrello admin): un solo INSERT, quindi o
+ * vengono salvate tutte o nessuna. Il vincolo prenotazioni_no_overlap blocca
+ * anche le sovrapposizioni tra le prenotazioni dello stesso carrello.
+ * Sono già confermate: l'admin le approva premendo "Conferma".
+ *
+ * @param {Array<Object>} items - { campo_id, data_prenotazione, ora_inizio, ora_fine, note, telefono, tipo_documento, codice_fiscale, numero_documento }
+ * @param {number} utenteId - admin che prenota
+ * @returns {Promise<{success: true, ids: number[]} | {error: string, conflict: true}>}
+ */
+exports.prenotaCarrello = async (items, utenteId) => {
+  const righe = items.map((i) => ({
+    campo_id: Number(i.campo_id),
+    data_prenotazione: normalizeDate(i.data_prenotazione),
+    ora_inizio: i.ora_inizio,
+    ora_fine: i.ora_fine,
+    note: i.note || null,
+    telefono: i.telefono || null,
+    tipo_documento: i.tipo_documento || null,
+    codice_fiscale: i.codice_fiscale || null,
+    numero_documento: i.numero_documento || null,
+  }));
+  return new Promise((resolve, reject) => {
+    db.run(
+      `INSERT INTO PRENOTAZIONI (campo_id, utente_id, data_prenotazione, ora_inizio, ora_fine, note, telefono, tipo_documento, codice_fiscale, numero_documento, stato, created_at, updated_at)
+       SELECT r.campo_id, ?, r.data_prenotazione, r.ora_inizio, r.ora_fine, r.note, r.telefono, r.tipo_documento, r.codice_fiscale, r.numero_documento, 'confermata', NOW(), NOW()
+       FROM jsonb_to_recordset(?::jsonb) AS r(campo_id INTEGER, data_prenotazione DATE, ora_inizio TIME, ora_fine TIME, note TEXT, telefono VARCHAR(20), tipo_documento VARCHAR(2), codice_fiscale VARCHAR(16), numero_documento VARCHAR(50))
+       RETURNING id`,
+      [utenteId, JSON.stringify(righe)],
+      function (err, result) {
+        if (err) {
+          if (err.code === "23P01") {
+            return resolve({
+              error: "Una delle prenotazioni si sovrappone a un'altra già presente",
+              conflict: true,
+            });
+          }
+          return reject(err);
+        }
+        resolve({ success: true, ids: result.rows.map((r) => r.id) });
+      },
+    );
+  });
+};
+
+/**
  * Recupera tutte le prenotazioni con dati correlati (campo, utente, squadra)
  * Ordinamento: data_prenotazione desc, ora_inizio desc
  *

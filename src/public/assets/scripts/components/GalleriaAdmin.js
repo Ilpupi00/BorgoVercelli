@@ -280,35 +280,19 @@ class GalleriaAdmin {
     }
   }
 
+  // Prima modifico, poi salvo: l'eliminazione va in coda e parte con "Salva modifiche".
   eliminaImmagine(id) {
-    this.currentImageId = id;
-    if (typeof ShowModal !== "undefined" && typeof bootstrap !== "undefined") {
-      ShowModal.modalDelete(
-        "Sei sicuro di voler eliminare questa immagine? Questa azione non può essere annullata.",
-        "Conferma eliminazione"
-      );
-      const attach = () => {
-        const dynamicModal = document.getElementById("modalDelete");
-        if (!dynamicModal) return false;
-        const confirmBtn = dynamicModal.querySelector("#confirmDeleteBtn");
-        if (confirmBtn) {
-          confirmBtn.addEventListener(
-            "click",
-            async () => {
-              await this.performDelete();
-            },
-            { once: true }
-          );
-          return true;
-        }
-        return false;
-      };
-      if (!attach()) setTimeout(() => attach(), 50);
-      return;
-    }
-
-    const el = document.getElementById("deleteModal");
-    if (el && typeof bootstrap !== "undefined") new bootstrap.Modal(el).show();
+    const chiave = `immagine-elimina-${id}`;
+    if (window.ModificheAdmin.rimuovi(chiave)) return;
+    const btn = document.querySelector(`.gallery-item [data-id="${id}"]`);
+    window.ModificheAdmin.accoda({
+      chiave,
+      etichetta: `Immagine #${id}: elimina`,
+      url: `/DeleteImmagine/${id}`,
+      metodo: "DELETE",
+      tipo: "elimina",
+      riga: btn && btn.closest(".gallery-item"),
+    });
   }
 
   confermaEliminazione() {
