@@ -5,7 +5,7 @@ const multer = require("multer");
 const { isLoggedIn, isAdmin } = require("../../../core/middlewares/auth");
 const { upload } = require("../../../core/config/multer");
 
-router.get("/GetImmagini", isLoggedIn, isAdmin, async (req, res) => {
+router.get("/GetImmagini", async (req, res) => {
   try {
     const immagini = await daoGalleria.getImmagini();
     res.json({ immagini: immagini });
@@ -28,11 +28,9 @@ router.post(
             .json({ error: "File troppo grande. Dimensione massima: 5MB" });
         }
       } else if (err) {
-        return res
-          .status(400)
-          .json({
-            error: err.message || "Errore durante il caricamento del file",
-          });
+        return res.status(400).json({
+          error: err.message || "Errore durante il caricamento del file",
+        });
       }
       next();
     });
@@ -84,11 +82,9 @@ router.put("/UpdateImmagine/:id", isLoggedIn, isAdmin, async (req, res) => {
     res.json({ message: "Immagine aggiornata con successo" });
   } catch (err) {
     console.error("Errore aggiornamento immagine:", err);
-    res
-      .status(500)
-      .json({
-        error: err.error || "Errore durante l'aggiornamento dell'immagine",
-      });
+    res.status(500).json({
+      error: err.error || "Errore durante l'aggiornamento dell'immagine",
+    });
   }
 });
 
@@ -99,11 +95,9 @@ router.delete("/DeleteImmagine/:id", isLoggedIn, isAdmin, async (req, res) => {
     res.json({ message: "Immagine eliminata con successo" });
   } catch (err) {
     console.error("Errore eliminazione immagine:", err);
-    res
-      .status(500)
-      .json({
-        error: err.error || "Errore durante l'eliminazione dell'immagine",
-      });
+    res.status(500).json({
+      error: err.error || "Errore durante l'eliminazione dell'immagine",
+    });
   }
 });
 
