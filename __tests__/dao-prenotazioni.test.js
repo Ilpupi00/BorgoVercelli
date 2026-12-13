@@ -78,7 +78,7 @@ describe("DAO: Prenotazioni (dao-prenotazione.js)", () => {
             expect(result.error).toContain("sovrappone"); // Controlled fallback message
         });
 
-        it("successfully inserts the booking as 'in_attesa'", async () => {
+        it("successfully inserts the booking as 'in_attesa' and returns a token", async () => {
             // Empty GET
             db.get.mockImplementation((sql, params, cb) => cb(null, null));
             // Postgres RUN success returning { rows: [{ id: 99 }] } internally passed via cb callback scope logic mapping
@@ -90,7 +90,31 @@ describe("DAO: Prenotazioni (dao-prenotazione.js)", () => {
 
             expect(res.success).toBe(true);
             expect(res.id).toBe(99);
+            expect(res.token_verifica).toBeDefined();
             expect(db.run.mock.calls[0][0]).toContain("'in_attesa'");
+        });
+    });
+
+    describe("Verifica Email (getPrenotazioneByToken, verifyPrenotazione, cancelPrenotazioneByToken)", () => {
+        it("getPrenotazioneByToken should return the row if found", async () => {
+            db.get.mockImplementation((sql, params, cb) => cb(null, { id: 10, stato: "in_attesa" }));
+            const row = await daoPrenotazione.getPrenotazioneByToken("abc");
+            expect(row.id).toBe(10);
+            expect(db.get.mock.calls[0][1]).toEqual(["abc"]);
+        });
+
+        it("verifyPrenotazione should update state to confermata", async () => {
+            db.run.mockImplementation((sql, params, cb) => cb(null, { rowCount: 1 }));
+            const res = await daoPrenotazione.verifyPrenotazione("abc");
+            expect(res.success).toBe(true);
+            expect(db.run.mock.calls[0][1]).toEqual(["abc"]);
+        });
+
+        it("cancelPrenotazioneByToken should update state to annullata", async () => {
+            db.run.mockImplementation((sql, params, cb) => cb(null, { rowCount: 1 }));
+            const res = await daoPrenotazione.cancelPrenotazioneByToken("abc");
+            expect(res.success).toBe(true);
+            expect(db.run.mock.calls[0][1]).toEqual(["abc"]);
         });
     });
 
@@ -139,6 +163,22 @@ describe("DAO: Prenotazioni (dao-prenotazione.js)", () => {
         it("getPrenotazioneById error", async () => {
              db.get.mockImplementation((sql, params, cb) => cb(new Error("err")));
              await expect(daoPrenotazione.getPrenotazioneById(1)).rejects.toEqual({ error: "Error retrieving prenotazione: err" });
+        });
+        it("non restituisce token_verifica né data_scadenza_token", async () => {
+             const row = { id: 1, token_verifica: "segreto", data_scadenza_token: "2030-01-01" };
+             db.get.mockImplementation((sql, params, cb) => cb(null, { ...row }));
+             db.all.mockImplementation((sql, params, cb) => cb(null, [{ ...row }]));
+
+             const results = [
+                 await daoPrenotazione.getPrenotazioneById(1),
+                 (await daoPrenotazione.getPrenotazioniByUserId(1))[0],
+                 (await daoPrenotazione.getAllPrenotazioni())[0],
+             ];
+             for (const r of results) {
+                 expect(r.id).toBe(1);
+                 expect(r).not.toHaveProperty("token_verifica");
+                 expect(r).not.toHaveProperty("data_scadenza_token");
+             }
         });
     });
 

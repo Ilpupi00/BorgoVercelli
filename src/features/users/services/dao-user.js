@@ -55,7 +55,7 @@ exports.createUser = function (user) {
             user.nome,
             user.cognome,
             user.telefono || "",
-            0, // tipo_utente_id di default (5 = Utente normale)
+            0, // tipo_utente_id: 0 = Utente standard (vedi TIPI_UTENTE)
             now,
             now,
             now,

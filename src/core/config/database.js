@@ -42,7 +42,11 @@ const useSSL =
 
 const pool = new Pool({
   connectionString,
-  ssl: useSSL ? { rejectUnauthorized: false } : false,
+  // SSL: in produzione Railway fornisce certificati validi; rejectUnauthorized
+  // è impostato a true per verificare il certificato del server e prevenire
+  // attacchi MITM. Impostalo a false SOLO per ambienti di sviluppo locale
+  // che usano certificati auto-firmati (es. PGSSLMODE=disable).
+  ssl: useSSL ? { rejectUnauthorized: process.env.PGSSLMODE !== 'disable' } : false,
   // Configurazioni aggiuntive per stabilità
   max: 20, // Numero massimo di connessioni nel pool
   idleTimeoutMillis: 30000, // Chiudi connessioni inattive dopo 30 secondi

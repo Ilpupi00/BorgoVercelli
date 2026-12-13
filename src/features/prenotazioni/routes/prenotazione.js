@@ -3,7 +3,7 @@ const router = express.Router();
 const daoPrenotazione = require("../services/dao-prenotazione");
 const daoCampi = require("../services/dao-campi");
 const db = require("../../../core/config/database");
-const { isLoggedIn } = require("../../../core/middlewares/auth");
+const { isLoggedIn, isAdmin, canManageCampi } = require("../../../core/middlewares/auth");
 const notifications = require("../../../shared/services/notifications");
 const emailService = require("../../../shared/services/email-service");
 const {
@@ -15,6 +15,20 @@ const {
   validateExportReport,
 } = require("../../../core/middlewares/validators");
 const daoSospensioni = require("../../users/services/dao-sospensioni");
+const rateLimit = require("express-rate-limit");
+
+const prenotazioneLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minuti
+  max: 5, // max 5 richieste per IP
+  message: { error: "Troppe richieste di prenotazione. Riprova più tardi." }
+});
+
+// Le prenotazioni contengono dati personali (codice fiscale, documento, telefono):
+// le vede il proprietario, oppure chi gestisce i campi.
+const isSelfOrCanManageCampi = (req, res, next) =>
+  String(req.user.id) === String(req.params.userId)
+    ? next()
+    : canManageCampi(req, res, next);
 
 // 1. Lista campi attivi
 router.get("/campi", async (req, res) => {
@@ -84,7 +98,7 @@ router.post("/prenotazioni/check", isLoggedIn, validatePrenotazioneCheck, async 
 });
 
 // 3. Prenota un campo
-router.post("/prenotazioni", isLoggedIn, validatePrenotazioneCreate, async (req, res) => {
+router.post("/prenotazioni", prenotazioneLimiter, isLoggedIn, validatePrenotazioneCreate, async (req, res) => {
   // Verifica stato utente
   if (req.user.isBannato && req.user.isBannato()) {
     return res.status(403).json({
@@ -126,6 +140,35 @@ router.post("/prenotazioni", isLoggedIn, validatePrenotazioneCreate, async (req,
     numero_documento,
   } = req.body;
   console.log("[PRENOTAZIONE] Dati ricevuti:", req.body);
+
+  const isAdmin = req.user && (req.user.ruolo === "admin" || req.user.tipo_utente_id === 1);
+
+  if (!isAdmin) {
+    const turnstileResponse = req.body["cf-turnstile-response"];
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY || "1x0000000000000000000000000000000AA";
+
+    if (!turnstileResponse) {
+      return res.status(400).json({ error: "Verifica di sicurezza (Captcha) mancante." });
+    }
+
+    try {
+      const cfVerify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: turnstileSecret,
+          response: turnstileResponse
+        })
+      });
+      const cfData = await cfVerify.json();
+      if (!cfData.success) {
+        return res.status(403).json({ error: "Verifica di sicurezza fallita. Riprova." });
+      }
+    } catch (err) {
+      console.error("[TURNSTILE] Errore verifica:", err);
+      return res.status(500).json({ error: "Errore interno durante la verifica di sicurezza." });
+    }
+  }
 
   // Normalizza gli orari rimuovendo i secondi se presenti
   const ora_inizio_norm = ora_inizio.substring(0, 5);
@@ -261,56 +304,38 @@ router.post("/prenotazioni", isLoggedIn, validatePrenotazioneCreate, async (req,
         );
       }
 
-      // Invia email di conferma prenotazione all'utente e all'admin
+      // Invia email di verifica prenotazione all'utente
       try {
         const userEmail = req.user && req.user.email;
         const userFullName = req.user
           ? `${req.user.nome || ""} ${req.user.cognome || ""}`.trim()
           : "Utente";
         const prenotazioneDetails = {
-          dataOra: `${dataFormatted} dalle ${ora_inizio} alle ${ora_fine}`,
-          attivita: tipo_attivita || campoNome,
-          luogo: campoNome,
+          campo_nome: campoNome,
+          data_prenotazione: dataFormatted,
+          ora_inizio: ora_inizio,
+          ora_fine: ora_fine,
         };
 
-        // Email all'utente: prenotazione ricevuta, in attesa di conferma
-        if (userEmail) {
-          emailService
-            .sendPrenotazioneRicevutaEmail(
-              userEmail,
-              userFullName,
-              prenotazioneDetails
-            )
-            .then(() =>
-              console.log(
-                "[EMAIL] Email prenotazione ricevuta inviata all'utente"
-              )
-            )
-            .catch((err) =>
-              console.error(
-                "[EMAIL] Errore invio email prenotazione all'utente:",
-                err
-              )
-            );
-        }
+        if (userEmail && result.token_verifica) {
+          const baseUrl = process.env.BASE_URL || "http://localhost:3000";
+          const verificationLink = `${baseUrl}/prenotazione/prenotazioni/verifica/${result.token_verifica}`;
+          const cancelLink = `${baseUrl}/prenotazione/prenotazioni/annulla/${result.token_verifica}`;
 
-        // Email all'admin
-        emailService
-          .sendPrenotazioneAdminEmail(null, userFullName, prenotazioneDetails)
-          .then(() =>
-            console.log(
-              "[EMAIL] Email nuova prenotazione inviata all'admin"
-            )
-          )
-          .catch((err) =>
-            console.error(
-              "[EMAIL] Errore invio email prenotazione all'admin:",
-              err
-            )
+          await emailService.sendPrenotazioneVerificationEmail(
+            userEmail,
+            userFullName,
+            prenotazioneDetails,
+            verificationLink,
+            cancelLink
           );
+          console.log("[EMAIL] Email di verifica prenotazione inviata all'utente");
+        } else {
+          console.warn("[EMAIL] Email utente o token_verifica mancanti. Non posso inviare l'email di conferma.");
+        }
       } catch (emailErr) {
         console.error(
-          "[EMAIL] Errore preparazione email prenotazione:",
+          "[EMAIL] Errore preparazione/invio email di verifica:",
           emailErr
         );
       }
@@ -325,8 +350,65 @@ router.post("/prenotazioni", isLoggedIn, validatePrenotazioneCreate, async (req,
   }
 });
 
+// Nuova route: Verifica Email
+router.get("/prenotazioni/verifica/:token", async (req, res) => {
+  try {
+    const token = req.params.token;
+    const prenotazione = await daoPrenotazione.getPrenotazioneByToken(token);
+    
+    if (!prenotazione) {
+      return res.status(404).send("Token non valido, prenotazione non trovata o già gestita.");
+    }
+
+    const { success } = await daoPrenotazione.verifyPrenotazione(token);
+    
+    if (success) {
+      // Invia notifica agli admin della nuova prenotazione confermata
+      try {
+        const campo = await daoCampi.getCampoById(prenotazione.campo_id);
+        const campoNome = campo ? campo.nome : `Campo ${prenotazione.campo_id}`;
+        const dataFormatted = new Date(prenotazione.data_prenotazione).toLocaleDateString("it-IT");
+        await notifications.queueNotificationForAdmins({
+          title: "🔔 Nuova Prenotazione Confermata",
+          body: `${campoNome} - ${dataFormatted} dalle ${prenotazione.ora_inizio} alle ${prenotazione.ora_fine}`,
+          icon: "/assets/images/Logo.png",
+          url: "/admin",
+          tag: `prenotazione-${prenotazione.id}`,
+          requireInteraction: true,
+        });
+      } catch (pushErr) {
+        console.error("[PUSH] Errore invio notifica admin in verifica email:", pushErr);
+      }
+      
+      return res.send("<h2>Prenotazione confermata con successo!</h2><p>Puoi chiudere questa finestra.</p>");
+    } else {
+      return res.status(400).send("<h2>Errore</h2><p>Il token è scaduto o la prenotazione non è più in attesa.</p>");
+    }
+  } catch (err) {
+    console.error("[VERIFICA] Errore:", err);
+    res.status(500).send("Errore interno del server.");
+  }
+});
+
+// Nuova route: Annulla Prenotazione da Email
+router.get("/prenotazioni/annulla/:token", async (req, res) => {
+  try {
+    const token = req.params.token;
+    const { success } = await daoPrenotazione.cancelPrenotazioneByToken(token);
+    
+    if (success) {
+      return res.send("<h2>Prenotazione annullata.</h2><p>La tua richiesta di prenotazione è stata cancellata. Puoi chiudere questa finestra.</p>");
+    } else {
+      return res.status(400).send("<h2>Errore</h2><p>Impossibile annullare la prenotazione (potrebbe essere già stata confermata o annullata).</p>");
+    }
+  } catch (err) {
+    console.error("[ANNULLA] Errore:", err);
+    res.status(500).send("Errore interno del server.");
+  }
+});
+
 // DEBUG: crea una prenotazione finta e invia le notifiche (no auth)
-router.post("/prenotazioni/debug-create", async (req, res) => {
+router.post("/prenotazioni/debug-create", isLoggedIn, isAdmin, async (req, res) => {
   const { campo_id, utente_id, data_prenotazione, ora_inizio, ora_fine } =
     req.body || {};
   if (!campo_id || !data_prenotazione || !ora_inizio || !ora_fine) {
@@ -384,7 +466,7 @@ router.post("/prenotazioni/debug-create", async (req, res) => {
 });
 
 // 4. Ottieni tutte le prenotazioni di un utente
-router.get("/prenotazioni/user/:userId", async (req, res) => {
+router.get("/prenotazioni/user/:userId", isLoggedIn, isSelfOrCanManageCampi, async (req, res) => {
   const userId = req.params.userId;
   try {
     const prenotazioni = await daoPrenotazione.getPrenotazioniByUserId(userId);
@@ -395,13 +477,16 @@ router.get("/prenotazioni/user/:userId", async (req, res) => {
 });
 
 // 5. Ottieni prenotazione per ID
-router.get("/prenotazioni/:id", async (req, res) => {
+router.get("/prenotazioni/:id(\\d+)", isLoggedIn, async (req, res) => {
   const id = req.params.id;
   try {
     const prenotazione = await daoPrenotazione.getPrenotazioneById(id);
     if (!prenotazione)
       return res.status(404).json({ error: "Prenotazione non trovata" });
-    res.json(prenotazione);
+    if (String(prenotazione.utente_id) === String(req.user.id)) {
+      return res.json(prenotazione);
+    }
+    canManageCampi(req, res, () => res.json(prenotazione));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -749,7 +834,7 @@ router.delete("/prenotazioni/:id(\\d+)", isLoggedIn, async (req, res) => {
 });
 
 // 8. Controlla e aggiorna scadute
-router.post("/prenotazioni/check-scadute", async (req, res) => {
+router.post("/prenotazioni/check-scadute", isLoggedIn, canManageCampi, async (req, res) => {
   try {
     const result = await daoPrenotazione.checkAndUpdateScadute();
     res.json(result);
@@ -759,7 +844,7 @@ router.post("/prenotazioni/check-scadute", async (req, res) => {
 });
 
 // 9. Elimina tutte le scadute
-router.delete("/prenotazioni/scadute", async (req, res) => {
+router.delete("/prenotazioni/scadute", isLoggedIn, canManageCampi, async (req, res) => {
   try {
     console.error(
       "[route prenotazioni] DELETE /prenotazioni/scadute invoked (route PID:",
@@ -830,7 +915,7 @@ router.delete("/prenotazioni/scadute", async (req, res) => {
 });
 
 // 10. Ottieni prenotazioni per utente
-router.get("/user/:userId", async (req, res) => {
+router.get("/user/:userId", isLoggedIn, isSelfOrCanManageCampi, async (req, res) => {
   const userId = req.params.userId;
   try {
     const prenotazioni = await daoPrenotazione.getPrenotazioniByUserId(userId);
@@ -841,7 +926,7 @@ router.get("/user/:userId", async (req, res) => {
 });
 
 // DEBUG route (temporary) - list all prenotazioni
-router.get("/prenotazioni/debug-list", async (req, res) => {
+router.get("/prenotazioni/debug-list", isLoggedIn, isAdmin, async (req, res) => {
   db.all(
     `SELECT id, campo_id, data_prenotazione, ora_inizio, ora_fine, stato FROM PRENOTAZIONI ORDER BY id DESC`,
     [],
@@ -853,7 +938,7 @@ router.get("/prenotazioni/debug-list", async (req, res) => {
 });
 
 // 11. Accetta automaticamente prenotazioni in attesa da più di 3 giorni
-router.post("/prenotazioni/auto-accept", async (req, res) => {
+router.post("/prenotazioni/auto-accept", isLoggedIn, canManageCampi, async (req, res) => {
   try {
     const result = await daoPrenotazione.autoAcceptPendingBookings();
     res.json(result);
@@ -863,7 +948,7 @@ router.post("/prenotazioni/auto-accept", async (req, res) => {
 });
 
 // 12. Esporta report prenotazioni in Excel
-router.get("/export-report", validateExportReport, async (req, res) => {
+router.get("/export-report", isLoggedIn, isAdmin, validateExportReport, async (req, res) => {
   const { dataInizio, dataFine, campo, stato } = req.query;
 
   try {

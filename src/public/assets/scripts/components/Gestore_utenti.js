@@ -766,15 +766,23 @@ class GestoreUtente {
   }
 
   static getTipoUtenteLabel(tipoId) {
-    switch (tipoId) {
+    switch (Number(tipoId)) {
+      case 0:
+        return "Utente";
       case 1:
         return "Admin";
       case 2:
-        return "Dirigente";
+        return "Presidente";
       case 3:
-        return "Utente";
+        return "Vice Presidente";
+      case 4:
+        return "Dirigente";
+      case 5:
+        return "Segretario";
+      case 6:
+        return "Gestore Campo";
       default:
-        return "Sconosciuto";
+        return "Utente";
     }
   }
 

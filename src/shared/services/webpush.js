@@ -9,25 +9,41 @@ const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || "";
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || "";
 
 // Validazione chiavi VAPID
-if (!vapidPublicKey || !vapidPrivateKey) {
-  console.error(
-    "[WEBPUSH] ATTENZIONE: Chiavi VAPID non configurate! Le notifiche push non funzioneranno."
+const isPlaceholderKey = 
+  !vapidPublicKey || 
+  !vapidPrivateKey || 
+  vapidPublicKey.includes("your_vapid") || 
+  vapidPrivateKey.includes("your_vapid");
+
+if (isPlaceholderKey) {
+  console.warn(
+    "[WEBPUSH] ATTENZIONE: Chiavi VAPID mancanti o placeholder! Le notifiche push web saranno disabilitate."
   );
-  console.error(
-    "[WEBPUSH] Configura VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY nel file .env"
+  console.warn(
+    "[WEBPUSH] Per abilitarle, genera chiavi valide con: npx web-push generate-vapid-keys"
   );
 } else {
-  console.log("[WEBPUSH] Chiavi VAPID configurate correttamente");
-  console.log("[WEBPUSH] VAPID Email:", vapidEmail);
-  console.log(
-    "[WEBPUSH] VAPID Public Key:",
-    vapidPublicKey.substring(0, 20) + "..."
-  );
-  webpush.setVapidDetails(
-    `mailto:${vapidEmail}`,
-    vapidPublicKey,
-    vapidPrivateKey
-  );
+  try {
+    webpush.setVapidDetails(
+      `mailto:${vapidEmail}`,
+      vapidPublicKey,
+      vapidPrivateKey
+    );
+    console.log("[WEBPUSH] ✅ Chiavi VAPID configurate correttamente");
+    console.log("[WEBPUSH] VAPID Email:", vapidEmail);
+    console.log(
+      "[WEBPUSH] VAPID Public Key:",
+      vapidPublicKey.substring(0, 20) + "..."
+    );
+  } catch (err) {
+    console.error(
+      "[WEBPUSH] ❌ Errore nella configurazione delle chiavi VAPID:",
+      err.message
+    );
+    console.warn(
+      "[WEBPUSH] Le notifiche push non saranno disponibili, ma il server continua l'avvio."
+    );
+  }
 }
 
 /**

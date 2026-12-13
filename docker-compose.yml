@@ -8,9 +8,24 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes
+    # Se REDIS_PASSWORD è impostata nel .env, Redis viene avviato con autenticazione
+    command: >
+      sh -c "
+        if [ -n \"$$REDIS_PASSWORD\" ]; then
+          redis-server --appendonly yes --requirepass $$REDIS_PASSWORD;
+        else
+          redis-server --appendonly yes;
+        fi
+      "
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: >
+        sh -c "
+          if [ -n \"$$REDIS_PASSWORD\" ]; then
+            redis-cli -a $$REDIS_PASSWORD ping;
+          else
+            redis-cli ping;
+          fi
+        "
       interval: 5s
       timeout: 3s
       retries: 5
@@ -56,7 +71,8 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_PASSWORD=${REDIS_PASSWORD:-}
-      - SESSION_SECRET=${SESSION_SECRET:-your-secret-key}
+      - SESSION_SECRET=${SESSION_SECRET:-borgo-vercelli-dev-session-secret-change-in-prod}
+      - JWT_SECRET=${JWT_SECRET:-borgo-vercelli-dev-jwt-secret-change-in-prod}
     depends_on:
       postgres:
         condition: service_healthy

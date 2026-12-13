@@ -8,6 +8,7 @@
 
 "use strict";
 
+const crypto = require("crypto");
 const db = require("../../../core/config/database");
 // Wrapper di compatibilità: alcune parti del codice chiamavano nomi vecchi
 // Esponiamo comunque funzioni con quei nomi per evitare regressioni.
@@ -89,6 +90,14 @@ const makeImmagini = (row) => {
     row.created_at,
     row.updated_at,
   );
+};
+
+// Il token di verifica conferma o annulla la prenotazione: deve arrivare solo via email,
+// mai nelle risposte delle API.
+const omitTokenVerifica = (row) => {
+  if (!row) return row;
+  const { token_verifica, data_scadenza_token, ...rest } = row;
+  return rest;
 };
 
 const normalizeDate = (dateStr) => {
@@ -282,9 +291,11 @@ exports.prenotaCampo = async ({
         if (err) return reject(err);
         if (row)
           return resolve({ error: "Orario già prenotato (duplicato esatto)" });
-        // Nuove prenotazioni iniziano con stato 'in_attesa' e devono essere accettate dall'admin
+        const tokenVerifica = crypto.randomBytes(16).toString("hex");
+        
+        // Nuove prenotazioni iniziano con stato 'in_attesa' e devono essere accettate dall'admin o confermate via email
         db.run(
-          `INSERT INTO PRENOTAZIONI (campo_id, utente_id, squadra_id, data_prenotazione, ora_inizio, ora_fine, tipo_attivita, note, telefono, codice_fiscale, tipo_documento, numero_documento, stato, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_attesa', NOW(), NOW()) RETURNING id`,
+          `INSERT INTO PRENOTAZIONI (campo_id, utente_id, squadra_id, data_prenotazione, ora_inizio, ora_fine, tipo_attivita, note, telefono, codice_fiscale, tipo_documento, numero_documento, stato, token_verifica, data_scadenza_token, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_attesa', ?, NOW() + INTERVAL '24 hours', NOW(), NOW()) RETURNING id`,
           [
             campo_id,
             utente_id || null,
@@ -298,6 +309,7 @@ exports.prenotaCampo = async ({
             codice_fiscale || null,
             tipo_documento || null,
             numero_documento || null,
+            tokenVerifica,
           ],
           function (err, result) {
             if (err) {
@@ -316,6 +328,7 @@ exports.prenotaCampo = async ({
               success: true,
               id: result.rows[0].id,
               utente_id: utente_id,
+              token_verifica: tokenVerifica,
             });
           },
         );
@@ -353,7 +366,7 @@ exports.getAllPrenotazioni = async () => {
           error: "Error retrieving prenotazioni: " + err.message,
         });
       }
-      resolve(prenotazioni || []);
+      resolve((prenotazioni || []).map(omitTokenVerifica));
     });
   });
 };
@@ -384,7 +397,7 @@ exports.getPrenotazioneById = async (id) => {
           error: "Error retrieving prenotazione: " + err.message,
         });
       }
-      resolve(row);
+      resolve(omitTokenVerifica(row));
     });
   });
 };
@@ -440,6 +453,70 @@ exports.updateStatoPrenotazione = async (id, stato, annullata_da = null) => {
       );
       resolve({ success: true, changes });
     });
+  });
+};
+
+/**
+ * Recupera una prenotazione tramite il token di verifica.
+ * @async
+ * @param {string} token
+ * @returns {Promise<Object|null>}
+ */
+exports.getPrenotazioneByToken = async (token) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+            SELECT p.*, 
+                   c.nome as campo_nome,
+                   u.nome as utente_nome, u.cognome as utente_cognome, u.email as utente_email
+            FROM PRENOTAZIONI p
+            LEFT JOIN CAMPI c ON p.campo_id = c.id
+            LEFT JOIN UTENTI u ON p.utente_id = u.id
+            WHERE p.token_verifica = ?
+        `;
+    db.get(sql, [token], (err, row) => {
+      if (err) return reject(err);
+      resolve(row);
+    });
+  });
+};
+
+/**
+ * Verifica e conferma una prenotazione usando il token
+ * @async
+ * @param {string} token
+ * @returns {Promise<Object>} { success: true, changes }
+ */
+exports.verifyPrenotazione = async (token) => {
+  return new Promise((resolve, reject) => {
+    db.run(
+      `UPDATE PRENOTAZIONI SET stato = 'confermata', token_verifica = NULL, data_scadenza_token = NULL, updated_at = NOW() WHERE token_verifica = ? AND stato = 'in_attesa' AND data_scadenza_token > NOW()`,
+      [token],
+      function (err, result) {
+        if (err) return reject(err);
+        const changes = result && typeof result.rowCount === "number" ? result.rowCount : 0;
+        resolve({ success: changes > 0, changes });
+      }
+    );
+  });
+};
+
+/**
+ * Annulla una prenotazione tramite token (es. annullamento dall'utente dall'email)
+ * @async
+ * @param {string} token
+ * @returns {Promise<Object>} { success: true, changes }
+ */
+exports.cancelPrenotazioneByToken = async (token) => {
+  return new Promise((resolve, reject) => {
+    db.run(
+      `UPDATE PRENOTAZIONI SET stato = 'annullata', token_verifica = NULL, data_scadenza_token = NULL, annullata_da = 'user', updated_at = NOW() WHERE token_verifica = ? AND stato = 'in_attesa'`,
+      [token],
+      function (err, result) {
+        if (err) return reject(err);
+        const changes = result && typeof result.rowCount === "number" ? result.rowCount : 0;
+        resolve({ success: changes > 0, changes });
+      }
+    );
   });
 };
 
@@ -535,14 +612,17 @@ exports.checkAndUpdateScadute = async () => {
     const updateSql = `
             UPDATE PRENOTAZIONI
             SET stato = 'scaduta', updated_at = NOW()
-            WHERE lower(trim(coalesce(stato, ''))) = 'confermata'
+            WHERE (lower(trim(coalesce(stato, ''))) = 'confermata'
               AND (data_prenotazione + (COALESCE(ora_fine, '00:00')::time))
-                  <= (NOW() AT TIME ZONE 'Europe/Rome')::timestamp
+                  <= (NOW() AT TIME ZONE 'Europe/Rome')::timestamp)
+              OR (lower(trim(coalesce(stato, ''))) = 'in_attesa' 
+              AND data_scadenza_token IS NOT NULL 
+              AND data_scadenza_token <= NOW())
         `;
 
     // Log current state before update
     db.get(
-      `SELECT COUNT(*) as cnt FROM PRENOTAZIONI WHERE lower(trim(coalesce(stato, ''))) = 'confermata' AND (data_prenotazione + (COALESCE(ora_fine, '00:00')::time)) <= (NOW() AT TIME ZONE 'Europe/Rome')::timestamp`,
+      `SELECT COUNT(*) as cnt FROM PRENOTAZIONI WHERE (lower(trim(coalesce(stato, ''))) = 'confermata' AND (data_prenotazione + (COALESCE(ora_fine, '00:00')::time)) <= (NOW() AT TIME ZONE 'Europe/Rome')::timestamp) OR (lower(trim(coalesce(stato, ''))) = 'in_attesa' AND data_scadenza_token IS NOT NULL AND data_scadenza_token <= NOW())`,
       [],
       (errBefore, rowBefore) => {
         const beforeCount = (rowBefore && rowBefore.cnt) || 0;
@@ -714,7 +794,7 @@ exports.getPrenotazioniByUserId = async (userId) => {
           error: "Error retrieving user prenotazioni: " + err.message,
         });
       }
-      resolve(prenotazioni || []);
+      resolve((prenotazioni || []).map(omitTokenVerifica));
     });
   });
 };

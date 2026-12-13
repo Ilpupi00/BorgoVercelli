@@ -1,56 +1,123 @@
--- Script SQL per creare il database Postgres per Sito_BorgoVercelli
--- Basato sugli schemi estratti dal dump SQLite
+-- =============================================================================
+-- Script SQL completo per creare il database Postgres per Sito_BorgoVercelli
+-- Versione consolidata: include tutte le migrazioni successive all'init iniziale
+-- =============================================================================
 
--- Creazione delle tabelle
-DROP TABLE IF EXISTS TIPI_UTENTE;
-DROP TABLE IF EXISTS UTENTI;
-DROP TABLE IF EXISTS SQUADRE;
-DROP TABLE IF EXISTS GIOCATORI;
-DROP TABLE IF EXISTS CAMPI;
-DROP TABLE IF EXISTS PRENOTAZIONI;
-DROP TABLE IF EXISTS IMMAGINI;
-DROP TABLE IF EXISTS NOTIZIE;
-DROP TABLE IF EXISTS EVENTI;
-DROP TABLE IF EXISTS CAMPIONATI;
-DROP TABLE IF EXISTS CLASSIFICA;
-DROP TABLE IF EXISTS PARTECIPAZIONI_EVENTI;
-DROP TABLE IF EXISTS RECENSIONI;
-DROP TABLE IF EXISTS DIRIGENTI_SQUADRE;
-DROP TABLE IF EXISTS ORARI_CAMPI;
-DROP TABLE IF EXISTS tema_preferenza_utente;
-DROP TABLE IF EXISTS tema_personalizzato;
-DROP TABLE IF EXISTS tema_config;
+-- ===================== EXTENSIONS =====================
+CREATE EXTENSION IF NOT EXISTS btree_gist;
 
+-- ===================== DROP TABLES (order: dipendenti prima) =====================
+DROP TABLE IF EXISTS tema_preferenza_utente CASCADE;
+DROP TABLE IF EXISTS tema_personalizzato CASCADE;
+DROP TABLE IF EXISTS tema_config CASCADE;
+DROP TABLE IF EXISTS POPS CASCADE;
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS push_subscriptions CASCADE;
+DROP TABLE IF EXISTS UTENTI_DATI_PERSONALI CASCADE;
+DROP TABLE IF EXISTS UTENTI_PREFERENZE CASCADE;
+DROP TABLE IF EXISTS UTENTI_RESET_TOKEN CASCADE;
+DROP TABLE IF EXISTS UTENTI_SOSPENSIONI CASCADE;
+DROP TABLE IF EXISTS ORARI_CAMPI CASCADE;
+DROP TABLE IF EXISTS DIRIGENTI_SQUADRE CASCADE;
+DROP TABLE IF EXISTS RECENSIONI CASCADE;
+DROP TABLE IF EXISTS PARTECIPAZIONI_EVENTI CASCADE;
+DROP TABLE IF EXISTS CLASSIFICA CASCADE;
+DROP TABLE IF EXISTS CAMPIONATI CASCADE;
+DROP TABLE IF EXISTS EVENTI CASCADE;
+DROP TABLE IF EXISTS NOTIZIE CASCADE;
+DROP TABLE IF EXISTS PRENOTAZIONI CASCADE;
+DROP TABLE IF EXISTS GIOCATORI CASCADE;
+DROP TABLE IF EXISTS CAMPI CASCADE;
+DROP TABLE IF EXISTS IMMAGINI CASCADE;
+DROP TABLE IF EXISTS SQUADRE CASCADE;
+DROP TABLE IF EXISTS UTENTI CASCADE;
+DROP TABLE IF EXISTS TIPI_UTENTE CASCADE;
+
+-- ===================== TIPI_UTENTE =====================
 CREATE TABLE TIPI_UTENTE (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255) UNIQUE NOT NULL,
     descrizione TEXT
 );
 
+-- Ruoli di sistema (0=Utente, 1=Admin, 2=Presidente, 3=Vicepresidente, 4=Dirigente, 5=Segretario, 6=Gestore Campo)
+INSERT INTO TIPI_UTENTE (id, nome, descrizione) VALUES
+  (0, 'Utente',         'Tipo utente standard, con accesso limitato alle funzionalità di base del sistema.'),
+  (1, 'Admin',          'Amministratore di sistema con accesso completo.'),
+  (2, 'Presidente',     'Presidente della società sportiva.'),
+  (3, 'Vicepresidente', 'Vicepresidente della società sportiva.'),
+  (4, 'Dirigente',      'Dirigente di squadra.'),
+  (5, 'Segretario',     'Segretario della società sportiva con accesso a tutte le squadre.'),
+  (6, 'Gestore Campo',  'Gestore dei campi sportivi con permessi di accettare prenotazioni, modificare campi e orari.')
+ON CONFLICT (id) DO UPDATE SET
+  nome = EXCLUDED.nome,
+  descrizione = EXCLUDED.descrizione;
+
+-- ===================== UTENTI =====================
 CREATE TABLE UTENTI (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255),          -- nullable per utenti OAuth
     nome VARCHAR(255) NOT NULL,
     cognome VARCHAR(255) NOT NULL,
     telefono VARCHAR(255),
-    ruolo_preferito VARCHAR(255),
-    piede_preferito VARCHAR(255),
-    tipo_utente_id INTEGER,
+    tipo_utente_id INTEGER DEFAULT 0,    -- 0 = Utente standard
+    stato VARCHAR(50) DEFAULT 'attivo' CHECK (stato IN ('attivo', 'sospeso', 'bannato')),
+    oauth_provider VARCHAR(20) DEFAULT NULL,
+    oauth_id VARCHAR(255) DEFAULT NULL,
+    foto_oauth TEXT DEFAULT NULL,
     data_registrazione TIMESTAMP,
-    reset_token VARCHAR(255),
-    reset_expires TIMESTAMP,
-    stato VARCHAR(255),
-    motivo_sospensione TEXT,
-    data_inizio_sospensione TIMESTAMP,
-    data_fine_sospensione TIMESTAMP,
-    admin_sospensione_id INTEGER,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (tipo_utente_id) REFERENCES TIPI_UTENTE(id),
-    FOREIGN KEY (admin_sospensione_id) REFERENCES UTENTI(id)
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (tipo_utente_id) REFERENCES TIPI_UTENTE(id)
 );
 
+-- Indice univoco OAuth (evita duplicati provider+id)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_utenti_oauth ON UTENTI (oauth_provider, oauth_id)
+  WHERE oauth_provider IS NOT NULL AND oauth_id IS NOT NULL;
+
+-- ===================== UTENTI_SOSPENSIONI =====================
+CREATE TABLE UTENTI_SOSPENSIONI (
+    id SERIAL PRIMARY KEY,
+    utente_id INTEGER NOT NULL UNIQUE REFERENCES UTENTI(id) ON DELETE CASCADE,
+    motivo TEXT,
+    data_inizio TIMESTAMP NOT NULL DEFAULT NOW(),
+    data_fine TIMESTAMP,          -- NULL = ban permanente
+    admin_id INTEGER REFERENCES UTENTI(id),
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sospensioni_admin ON UTENTI_SOSPENSIONI(admin_id);
+
+-- ===================== UTENTI_RESET_TOKEN =====================
+CREATE TABLE UTENTI_RESET_TOKEN (
+    id SERIAL PRIMARY KEY,
+    utente_id INTEGER NOT NULL UNIQUE REFERENCES UTENTI(id) ON DELETE CASCADE,
+    token VARCHAR(255) NOT NULL,
+    expires TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_reset_token   ON UTENTI_RESET_TOKEN(token);
+CREATE INDEX IF NOT EXISTS idx_reset_expires ON UTENTI_RESET_TOKEN(expires);
+
+-- ===================== UTENTI_PREFERENZE =====================
+CREATE TABLE UTENTI_PREFERENZE (
+    id SERIAL PRIMARY KEY,
+    utente_id INTEGER NOT NULL UNIQUE REFERENCES UTENTI(id) ON DELETE CASCADE,
+    ruolo_preferito VARCHAR(50),
+    piede_preferito VARCHAR(50)
+);
+
+-- ===================== UTENTI_DATI_PERSONALI =====================
+CREATE TABLE UTENTI_DATI_PERSONALI (
+    id SERIAL PRIMARY KEY,
+    utente_id INTEGER NOT NULL UNIQUE REFERENCES UTENTI(id) ON DELETE CASCADE,
+    data_nascita DATE,
+    codice_fiscale VARCHAR(16)
+);
+
+-- ===================== SQUADRE =====================
 CREATE TABLE SQUADRE (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255) NOT NULL,
@@ -59,11 +126,12 @@ CREATE TABLE SQUADRE (
     colori_sociali VARCHAR(255),
     stemma_url VARCHAR(255),
     allenatore_id INTEGER,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
     FOREIGN KEY (allenatore_id) REFERENCES UTENTI(id)
 );
 
+-- ===================== IMMAGINI =====================
 CREATE TABLE IMMAGINI (
     id SERIAL PRIMARY KEY,
     titolo VARCHAR(255),
@@ -73,10 +141,11 @@ CREATE TABLE IMMAGINI (
     entita_riferimento VARCHAR(255),
     entita_id INTEGER,
     ordine INTEGER,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
 );
 
+-- ===================== GIOCATORI =====================
 CREATE TABLE GIOCATORI (
     id SERIAL PRIMARY KEY,
     utente_id INTEGER,
@@ -89,18 +158,19 @@ CREATE TABLE GIOCATORI (
     piede_preferito VARCHAR(255),
     data_inizio_tesseramento DATE,
     data_fine_tesseramento DATE,
-    attivo BOOLEAN,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
+    attivo BOOLEAN DEFAULT TRUE,
     Nome VARCHAR(255),
     Cognome VARCHAR(255),
-    Nazionalità VARCHAR(255),
+    "Nazionalità" VARCHAR(255),
     immagini_id INTEGER,
-    FOREIGN KEY (utente_id) REFERENCES UTENTI(id),
-    FOREIGN KEY (squadra_id) REFERENCES SQUADRE(id),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (utente_id)   REFERENCES UTENTI(id),
+    FOREIGN KEY (squadra_id)  REFERENCES SQUADRE(id),
     FOREIGN KEY (immagini_id) REFERENCES IMMAGINI(id)
 );
 
+-- ===================== CAMPI =====================
 CREATE TABLE CAMPI (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255) NOT NULL,
@@ -111,13 +181,28 @@ CREATE TABLE CAMPI (
     coperto BOOLEAN,
     spogliatoi BOOLEAN,
     capienza_pubblico INTEGER,
-    attivo BOOLEAN,
+    attivo BOOLEAN DEFAULT TRUE,
     descrizione TEXT,
-    Docce BOOLEAN,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
+    "Docce" BOOLEAN,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
 );
 
+-- ===================== ORARI_CAMPI =====================
+CREATE TABLE ORARI_CAMPI (
+    id SERIAL PRIMARY KEY,
+    campo_id INTEGER NOT NULL,
+    giorno_settimana INTEGER,
+    ora_inizio TIME NOT NULL,
+    ora_fine TIME NOT NULL,
+    attivo BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (campo_id) REFERENCES CAMPI(id),
+    UNIQUE(campo_id, giorno_settimana, ora_inizio, ora_fine)
+);
+
+-- ===================== PRENOTAZIONI =====================
 CREATE TABLE PRENOTAZIONI (
     id SERIAL PRIMARY KEY,
     campo_id INTEGER,
@@ -128,16 +213,70 @@ CREATE TABLE PRENOTAZIONI (
     ora_fine TIME NOT NULL,
     tipo_attivita VARCHAR(255),
     note TEXT,
-    stato VARCHAR(255),
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (campo_id) REFERENCES CAMPI(id),
-    FOREIGN KEY (utente_id) REFERENCES UTENTI(id),
+    telefono VARCHAR(20),
+    codice_fiscale VARCHAR(16),
+    tipo_documento VARCHAR(2),
+    numero_documento VARCHAR(50),
+    stato VARCHAR(255) DEFAULT 'in_attesa',
+    token_verifica VARCHAR(100) UNIQUE,
+    data_scadenza_token TIMESTAMP,
+    annullata_da VARCHAR(10),
+    reminder_sent BOOLEAN DEFAULT FALSE,
+    -- Computed timestamp columns for exclusion constraint
+    inizio_timestamp TIMESTAMPTZ,
+    fine_timestamp TIMESTAMPTZ,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (campo_id)   REFERENCES CAMPI(id),
+    FOREIGN KEY (utente_id)  REFERENCES UTENTI(id),
     FOREIGN KEY (squadra_id) REFERENCES SQUADRE(id),
-    UNIQUE(campo_id, data_prenotazione, ora_inizio, ora_fine)
+    -- Validation constraints
+    CONSTRAINT prenotazioni_tipo_documento_check
+        CHECK (tipo_documento IN ('CF', 'ID') OR tipo_documento IS NULL),
+    CONSTRAINT prenotazioni_documento_presence_check CHECK (
+        (tipo_documento = 'CF' AND codice_fiscale IS NOT NULL AND char_length(codice_fiscale) = 16)
+        OR (tipo_documento = 'ID' AND numero_documento IS NOT NULL AND char_length(numero_documento) > 2)
+        OR (tipo_documento IS NULL)
+    )
 );
 
+-- Trigger: mantiene le colonne timestamp sincronizzate
+CREATE OR REPLACE FUNCTION update_prenotazione_timestamps()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.inizio_timestamp := (NEW.data_prenotazione::date + NEW.ora_inizio::time);
+    NEW.fine_timestamp   := (NEW.data_prenotazione::date + NEW.ora_fine::time);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
+CREATE TRIGGER trigger_update_prenotazione_timestamps
+    BEFORE INSERT OR UPDATE ON PRENOTAZIONI
+    FOR EACH ROW
+    EXECUTE FUNCTION update_prenotazione_timestamps();
+
+-- Exclusion constraint: impedisce prenotazioni sovrapposte per lo stesso campo
+ALTER TABLE PRENOTAZIONI
+ADD CONSTRAINT prenotazioni_no_overlap
+EXCLUDE USING GIST (
+    campo_id WITH =,
+    tstzrange(inizio_timestamp, fine_timestamp) WITH &&
+)
+WHERE (stato != 'annullata' AND stato != 'rifiutata');
+
+-- Indici PRENOTAZIONI
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_token_verifica   ON PRENOTAZIONI(token_verifica);
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_telefono         ON PRENOTAZIONI(telefono);
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_codice_fiscale   ON PRENOTAZIONI(codice_fiscale);
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_numero_documento ON PRENOTAZIONI(numero_documento);
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_timestamps
+    ON PRENOTAZIONI(campo_id, inizio_timestamp, fine_timestamp)
+    WHERE stato != 'annullata' AND stato != 'rifiutata';
+CREATE INDEX IF NOT EXISTS idx_prenotazioni_reminder_check
+    ON PRENOTAZIONI (stato, reminder_sent, data_prenotazione, ora_inizio)
+    WHERE stato = 'confermata' AND reminder_sent = false;
+
+-- ===================== NOTIZIE =====================
 CREATE TABLE NOTIZIE (
     id SERIAL PRIMARY KEY,
     titolo VARCHAR(255) NOT NULL,
@@ -145,15 +284,17 @@ CREATE TABLE NOTIZIE (
     contenuto TEXT NOT NULL,
     autore_id INTEGER,
     immagine_principale_id INTEGER,
-    pubblicata BOOLEAN,
+    pubblicata BOOLEAN DEFAULT FALSE,
+    is_pinned BOOLEAN DEFAULT FALSE,
     data_pubblicazione TIMESTAMP,
-    visualizzazioni INTEGER,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (autore_id) REFERENCES UTENTI(id),
+    visualizzazioni INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (autore_id)              REFERENCES UTENTI(id),
     FOREIGN KEY (immagine_principale_id) REFERENCES IMMAGINI(id)
 );
 
+-- ===================== EVENTI =====================
 CREATE TABLE EVENTI (
     id SERIAL PRIMARY KEY,
     titolo VARCHAR(255) NOT NULL,
@@ -166,14 +307,15 @@ CREATE TABLE EVENTI (
     squadra_id INTEGER,
     campo_id INTEGER,
     max_partecipanti INTEGER,
-    pubblicato BOOLEAN,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (autore_id) REFERENCES UTENTI(id),
+    pubblicato BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (autore_id)  REFERENCES UTENTI(id),
     FOREIGN KEY (squadra_id) REFERENCES SQUADRE(id),
-    FOREIGN KEY (campo_id) REFERENCES CAMPI(id)
+    FOREIGN KEY (campo_id)   REFERENCES CAMPI(id)
 );
 
+-- ===================== CAMPIONATI =====================
 CREATE TABLE CAMPIONATI (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255) NOT NULL,
@@ -181,17 +323,18 @@ CREATE TABLE CAMPIONATI (
     categoria VARCHAR(255),
     fonte_esterna_id VARCHAR(255),
     url_fonte VARCHAR(255),
-    attivo BOOLEAN,
+    attivo BOOLEAN DEFAULT TRUE,
     promozione_diretta INTEGER DEFAULT 2,
     playoff_start INTEGER,
     playoff_end INTEGER,
     playout_start INTEGER,
     playout_end INTEGER,
     retrocessione_diretta INTEGER DEFAULT 2,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
 );
 
+-- ===================== CLASSIFICA =====================
 CREATE TABLE CLASSIFICA (
     id SERIAL PRIMARY KEY,
     campionato_id INTEGER,
@@ -207,27 +350,27 @@ CREATE TABLE CLASSIFICA (
     gol_subiti INTEGER,
     differenza_reti INTEGER,
     ultimo_aggiornamento TIMESTAMP,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (campionato_id) REFERENCES CAMPIONATI(id),
-    FOREIGN KEY (nostra_squadra_id) REFERENCES SQUADRE(id),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (campionato_id)      REFERENCES CAMPIONATI(id),
+    FOREIGN KEY (nostra_squadra_id)  REFERENCES SQUADRE(id),
     UNIQUE(campionato_id, squadra_nome)
 );
 
+-- ===================== PARTECIPAZIONI_EVENTI =====================
 CREATE TABLE PARTECIPAZIONI_EVENTI (
     id SERIAL PRIMARY KEY,
     evento_id INTEGER,
     utente_id INTEGER,
     stato VARCHAR(255),
     note TEXT,
-    created_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT NOW(),
     FOREIGN KEY (evento_id) REFERENCES EVENTI(id),
     FOREIGN KEY (utente_id) REFERENCES UTENTI(id),
     UNIQUE(evento_id, utente_id)
 );
 
--- Nota: RECENSIONI, DIRIGENTI_SQUADRE, ORARI_CAMPI sono nel schema ma non nel dump iniziale, ma le includo se presenti.
-
+-- ===================== RECENSIONI =====================
 CREATE TABLE RECENSIONI (
     id SERIAL PRIMARY KEY,
     utente_id INTEGER NOT NULL,
@@ -236,14 +379,14 @@ CREATE TABLE RECENSIONI (
     valutazione INTEGER NOT NULL,
     titolo VARCHAR(255),
     contenuto TEXT,
-    data_recensione TIMESTAMP NOT NULL,
+    data_recensione TIMESTAMP NOT NULL DEFAULT NOW(),
     visibile BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (utente_id) REFERENCES UTENTI(id),
-    UNIQUE(utente_id, entita_tipo, entita_id)
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (utente_id) REFERENCES UTENTI(id)
 );
 
+-- ===================== DIRIGENTI_SQUADRE =====================
 CREATE TABLE DIRIGENTI_SQUADRE (
     id SERIAL PRIMARY KEY,
     utente_id INTEGER NOT NULL,
@@ -252,37 +395,98 @@ CREATE TABLE DIRIGENTI_SQUADRE (
     data_nomina DATE,
     data_scadenza DATE,
     attivo BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (utente_id) REFERENCES UTENTI(id),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    FOREIGN KEY (utente_id)  REFERENCES UTENTI(id),
     FOREIGN KEY (squadra_id) REFERENCES SQUADRE(id),
     UNIQUE(utente_id, squadra_id, ruolo)
 );
 
-CREATE TABLE ORARI_CAMPI (
+-- ===================== PUSH_SUBSCRIPTIONS =====================
+CREATE TABLE push_subscriptions (
     id SERIAL PRIMARY KEY,
-    campo_id INTEGER NOT NULL,
-    giorno_settimana INTEGER,
-    ora_inizio TIME NOT NULL,
-    ora_fine TIME NOT NULL,
-    attivo BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    FOREIGN KEY (campo_id) REFERENCES CAMPI(id),
-    UNIQUE(campo_id, giorno_settimana, ora_inizio, ora_fine)
+    user_id INTEGER REFERENCES UTENTI(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    is_admin BOOLEAN DEFAULT FALSE,
+    user_agent TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    last_success_at TIMESTAMP,
+    last_error_at TIMESTAMP,
+    error_count INTEGER DEFAULT 0
 );
 
--- Inserimento dati iniziali per TIPI_UTENTE
-INSERT INTO TIPI_UTENTE (nome, descrizione) VALUES ('Utente', 'Tipo utente standard, con accesso limitato alle funzionalità di base del sistema.');
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user_id  ON push_subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_is_admin ON push_subscriptions(is_admin);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_endpoint ON push_subscriptions(endpoint);
 
--- Nota: Puoi aggiungere altri INSERT se necessario dal dump.
+CREATE OR REPLACE FUNCTION update_push_subscriptions_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
--- ==============================================================================
--- Sistema Temi Dinamici
--- ==============================================================================
+CREATE TRIGGER push_subscriptions_updated_at
+    BEFORE UPDATE ON push_subscriptions
+    FOR EACH ROW
+    EXECUTE FUNCTION update_push_subscriptions_updated_at();
 
--- 1. Tabella configurazione globale (singola riga)
-CREATE TABLE IF NOT EXISTS tema_config (
+-- ===================== NOTIFICATIONS =====================
+CREATE TABLE notifications (
+    id SERIAL PRIMARY KEY,
+    type VARCHAR(50) NOT NULL,
+    user_ids INTEGER[],
+    payload JSONB NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    priority INTEGER DEFAULT 0,
+    send_after TIMESTAMP DEFAULT NOW(),
+    attempts INTEGER DEFAULT 0,
+    max_attempts INTEGER DEFAULT 3,
+    last_error TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    sent_at TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_status_sendafter
+    ON notifications(status, send_after)
+    WHERE status = 'pending' OR status = 'failed';
+CREATE INDEX IF NOT EXISTS idx_notifications_type    ON notifications(type);
+CREATE INDEX IF NOT EXISTS idx_notifications_created ON notifications(created_at DESC);
+
+-- ===================== POPS =====================
+CREATE TABLE POPS (
+    id              SERIAL PRIMARY KEY,
+    titolo          VARCHAR(255) NOT NULL,
+    messaggio       TEXT         NOT NULL,
+    icona           VARCHAR(100) DEFAULT '🎉',
+    colore_primario   VARCHAR(20) DEFAULT '#3b82f6',
+    colore_secondario VARCHAR(20) DEFAULT '#1e40af',
+    tipo            VARCHAR(20)  DEFAULT 'custom' CHECK (tipo IN ('default', 'custom')),
+    giorno_inizio   INTEGER CHECK (giorno_inizio BETWEEN 1 AND 31),
+    mese_inizio     INTEGER CHECK (mese_inizio   BETWEEN 1 AND 12),
+    giorno_fine     INTEGER CHECK (giorno_fine   BETWEEN 1 AND 31),
+    mese_fine       INTEGER CHECK (mese_fine     BETWEEN 1 AND 12),
+    data_inizio     DATE,
+    data_fine       DATE,
+    attivo          BOOLEAN DEFAULT TRUE,
+    is_system       BOOLEAN DEFAULT FALSE,
+    autore_id       INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_pops_tipo      ON POPS(tipo);
+CREATE INDEX IF NOT EXISTS idx_pops_attivo    ON POPS(attivo);
+CREATE INDEX IF NOT EXISTS idx_pops_is_system ON POPS(is_system);
+
+-- ===================== SISTEMA TEMI =====================
+
+CREATE TABLE tema_config (
     id SERIAL PRIMARY KEY,
     tema_attivo VARCHAR(50) NOT NULL DEFAULT 'light',
     custom_colori JSONB,
@@ -295,24 +499,22 @@ INSERT INTO tema_config (id, tema_attivo, data_aggiornamento)
 VALUES (1, 'light', CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO NOTHING;
 
--- 2. Tabella temi personalizzati (creati dall'admin)
-CREATE TABLE IF NOT EXISTS tema_personalizzato (
+CREATE TABLE tema_personalizzato (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL UNIQUE,
     slug VARCHAR(100) NOT NULL UNIQUE,
     descrizione TEXT,
     colori JSONB NOT NULL,
-    attivo BOOLEAN DEFAULT true,
+    attivo BOOLEAN DEFAULT TRUE,
     creato_da INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
     data_creazione TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     data_aggiornamento TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_tema_personalizzato_slug ON tema_personalizzato(slug);
+CREATE INDEX IF NOT EXISTS idx_tema_personalizzato_slug   ON tema_personalizzato(slug);
 CREATE INDEX IF NOT EXISTS idx_tema_personalizzato_attivo ON tema_personalizzato(attivo);
 
--- 3. Tabella preferenze utenti
-CREATE TABLE IF NOT EXISTS tema_preferenza_utente (
+CREATE TABLE tema_preferenza_utente (
     utente_id INTEGER PRIMARY KEY REFERENCES UTENTI(id) ON DELETE CASCADE,
     tema_id VARCHAR(100) NOT NULL,
     data_aggiornamento TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -320,7 +522,7 @@ CREATE TABLE IF NOT EXISTS tema_preferenza_utente (
 
 CREATE INDEX IF NOT EXISTS idx_tema_preferenza_tema_id ON tema_preferenza_utente(tema_id);
 
--- Trigger per aggiornamento automatico dei timestamp
+-- Trigger aggiornamento timestamp temi
 CREATE OR REPLACE FUNCTION update_data_aggiornamento_tema()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -331,18 +533,15 @@ $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS trg_tema_config_update ON tema_config;
 CREATE TRIGGER trg_tema_config_update
-BEFORE UPDATE ON tema_config
-FOR EACH ROW
-EXECUTE FUNCTION update_data_aggiornamento_tema();
+    BEFORE UPDATE ON tema_config
+    FOR EACH ROW EXECUTE FUNCTION update_data_aggiornamento_tema();
 
 DROP TRIGGER IF EXISTS trg_tema_personalizzato_update ON tema_personalizzato;
 CREATE TRIGGER trg_tema_personalizzato_update
-BEFORE UPDATE ON tema_personalizzato
-FOR EACH ROW
-EXECUTE FUNCTION update_data_aggiornamento_tema();
+    BEFORE UPDATE ON tema_personalizzato
+    FOR EACH ROW EXECUTE FUNCTION update_data_aggiornamento_tema();
 
 DROP TRIGGER IF EXISTS trg_tema_preferenza_update ON tema_preferenza_utente;
 CREATE TRIGGER trg_tema_preferenza_update
-BEFORE UPDATE ON tema_preferenza_utente
-FOR EACH ROW
-EXECUTE FUNCTION update_data_aggiornamento_tema();
+    BEFORE UPDATE ON tema_preferenza_utente
+    FOR EACH ROW EXECUTE FUNCTION update_data_aggiornamento_tema();
