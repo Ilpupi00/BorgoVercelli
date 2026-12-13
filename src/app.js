@@ -203,12 +203,9 @@ const forgotPasswordLimiter = rateLimit({
   message: { error: "Troppi tentativi di reset password. Riprova tra un'ora." },
 });
 
-// Railway (e altri PaaS) terminano HTTPS al reverse proxy e inoltrano in HTTP.
-// Senza trust proxy, Express non vede la connessione come sicura e il cookie
-// secure:true non viene impostato/inviato → sessione persa dopo OAuth redirect.
-// 'loopback' fa sì che solo connessioni dal loopback (127.0.0.1) vengano fidate,
-// prevenendo IP spoofing tramite X-Forwarded-For da client esterni.
-// In Railway/produzione il proxy è sempre 127.0.0.1 rispetto all'app.
+// Mantieni limitata la fiducia globale ai proxy loopback per non fidarti degli IP
+// inoltrati da client esterni. Railway fornisce X-Forwarded-Proto all'edge;
+// la sessione lo usa separatamente per impostare il cookie Secure.
 app.set("trust proxy", "loopback");
 
 // ==================== ROUTE PRINCIPALE ====================
@@ -291,6 +288,7 @@ app.use(
     store: new RedisStore({ client: redisClient }),
     secret:
       process.env.SESSION_SECRET || "dev-only-secret-change-in-production",
+    proxy: process.env.NODE_ENV === "production",
     resave: false,
     saveUninitialized: false,
     cookie: {
