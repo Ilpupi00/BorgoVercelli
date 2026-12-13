@@ -142,6 +142,7 @@ if (helmet) {
             "https://code.jquery.com",
             "https://cdn.datatables.net",
             "https://unpkg.com",
+            "https://challenges.cloudflare.com", // Cloudflare Turnstile (captcha prenotazioni)
           ],
           "style-src": [
             "'self'",
@@ -167,7 +168,7 @@ if (helmet) {
           "connect-src": ["'self'"],
           "media-src":   ["'self'", "blob:"],
           "object-src":  ["'none'"],
-          "frame-src":   ["'none'"],
+          "frame-src":   ["https://challenges.cloudflare.com"], // iframe di Turnstile
           "base-uri":    ["'self'"],
           "form-action": ["'self'"],
         },
