@@ -42,11 +42,14 @@ const useSSL =
 
 const pool = new Pool({
   connectionString,
-  // SSL: in produzione Railway fornisce certificati validi; rejectUnauthorized
-  // è impostato a true per verificare il certificato del server e prevenire
-  // attacchi MITM. Impostalo a false SOLO per ambienti di sviluppo locale
-  // che usano certificati auto-firmati (es. PGSSLMODE=disable).
-  ssl: useSSL ? { rejectUnauthorized: process.env.PGSSLMODE !== 'disable' } : false,
+  // SSL: il Postgres di Railway usa un certificato auto-firmato, quindi senza la sua CA
+  // la verifica fallisce (SELF_SIGNED_CERT_IN_CHAIN) e il server non parte.
+  // Con PG_SSL_CA (PEM della CA del server) il certificato viene verificato davvero.
+  ssl: useSSL
+    ? process.env.PG_SSL_CA
+      ? { ca: process.env.PG_SSL_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true }
+      : { rejectUnauthorized: false }
+    : false,
   // Configurazioni aggiuntive per stabilità
   max: 20, // Numero massimo di connessioni nel pool
   idleTimeoutMillis: 30000, // Chiudi connessioni inattive dopo 30 secondi
