@@ -25,7 +25,7 @@
     <script src="/assets/scripts/image-editor-common.js"></script>
     <script src="/assets/scripts/Profilo.js" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
-    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=3">
 </head>
   <body>
     <%- include('partials/navbar') %>
@@ -540,7 +540,7 @@
                       <div class="text-muted mb-1">
                         <%= prenotazione.campo_nome || 'Campo' %> - <%= new
                         Date(prenotazione.data_prenotazione).toLocaleDateString('it-IT')
-                        %> alle <%= prenotazione.ora_inizio %>
+                        %> alle <%= String(prenotazione.ora_inizio).slice(0, 5) %>
                       </div>
                       <small class="text-muted">
                         <i class="bi bi-clock me-1"></i>
@@ -679,7 +679,7 @@
                     ></i>
                     <small class="text-muted d-block">Ruolo</small>
                     <div class="fw-bold">
-                      <%= primoDir && primoDir.ruolo ? primoDir.ruolo : 'No' %>
+                      <%= primoDir && primoDir.ruolo ? primoDir.ruolo : 'Non specificato' %>
                     </div>
                   </div>
                 </div>
@@ -915,7 +915,7 @@
                           'Data non disponibile' %> <% if (evento.ora_inizio) {
                           %>
                           <i class="bi bi-clock me-1 ms-2"></i><%=
-                          evento.ora_inizio %> <% } %> <% if (evento.pubblicato
+                          String(evento.ora_inizio).slice(0, 5) %> <% } %> <% if (evento.pubblicato
                           === 1 || evento.pubblicato === true) { %>
                           <span class="badge bg-success ms-2">Pubblicato</span>
                           <% } else { %>

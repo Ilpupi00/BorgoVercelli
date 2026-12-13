@@ -9,7 +9,6 @@ class Squadre {
   }
 
   async init() {
-    document.title = "Squadre";
     const squadre = await this.fetchSquadre();
     this.setupComponents(squadre);
     setupEmailFormListener();

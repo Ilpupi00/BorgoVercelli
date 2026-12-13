@@ -264,3 +264,27 @@ body:has(.admin-sidebar) .gallery-item-content { background: var(--ui-surface); 
 body:has(.admin-sidebar) .pops-stat-card { background: var(--ui-surface); border-color: var(--ui-border); }
 body:has(.admin-sidebar) .page-link { color: var(--ui-primary); background: var(--ui-surface); border-color: var(--ui-border); }
 body:has(.admin-sidebar) .page-item.active .page-link { color: var(--ui-on-primary); background: var(--ui-primary); border-color: var(--ui-primary); }
+
+/* Gestore Utenti: titolo + "Crea" sulla stessa riga, ricerca e conteggio in una barra */
+.utenti-toolbar-head { padding: 18px 20px 0 !important; margin-bottom: 14px !important; }
+.utenti-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 0 20px 18px; border-bottom: 1px solid var(--ui-border); }
+.utenti-search { flex: 1 1 320px; max-width: 560px; }
+.utenti-search .input-group-text, .utenti-search .form-control, .utenti-search .btn {
+  background: var(--ui-surface) !important; border-color: var(--ui-border-strong) !important; color: var(--ui-text) !important; box-shadow: none !important;
+}
+.utenti-search .input-group-text, .utenti-search .btn { color: var(--ui-muted) !important; }
+.utenti-search .form-control:focus { border-color: var(--ui-primary) !important; }
+.utenti-search:focus-within { box-shadow: 0 0 0 3px var(--ui-primary-soft); border-radius: var(--ui-r); }
+.utenti-search .btn:hover { background: var(--ui-surface-2) !important; color: var(--ui-text) !important; }
+
+/* Azioni nelle righe: tutte tinte morbide, stesso peso visivo (prima modifica e revoca erano piene) */
+#utentiTable td .btn-group { gap: 6px; }
+#utentiTable td .btn-group > .btn { border-radius: 8px !important; border: 0 !important; box-shadow: none !important; width: 36px; height: 34px; padding: 0; display: inline-grid; place-items: center; }
+#utentiTable td .btn-info { background: var(--ui-info-soft) !important; color: var(--ui-info) !important; }
+#utentiTable td .btn-primary { background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important; }
+#utentiTable td .btn-success { background: var(--ui-success-soft) !important; color: var(--ui-success) !important; }
+#utentiTable td .btn-warning { background: var(--ui-warning-soft) !important; color: var(--ui-warning) !important; }
+#utentiTable td .btn-danger { background: var(--ui-danger-soft) !important; color: var(--ui-danger) !important; }
+#utentiTable td .btn-group > .btn:hover { filter: brightness(.95); transform: translateY(-1px); }
+#utentiTable td .btn-group > .btn * { color: inherit !important; }
+#utentiTable .badge { box-shadow: none !important; }

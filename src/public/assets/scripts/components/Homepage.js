@@ -7,7 +7,6 @@ class Homepage {
   }
 
   init() {
-    document.title = "Homepage - A.S.D. Borgo Vercelli 2022";
     setupEmailFormListener();
     this.setupModalListeners();
     this.setupRecensioneLink();

@@ -19,7 +19,6 @@ class NotizieManager {
     console.log("NotizieManager init");
     // Popola inizialmente le notizie dal DOM renderizzato lato server
     this.populateAllNewsFromDOM();
-    document.title = "Notizie";
     await this.loadInitialNews();
     this.setupEventListeners();
     this.setupEmailFormListener();

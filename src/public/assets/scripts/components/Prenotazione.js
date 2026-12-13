@@ -12,7 +12,6 @@ class Prenotazione {
   }
 
   async init() {
-    document.title = "Prenotazione";
     await this.fetchCampi();
     await this.initCarrello();
     this.addEventListeners();

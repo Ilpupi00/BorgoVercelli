@@ -75,7 +75,7 @@ class GestoreUtente {
     document.getElementById("totalCount").textContent = totalCount;
     document.getElementById(
       "filteredCount"
-    ).textContent = `(${count} filtrate)`;
+    ).textContent = `(${count} filtrati)`;
   }
   static showNotification(message, type = "info") {
     const modal = document.getElementById("notificaModal");
