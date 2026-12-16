@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node ./src/server/www",
+    "build:stemma": "esbuild tools/stemma-3d/main.ts --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=src/public/assets/scripts/components/Stemma3D.js",
     "worker:notifications": "node scripts/worker-notifications.js",
     "test:notifications": "node scripts/test-notification-system.js",
     "test:notifications:queue": "TEST_QUEUE=true node scripts/test-notification-system.js",
@@ -62,9 +63,11 @@
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
+    "esbuild": "0.25.10",
     "jest": "^30.3.0",
     "prettier": "^2.8.8",
-    "supertest": "^7.2.2"
+    "supertest": "^7.2.2",
+    "three": "0.180.0"
   },
   "engines": {
     "node": ">=18.0.0"
