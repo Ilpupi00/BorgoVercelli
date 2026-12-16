@@ -21,15 +21,20 @@
   font-display: swap;
   src: url("/assets/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2");
 }
+/* Titoli "da stadio": condensato per titoli grandi, sezioni e numeri */
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/barlow-condensed-600-latin.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/barlow-condensed-700-latin.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/barlow-condensed-800-latin.woff2") format("woff2"); }
 
 /* ---------- Token comuni + fallback per i temi personalizzati ---------- */
 :root {
   --ui-font-head: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ui-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ui-r-sm: 8px;
-  --ui-r: 12px;
-  --ui-r-lg: 20px;
-  --ui-r-xl: 28px;
+  --ui-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --ui-r-sm: 6px;
+  --ui-r: 10px;
+  --ui-r-lg: 14px;
+  --ui-r-xl: 20px;
   --ui-ease: cubic-bezier(.2, .7, .2, 1);
   --ui-nav-h: 72px;
 
@@ -63,27 +68,33 @@
   --ui-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px -6px rgba(16, 24, 40, .08);
   --ui-shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, .18);
   --ui-ring: 0 0 0 4px color-mix(in srgb, var(--ui-primary) 18%, transparent);
-  --ui-hero-overlay: linear-gradient(180deg, rgba(7, 12, 30, .55) 0%, rgba(7, 12, 30, .2) 45%, rgba(7, 12, 30, .85) 100%);
+  --ui-hero-overlay: linear-gradient(180deg, rgba(10, 9, 40, .6) 0%, rgba(10, 9, 40, .25) 40%, rgba(10, 9, 40, .9) 100%);
+  /* Colori dello stemma: indaco e limone. Fissi in ogni tema per le fasce "di società". */
+  --ui-band: #12114a; --ui-band-accent: #dfe63a;
+  --ui-club: #2a27a0;
+  --ui-club-deep: #12114a;
+  --ui-citron: #dfe63a;
+  --ui-on-citron: #12114a;
 }
 
 /* ---------- Temi predefiniti ---------- */
 :root[data-theme="light"], .tema-preview[data-theme="light"] {
-  --ui-bg: #f6f7f9; --ui-surface: #ffffff; --ui-surface-2: #f1f3f6; --ui-surface-3: #e9ecf1;
-  --ui-border: #e4e7ec; --ui-border-strong: #d3d8e0;
-  --ui-text: #0b1220; --ui-muted: #5b6475; --ui-subtle: #646d7e;
-  --ui-primary: #1a56f0; --ui-primary-600: #1748d6; --ui-primary-soft: #e8efff; --ui-on-primary: #ffffff;
-  --ui-accent: #1aa652; --ui-accent-soft: #e3f6ea;
+  --ui-bg: #f5f5fa; --ui-surface: #ffffff; --ui-surface-2: #f0f0f7; --ui-surface-3: #e6e6f1;
+  --ui-border: #e3e3ee; --ui-border-strong: #d0d0e0;
+  --ui-text: #0f0e33; --ui-muted: #565672; --ui-subtle: #64647e;
+  --ui-primary: #2a27a0; --ui-primary-600: #1f1c86; --ui-primary-soft: #ebebfa; --ui-on-primary: #ffffff;
+  --ui-accent: #8f9a00; --ui-accent-soft: #f4f6cf;
   --ui-success: #0e7438; --ui-success-soft: #e3f6ea;
   --ui-warning: #995900; --ui-warning-soft: #fdf1dc;
   --ui-danger: #c4261b; --ui-danger-soft: #fdecea;
   --ui-info: #0b68a8; --ui-info-soft: #e4f2fc;
 }
 :root[data-theme="dark"], .tema-preview[data-theme="dark"] {
-  --ui-bg: #07090e; --ui-surface: #0e121a; --ui-surface-2: #141924; --ui-surface-3: #1b2130;
-  --ui-border: #1f2633; --ui-border-strong: #2b3445;
-  --ui-text: #edf1f7; --ui-muted: #9aa4b6; --ui-subtle: #7c879a;
-  --ui-primary: #5b8cff; --ui-primary-600: #7aa2ff; --ui-primary-soft: rgba(91, 140, 255, .14); --ui-on-primary: #06102a;
-  --ui-accent: #35cc78; --ui-accent-soft: rgba(53, 204, 120, .14);
+  --ui-bg: #08081a; --ui-surface: #101028; --ui-surface-2: #171734; --ui-surface-3: #1f1f40;
+  --ui-border: #23234a; --ui-border-strong: #31315d;
+  --ui-text: #eeeefb; --ui-muted: #a3a3c4; --ui-subtle: #8686aa;
+  --ui-primary: #9592ff; --ui-primary-600: #aeacff; --ui-primary-soft: rgba(149, 146, 255, .15); --ui-on-primary: #0b0a2e;
+  --ui-accent: #dfe63a; --ui-accent-soft: rgba(223, 230, 58, .14);
   --ui-success: #35cc78; --ui-success-soft: rgba(53, 204, 120, .14);
   --ui-warning: #f5b544; --ui-warning-soft: rgba(245, 181, 68, .14);
   --ui-danger: #ff6b5e; --ui-danger-soft: rgba(255, 107, 94, .14);
@@ -93,6 +104,7 @@
   --ui-shadow-lg: 0 30px 60px -12px rgba(0, 0, 0, .7);
 }
 :root[data-theme="sport"], .tema-preview[data-theme="sport"] {
+  --ui-band: #14275e; --ui-band-accent: #f59e0b;
   --ui-bg: #f6f7fb; --ui-surface: #ffffff; --ui-surface-2: #eef1f8; --ui-surface-3: #e3e8f3;
   --ui-border: #dfe4f0; --ui-border-strong: #c9d1e3;
   --ui-text: #0f172a; --ui-muted: #475569; --ui-subtle: #5f6b82;
@@ -104,6 +116,7 @@
   --ui-info: #0369a1; --ui-info-soft: #e1f1fa;
 }
 :root[data-theme="nature"], .tema-preview[data-theme="nature"] {
+  --ui-band: #0d4524; --ui-band-accent: #facc15;
   --ui-bg: #f6faf7; --ui-surface: #ffffff; --ui-surface-2: #edf5ef; --ui-surface-3: #e0ede4;
   --ui-border: #dbe8de; --ui-border-strong: #c3d8c8;
   --ui-text: #12301d; --ui-muted: #4b6354; --ui-subtle: #5b7364;
@@ -125,6 +138,8 @@
 
 :root[data-theme] {
   --primary-color: var(--ui-primary);
+  --btn-primary-bg: var(--ui-primary);
+  --btn-primary-hover: var(--ui-primary-600);
   --primary-hover: var(--ui-primary-600);
   --primary-variant: var(--ui-primary-600);
   --secondary-color: var(--ui-accent);
@@ -444,11 +459,21 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
 
 /* ---------- Layout di pagina ---------- */
 .ui-wrap { max-width: 1200px; margin-inline: auto; padding-inline: 28px; }
-.ui-page-head { padding: 40px 0 28px; }
-.ui-page-head h1 { font-size: clamp(32px, 5vw, 44px); font-weight: 800; letter-spacing: -.04em; margin: 0; }
-.ui-page-head p { color: var(--ui-muted); margin: 10px 0 0; font-size: 17px; max-width: 60ch; }
+/* Intestazione delle pagine interne: fascia del club a tutta larghezza.
+   box-shadow + clip-path la allargano senza creare scroll orizzontale. */
+.ui-page-head {
+  position: relative; padding: 52px 0 40px; margin-bottom: 36px; color: #fff;
+  background: var(--ui-band); box-shadow: 0 0 0 100vmax var(--ui-band); clip-path: inset(-160px -100vmax 0);
+}
+.ui-page-head h1, .ui-title {
+  font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800;
+  line-height: .9; letter-spacing: -.005em; text-transform: uppercase; margin: 0;
+}
+.ui-page-head h1 { color: #fff; }
+.ui-page-head h1::after { content: ""; display: block; width: 56px; height: 5px; margin-top: 16px; background: var(--ui-band-accent); border-radius: 2px; }
+.ui-page-head p { color: rgba(255, 255, 255, .78); margin: 14px 0 0; font-size: 17px; max-width: 60ch; }
 .ui-sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 72px 0 24px; flex-wrap: wrap; }
-.ui-sec-head h2 { font-size: 34px; font-weight: 700; margin: 0; }
+.ui-sec-head h2 { font-family: var(--ui-font-display); font-size: 44px; font-weight: 800; line-height: .95; letter-spacing: -.01em; text-transform: uppercase; margin: 0; }
 .ui-sec-head p { margin: 8px 0 0; color: var(--ui-muted); }
 .ui-panel { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 24px; box-shadow: var(--ui-shadow-sm); }
 .ui-eyebrow {
@@ -477,7 +502,7 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
 .ui-card-link { margin-top: auto; padding-top: 10px; font-weight: 600; font-size: 14px; color: var(--ui-primary); }
 .ui-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 991.98px) { .ui-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 575.98px) { .ui-grid-3 { grid-template-columns: 1fr; } .ui-wrap { padding-inline: 16px; } .ui-sec-head { margin-top: 56px; } .ui-sec-head h2 { font-size: 28px; } }
+@media (max-width: 575.98px) { .ui-grid-3 { grid-template-columns: 1fr; } .ui-wrap { padding-inline: 16px; } .ui-sec-head { margin-top: 56px; } .ui-sec-head h2 { font-size: 36px; } }
 
 /* ---------- Navbar ---------- */
 .ui-nav { position: sticky; top: 0; z-index: 1030; padding: 12px 0; }

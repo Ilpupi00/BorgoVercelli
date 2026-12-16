@@ -31,6 +31,30 @@ describe('DAO Galleria', () => {
     });
   });
 
+  describe('getImmaginiPubbliche', () => {
+    it('filtra a pubblicati e categorie note, e costruisce i link', async () => {
+      db.all.mockImplementation((sql, cb) => {
+        cb(null, [
+          { id: 1, url: 'uploads/a.png', categoria: 'galleria', collegato: null, collegato_id: null },
+          { id: 2, url: '/uploads/b.png', categoria: 'notizie', collegato: 'Titolo', collegato_id: 7 },
+          { id: 3, url: '/uploads/c.png', categoria: 'squadre', collegato: 'Juniores', collegato_id: 4 },
+        ]);
+      });
+      const result = await daoGalleria.getImmaginiPubbliche();
+      const sql = db.all.mock.calls[0][0];
+      expect(sql).toMatch(/n\.pubblicata = TRUE/);
+      expect(sql).toMatch(/e\.pubblicato = TRUE/);
+      expect(sql).not.toMatch(/'utente'/);
+      expect(result.map((r) => r.link)).toEqual([null, '/notizia/7', '/squadre']);
+      expect(result[0].url).toBe('/uploads/a.png');
+    });
+
+    it('gestisce gli errori', async () => {
+      db.all.mockImplementation((sql, cb) => cb(new Error('DB Error')));
+      await expect(daoGalleria.getImmaginiPubbliche()).rejects.toEqual({ error: 'Errore nel recupero delle immagini: DB Error' });
+    });
+  });
+
   describe('getImmagineById', () => {
     it('should return image by id', async () => {
       db.get.mockImplementation((sql, params, cb) => {

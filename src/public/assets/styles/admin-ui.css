@@ -73,8 +73,8 @@ body:has(.admin-sidebar) main { padding: 32px clamp(16px, 3vw, 40px) 64px !impor
 .admin-page-header::before, .admin-page-header::after { content: none !important; }
 .admin-page-header h1 {
   display: flex; align-items: center; gap: 12px; margin: 0 !important;
-  font-family: var(--ui-font-head); font-size: clamp(26px, 3vw, 34px) !important; font-weight: 800 !important;
-  letter-spacing: -.035em; color: var(--ui-text) !important; background: none !important; -webkit-text-fill-color: currentColor !important;
+  font-family: var(--ui-font-display); font-size: clamp(32px, 3.4vw, 44px) !important; font-weight: 800 !important;
+  text-transform: uppercase; line-height: .95; letter-spacing: -.005em; color: var(--ui-text) !important; background: none !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-page-header h1 > i {
   display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 20px;
@@ -113,7 +113,16 @@ body:has(.admin-sidebar) main { padding: 32px clamp(16px, 3vw, 40px) 64px !impor
 }
 .stats-card-icon * { color: inherit !important; }
 .stats-card-title, .stats-card-label { font-size: 13px !important; color: var(--ui-muted) !important; font-weight: 500 !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
-.stats-card-value { font-family: var(--ui-font-head); font-size: 28px !important; font-weight: 800 !important; letter-spacing: -.03em; line-height: 1.1; color: var(--ui-text) !important; font-variant-numeric: tabular-nums; -webkit-text-fill-color: currentColor !important; background: none !important; }
+.stats-card-value, .stats-grid .stats-card-content h3 { font-family: var(--ui-font-display) !important; font-size: 36px !important; font-weight: 800 !important; letter-spacing: 0; line-height: 1; margin: 0 !important; color: var(--ui-text) !important; font-variant-numeric: tabular-nums; -webkit-text-fill-color: currentColor !important; background: none !important; }
+
+.stats-grid .stats-card-content p { font-size: 13px; color: var(--ui-muted); margin: 2px 0 0; }
+/* Griglia KPI senza stile proprio (es. Gestione Campionati) */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+/* Titoli di sezione dentro le pagine admin */
+body:has(.admin-sidebar) .section-title, body:has(.admin-sidebar) .section-subtitle {
+  font-family: var(--ui-font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .005em;
+}
 
 /* Dashboard: card di accesso rapido */
 .action-card {

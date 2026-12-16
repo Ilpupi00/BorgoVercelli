@@ -162,7 +162,7 @@ router.get("/squadre", async (req, res) => {
 router.get("/galleria", async (req, res) => {
   try {
     const daoGalleria = require("../../features/galleria/services/dao-galleria");
-    const immagini = (await daoGalleria.getImmagini()) || [];
+    const immagini = (await daoGalleria.getImmaginiPubbliche()) || [];
     const isLoggedIn = req.isAuthenticated();
     res.render("galleria", {
       immagini: immagini,
