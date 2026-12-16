@@ -1,0 +1,27 @@
+/* Pagina Classifica */
+.camp-page { padding-bottom: 72px; }
+.camp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.camp-select { display: grid; gap: 6px; min-width: min(320px, 100%); }
+.camp-select span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.camp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.camp-table { padding: 0; overflow: hidden; }
+.camp-table .table { --bs-table-bg: transparent; font-variant-numeric: tabular-nums; }
+.camp-table thead th { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); padding: 14px 16px; background: var(--ui-surface-2); border-bottom: 1px solid var(--ui-border); }
+.camp-table tbody th, .camp-table tbody td { padding: 14px 16px; vertical-align: middle; border-color: var(--ui-border); }
+.camp-table tbody th { width: 64px; font-family: var(--ui-font-display); font-size: 22px; font-weight: 700; }
+.camp-table tbody td:last-child { text-align: right; font-family: var(--ui-font-display); font-size: 22px; font-weight: 700; }
+/* Le zone (classi di Bootstrap dal server) diventano una barra a sinistra, non un fondo colorato. */
+.camp-table tr[class*="table-"] > * { --bs-table-bg-type: transparent; --bs-table-color-type: var(--ui-text); }
+.camp-table tr > th { box-shadow: inset 4px 0 transparent !important; }
+.camp-table tr.table-success > th { box-shadow: inset 4px 0 var(--ui-success) !important; }
+.camp-table tr.table-secondary > th { box-shadow: inset 4px 0 var(--ui-subtle) !important; }
+.camp-table tr.table-warning > th { box-shadow: inset 4px 0 var(--ui-warning) !important; }
+.camp-table tr.table-danger > th { box-shadow: inset 4px 0 var(--ui-danger) !important; }
+.camp-legend-title { font-family: var(--ui-font-display); font-size: 26px; font-weight: 800; text-transform: uppercase; margin: 0 0 16px; }
+.legend-box-container li { font-size: 14px; color: var(--ui-muted); }
+.legend-color { flex: 0 0 auto; width: 4px; height: 20px; border-radius: 2px; }
+.legend-color.bg-success { background: var(--ui-success) !important; }
+.legend-color.bg-secondary { background: var(--ui-subtle) !important; }
+.legend-color.bg-warning { background: var(--ui-warning) !important; }
+.legend-color.bg-danger { background: var(--ui-danger) !important; }
+@media (max-width: 991.98px) { .camp-grid { grid-template-columns: 1fr; } }

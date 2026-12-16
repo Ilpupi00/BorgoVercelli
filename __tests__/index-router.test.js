@@ -38,7 +38,8 @@ jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({
 }));
 
 jest.mock("../src/features/galleria/services/dao-galleria", () => ({
-  getImmagini: jest.fn().mockResolvedValue([])
+  getImmagini: jest.fn().mockResolvedValue([]),
+  getImmaginiPubbliche: jest.fn().mockResolvedValue([])
 }));
 
 jest.mock("../src/features/campionati/services/dao-campionati", () => ({

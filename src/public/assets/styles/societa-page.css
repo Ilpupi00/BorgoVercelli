@@ -1,14 +1,15 @@
 /* Pagina Società */
-.soc-page { padding-top: 24px; padding-bottom: 72px; display: grid; gap: 48px; }
-.soc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.soc-page { padding-top: 0; padding-bottom: 72px; display: grid; gap: 48px; }
+.soc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 52px 0 40px; background: var(--ui-band); box-shadow: 0 0 0 100vmax var(--ui-band); clip-path: inset(-160px -100vmax 0); color: #fff; }
 .soc-head > div { display: grid; gap: 12px; max-width: 640px; }
 .soc-head .ui-eyebrow { justify-self: start; }
-.soc-head h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 0; }
-.soc-head p { color: var(--ui-muted); font-size: 18px; margin: 0; }
+.soc-head h1 { font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -.005em; line-height: .9; text-transform: uppercase; margin: 0; color: #fff; }
+.soc-head .ui-eyebrow { background: transparent; border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .85); }
+.soc-head p { color: rgba(255, 255, 255, .78); font-size: 18px; margin: 0; }
 .soc-stats { display: flex; gap: 12px; margin: 0; }
-.soc-stats > div { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 14px 20px; min-width: 132px; }
-.soc-stats dt { font-size: 12px; font-weight: 600; color: var(--ui-muted); }
-.soc-stats dd { margin: 0; font-family: var(--ui-font-head); font-size: 32px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.soc-stats > div { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--ui-r-lg); padding: 14px 20px; min-width: 132px; }
+.soc-stats dt { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+.soc-stats dd { margin: 0; color: var(--ui-band-accent); font-family: var(--ui-font-display); font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .soc-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .soc-values h2 { font-size: 18px; font-weight: 700; margin: 14px 0 4px; }
 .soc-values p { color: var(--ui-muted); margin: 0; font-size: 15px; }

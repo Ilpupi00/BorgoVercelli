@@ -1409,10 +1409,11 @@ router.get("/api/admin/campionati", isLoggedIn, isAdmin, async (req, res) => {
           categoria: c.categoria,
           fonte_esterna_id: c.fonte_esterna_id,
           url_fonte: c.url_fonte,
-          is_active: c.attivo === 1,
-          stato: c.attivo === 1 ? "attivo" : "inattivo",
+          // Postgres restituisce un booleano; 1 resta per i dati legacy.
+          is_active: c.attivo === true || c.attivo === 1,
+          stato: c.attivo === true || c.attivo === 1 ? "attivo" : "inattivo",
           tipo: c.categoria || "generico",
-          numero_squadre: squadreCount,
+          numero_squadre: Number(squadreCount) || 0, // COUNT arriva come stringa
           partite_programmate: 0, // Placeholder
           data_inizio: c.created_at,
           created_at: c.created_at,

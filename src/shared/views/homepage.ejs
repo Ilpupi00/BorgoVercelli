@@ -14,31 +14,58 @@
     <link rel="stylesheet" href="/assets/styles/modalFeste.css?v=2.0">
     <meta name="google-site-verification" content="oZZ_V_pg43nZ8dg1O608dc8OuoPxQalGeO1HZ2RRYe0" />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
-    <link rel="stylesheet" href="/assets/styles/home.css?v=3">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
+    <link rel="stylesheet" href="/assets/styles/home.css?v=6">
 </head>
 <body>
+    <%
+    const imgDi = (x) => (x.immagine_url && x.immagine_url.trim()) ? x.immagine_url : (x.immagine && x.immagine.url ? x.immagine.url : '/assets/images/Campo.png');
+    const dataLunga = (d) => d ? new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const prossimo = eventi.filter((e) => e.data_inizio && new Date(e.data_inizio) >= oggi)
+        .sort((a, b) => new Date(a.data_inizio) - new Date(b.data_inizio))[0] || null;
+    const prossimoData = prossimo && prossimo.data_inizio ? new Date(prossimo.data_inizio) : null;
+    const prossimoLink = prossimo && (prossimo.id || prossimo.E_id) ? ('/evento/' + (prossimo.id || prossimo.E_id)) : '/eventi';
+    %>
     <section class="home-hero">
         <%- include('partials/navbar', { navOverHero: true }) %>
         <div class="ui-wrap home-hero-in">
-            <span class="ui-eyebrow home-eyebrow reveal reveal--fade-up">Dal 2022 a Borgo Vercelli</span>
-            <h1 class="home-title reveal reveal--fade-up">A.S.D. Borgo<br>Vercelli 2022</h1>
-            <p class="home-lead reveal reveal--fade-up reveal--delay-1">La società del futuro</p>
-            <div class="home-cta reveal reveal--fade-up reveal--delay-1">
-                <a href="/prenotazione" class="btn btn-primary btn-lg">Prenota un campo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                <a href="/squadre" class="btn btn-lg home-btn-glass">Le nostre squadre</a>
+            <div class="home-hero-copy">
+                <p class="home-kicker reveal reveal--fade-up">Borgo Vercelli · dal 2022</p>
+                <h1 class="home-title reveal reveal--fade-up">A.S.D. <br>BorgoVercelli <span>2022</span></h1>
+                <p class="home-lead reveal reveal--fade-up reveal--delay-1">La società del futuro</p>
+                <div class="home-cta reveal reveal--fade-up reveal--delay-1">
+                    <a href="/prenotazione" class="btn btn-lg home-btn-citron">Prenota un campo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a href="/squadre" class="btn btn-lg home-btn-glass">Le nostre squadre</a>
+                </div>
             </div>
+            <% if (prossimo) { %>
+            <a class="home-next reveal reveal--fade-up reveal--delay-2" href="<%= prossimoLink %>">
+                <span class="home-next-label">Prossimo evento</span>
+                <span class="home-next-row">
+                    <span class="home-next-date">
+                        <% if (prossimoData) { %><b><%= prossimoData.toLocaleDateString('it-IT', { day: 'numeric' }) %></b><small><%= prossimoData.toLocaleDateString('it-IT', { month: 'short' }) %></small><% } else { %><b>—</b><% } %>
+                    </span>
+                    <span class="home-next-title"><%= prossimo.titolo || 'Senza titolo' %>
+                        <% if (prossimo.ora_inizio) { %><small>Ore <%= String(prossimo.ora_inizio).slice(0, 5) %><%= prossimo.luogo ? ' · ' + prossimo.luogo : '' %></small><% } else if (prossimo.luogo) { %><small><%= prossimo.luogo %></small><% } %>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </span>
+            </a>
+            <% } %>
         </div>
     </section>
 
-    <main class="ui-wrap">
-        <nav class="home-quick" aria-label="Collegamenti rapidi">
-            <a href="/prenotazione" class="home-quick-item"><span class="home-quick-ico"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><span><b>Prenota un campo</b><small>Scegli giorno e orario</small></span></a>
-            <a href="/squadre" class="home-quick-item"><span class="home-quick-ico is-accent"><i class="bi bi-people" aria-hidden="true"></i></span><span><b>Squadre</b><small>Rose e allenatori</small></span></a>
-            <a href="/galleria" class="home-quick-item"><span class="home-quick-ico"><i class="bi bi-images" aria-hidden="true"></i></span><span><b>Galleria</b><small>Foto della società</small></span></a>
-            <a href="/contatti" class="home-quick-item"><span class="home-quick-ico is-accent"><i class="bi bi-envelope" aria-hidden="true"></i></span><span><b>Contatti</b><small>Scrivici</small></span></a>
-        </nav>
+    <nav class="home-band" aria-label="Collegamenti rapidi">
+        <div class="ui-wrap home-band-in">
+            <a href="/prenotazione"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span><b>Prenota un campo</b><small>Scegli giorno e orario</small></span></a>
+            <a href="/squadre"><i class="bi bi-people" aria-hidden="true"></i><span><b>Squadre</b><small>Rose e allenatori</small></span></a>
+            <a href="/galleria"><i class="bi bi-images" aria-hidden="true"></i><span><b>Galleria</b><small>Foto della società</small></span></a>
+            <a href="/contatti"><i class="bi bi-envelope" aria-hidden="true"></i><span><b>Contatti</b><small>Scrivici</small></span></a>
+        </div>
+    </nav>
 
+    <main class="ui-wrap">
         <!-- Notizie -->
         <section id="notizie-section">
             <div class="ui-sec-head">
@@ -48,28 +75,29 @@
             <% if (!notizie.length) { %>
                 <p class="ui-empty">Non ci sono ancora notizie pubblicate.</p>
             <% } %>
-            <div class="ui-grid-3">
-                <% notizie.slice(0, 3).forEach((notizia) => { %>
-                    <%
-                    const notiziaImgSrc = (notizia.immagine_url && notizia.immagine_url.trim())
-                        ? notizia.immagine_url
-                        : (notizia.immagine && notizia.immagine.url ? notizia.immagine.url : '/assets/images/Campo.png');
-                    const notiziaLink = (notizia.id || notizia.N_id) ? ('/notizia/' + (notizia.id || notizia.N_id)) : null;
-                    %>
-                    <article class="ui-card">
-                        <div class="ui-card-media">
-                            <img src="<%= notiziaImgSrc %>" alt="" loading="lazy" onerror="this.onerror=null; this.src='/assets/images/Campo.png';">
+            <div class="home-news">
+                <% notizie.slice(0, 3).forEach((notizia, i) => { %>
+                    <% const notiziaLink = (notizia.id || notizia.N_id) ? ('/notizia/' + (notizia.id || notizia.N_id)) : null; %>
+                    <article class="home-news-item<%= i === 0 ? ' is-lead' : '' %>">
+                        <div class="home-news-media">
+                            <img src="<%= imgDi(notizia) %>" alt="" loading="<%= i === 0 ? 'eager' : 'lazy' %>" onerror="this.onerror=null; this.src='/assets/images/Campo.png';">
                         </div>
-                        <div class="ui-card-body">
-                            <div class="ui-card-meta"><%= notizia.data_pubblicazione ? new Date(notizia.data_pubblicazione).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '' %></div>
-                            <h3 class="ui-card-title"><%= notizia.titolo || 'Senza titolo' %></h3>
-                            <p class="ui-card-text"><%= notizia.sottotitolo || ((notizia.contenuto || '').replace(/<[^>]*>/g, '')).substring(0, 160) %></p>
-                            <% if (notiziaLink) { %>
-                                <a href="<%= notiziaLink %>" class="ui-card-link stretched-link">Leggi la notizia <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                            <% } %>
+                        <div class="home-news-body">
+                            <span class="home-news-meta"><%= dataLunga(notizia.data_pubblicazione) %></span>
+                            <h3><% if (notiziaLink) { %><a href="<%= notiziaLink %>" class="stretched-link"><%= notizia.titolo || 'Senza titolo' %></a><% } else { %><%= notizia.titolo || 'Senza titolo' %><% } %></h3>
+                            <p><%= notizia.sottotitolo || ((notizia.contenuto || '').replace(/<[^>]*>/g, '')).substring(0, 160) %></p>
                         </div>
                     </article>
                 <% }); %>
+            </div>
+        </section>
+
+        <!-- Squadre -->
+        <section class="home-teams" aria-labelledby="home-teams-title">
+            <div class="home-teams-copy">
+                <h2 id="home-teams-title">Le nostre squadre</h2>
+                <p>Rose, allenatori e staff di tutte le squadre della società.</p>
+                <a href="/squadre" class="btn btn-lg home-btn-citron">Scopri le squadre <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
         </section>
 

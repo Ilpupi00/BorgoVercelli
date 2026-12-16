@@ -9,57 +9,94 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=2">
-    <link rel="stylesheet" href="/assets/styles/galleria-page.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
+    <link rel="stylesheet" href="/assets/styles/galleria-page.css?v=2">
 </head>
 <body>
     <%- include('partials/navbar') %>
+    <%
+      const etichette = { galleria: 'Galleria', notizie: 'Notizie', eventi: 'Eventi', squadre: 'Squadre' };
+      const conteggi = immagini.reduce((acc, img) => { acc[img.categoria] = (acc[img.categoria] || 0) + 1; return acc; }, {});
+      const anni = [...new Set(immagini.map((img) => img.created_at ? new Date(img.created_at).getFullYear() : null).filter(Boolean))].sort((x, y) => y - x);
+      const prima = immagini[0];
+    %>
     <main id="page" class="ui-wrap gal-page">
-        <div class="gal-head">
-            <div class="ui-page-head">
+        <header class="ui-page-head gal-head">
+            <div>
                 <h1>Galleria</h1>
                 <p>Le foto della società: partite, allenamenti ed eventi.</p>
             </div>
-            <label for="uploadPhoto" class="btn btn-primary upload-btn">
-                <i class="bi bi-cloud-upload" aria-hidden="true"></i> Carica foto
-            </label>
-            <input type="file" id="uploadPhoto" class="d-none" accept="image/*">
-        </div>
-        <header class="gal-feature">
-            <div class="img-container">
-                <img src="<%= immagini.length > 0 ? immagini[0].url : '/assets/images/Campo.png' %>" alt="<%= immagini.length > 0 ? immagini[0].descrizione || 'Immagine della galleria' : 'Immagine predefinita' %>" class="centered-image">
-            </div>
-        </header>
-        <section class="gallery-section">
-            <div class="gallery-container">
-                <% immagini.slice(0, 8).forEach((img, index) => { %>
-                    <div class="gallery-item">
-                        <button class="image-wrapper p-0 border-0 bg-transparent w-100" type="button" data-image-url="<%= img.url %>" data-image-alt="<%= img.descrizione || 'Immagine della galleria' %>">
-                            <img src="<%= img.url %>"
-                                 class="img-fluid rounded gallery-image w-100"
-                                 alt="<%= img.descrizione || 'Immagine della galleria' %>"
-                                 onerror="this.onerror=null; this.src='/assets/images/Campo.png'; this.alt='Immagine non disponibile';"
-                                 loading="lazy">
-                            <div class="overlay">
-                                <span class="btn btn-primary btn-sm">
-                                    <i class="bi bi-eye"></i> Visualizza
-                                </span>
-                            </div>
-                        </button>
-                    </div>
-                <% }); %>
-            </div>
-            <% if (immagini.length === 0) { %>
-                <p class="ui-empty">Non ci sono ancora foto.</p>
+            <% if (user && user.tipo_utente_id === 1) { %>
+                <label for="uploadPhoto" class="btn btn-lg upload-btn">
+                    <i class="bi bi-cloud-upload" aria-hidden="true"></i> Carica foto
+                </label>
+                <input type="file" id="uploadPhoto" class="d-none" accept="image/*">
             <% } %>
-            <% if (immagini.length > 8) { %>
-                <div class="gal-more">
+        </header>
+
+        <% if (immagini.length === 0) { %>
+            <p class="ui-empty">Non ci sono ancora foto.</p>
+        <% } else { %>
+            <figure class="gal-feature">
+                <div class="img-container">
+                    <img src="<%= prima.url %>" alt="<%= prima.descrizione || 'Foto della galleria' %>" class="centered-image">
+                </div>
+                <figcaption class="gal-caption" <%= prima.collegato ? '' : 'hidden' %>>
+                    <span class="gal-caption-tag"><%= etichette[prima.categoria] %></span>
+                    <a class="gal-caption-link" href="<%= prima.link || '#' %>"><%= prima.collegato || '' %> <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </figcaption>
+            </figure>
+
+            <div class="gal-filters" role="group" aria-label="Filtra le foto">
+                <div class="gal-chips">
+                    <button type="button" class="gal-chip" data-categoria="tutte" aria-pressed="true">Tutte <span><%= immagini.length %></span></button>
+                    <% ['galleria', 'notizie', 'eventi', 'squadre'].filter((c) => conteggi[c]).forEach((c) => { %>
+                        <button type="button" class="gal-chip" data-categoria="<%= c %>" aria-pressed="false"><%= etichette[c] %> <span><%= conteggi[c] %></span></button>
+                    <% }); %>
+                </div>
+                <div class="gal-selects">
+                    <% if (anni.length > 1) { %>
+                        <select class="form-select" id="galAnno" aria-label="Anno">
+                            <option value="">Tutti gli anni</option>
+                            <% anni.forEach((anno) => { %><option value="<%= anno %>"><%= anno %></option><% }); %>
+                        </select>
+                    <% } %>
+                    <select class="form-select" id="galOrdine" aria-label="Ordine">
+                        <option value="recenti">Più recenti</option>
+                        <option value="vecchie">Più vecchie</option>
+                    </select>
+                </div>
+            </div>
+
+            <section class="gallery-section">
+                <div class="gallery-container">
+                    <% immagini.forEach((img, index) => { %>
+                        <div class="gallery-item" data-categoria="<%= img.categoria %>" data-anno="<%= img.created_at ? new Date(img.created_at).getFullYear() : '' %>" data-ordine="<%= index %>">
+                            <button class="image-wrapper p-0 border-0 bg-transparent w-100" type="button"
+                                    data-image-url="<%= img.url %>"
+                                    data-image-alt="<%= img.descrizione || 'Foto della galleria' %>"
+                                    data-etichetta="<%= etichette[img.categoria] %>"
+                                    data-collegato="<%= img.collegato || '' %>"
+                                    data-link="<%= img.link || '' %>">
+                                <img src="<%= img.url %>"
+                                     class="gallery-image w-100"
+                                     alt="<%= img.descrizione || 'Foto della galleria' %>"
+                                     onerror="this.onerror=null; this.src='/assets/images/Campo.png'; this.alt='Immagine non disponibile';"
+                                     loading="lazy">
+                                <% if (img.categoria !== 'galleria') { %><span class="gal-tag"><%= etichette[img.categoria] %></span><% } %>
+                                <span class="overlay"><span class="btn btn-sm gal-view"><i class="bi bi-eye" aria-hidden="true"></i> Visualizza</span></span>
+                            </button>
+                        </div>
+                    <% }); %>
+                </div>
+                <p class="ui-empty gal-empty" hidden>Nessuna foto con questi filtri.</p>
+                <div class="gal-more" hidden>
                     <button id="loadMoreBtn" class="btn btn-soft">
                         <i class="bi bi-plus-lg" aria-hidden="true"></i> Più immagini
                     </button>
                 </div>
-            <% } %>
-        </section>
+            </section>
+        <% } %>
     </main>
     <%- include('partials/footer') %>
 

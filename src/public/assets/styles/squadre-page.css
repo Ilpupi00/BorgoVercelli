@@ -1,10 +1,11 @@
 /* Pagina Squadre */
-.sq-page { padding-top: 24px; padding-bottom: 72px; }
-.sq-head { display: flex; align-items: center; gap: 32px; margin-bottom: 32px; }
-.sq-crest { flex: 0 0 auto; width: 160px; height: 160px; border-radius: var(--ui-r-xl); background: var(--ui-surface); border: 1px solid var(--ui-border); box-shadow: var(--ui-shadow-sm); display: grid; place-items: center; overflow: hidden; }
+.sq-page { padding-top: 0; padding-bottom: 72px; }
+.sq-head { display: flex; align-items: center; gap: 32px; margin-bottom: 36px; padding: 40px 0; background: var(--ui-band); box-shadow: 0 0 0 100vmax var(--ui-band); clip-path: inset(-160px -100vmax 0); color: #fff; }
+.sq-crest { flex: 0 0 auto; width: 160px; height: 160px; border-radius: var(--ui-r-xl); background: #fff; border: 1px solid rgba(255, 255, 255, .2); box-shadow: var(--ui-shadow-sm); display: grid; place-items: center; overflow: hidden; }
 .sq-crest img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
 .sq-head-text { display: grid; gap: 12px; min-width: 0; flex: 1; }
-.sq-head-text h1 { font-size: clamp(30px, 4.5vw, 48px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; margin: 0; }
+.sq-head-text h1 { font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -.005em; line-height: .9; text-transform: uppercase; margin: 0; color: #fff; }
+.sq-head .ui-eyebrow { background: transparent; border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .85); }
 .sq-pickers { display: flex; flex-wrap: wrap; gap: 12px; }
 .sq-pickers .form-select { width: auto; min-width: 220px; }
 .sq-sub { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; }

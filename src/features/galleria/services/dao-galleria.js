@@ -56,6 +56,52 @@ exports.getImmagini = function () {
 };
 
 /**
+ * Foto per la galleria pubblica: quelle caricate in galleria più quelle già
+ * collegate a notizie ed eventi pubblicati e alle squadre. Le foto profilo e
+ * quelle di contenuti non pubblicati restano escluse.
+ * @async
+ * @returns {Promise<Array<{id:number,url:string,descrizione:string,categoria:string,collegato:string|null,link:string|null,created_at:Date}>>}
+ */
+exports.getImmaginiPubbliche = function () {
+  const sql = `
+    SELECT i.id, i.url, i.descrizione, i.tipo, i.entita_riferimento, i.entita_id, i.ordine,
+           i.created_at, i.updated_at,
+           CASE WHEN n.id IS NOT NULL THEN 'notizie'
+                WHEN e.id IS NOT NULL THEN 'eventi'
+                WHEN s.id IS NOT NULL THEN 'squadre'
+                ELSE 'galleria' END AS categoria,
+           COALESCE(n.titolo, e.titolo, s.nome) AS collegato,
+           COALESCE(n.id, e.id, s.id) AS collegato_id
+    FROM IMMAGINI i
+    LEFT JOIN NOTIZIE n ON i.entita_riferimento = 'notizia' AND n.id = i.entita_id AND n.pubblicata = TRUE
+    LEFT JOIN EVENTI e ON i.entita_riferimento = 'evento' AND e.id = i.entita_id AND e.pubblicato = TRUE
+    LEFT JOIN SQUADRE s ON i.entita_riferimento = 'squadra' AND s.id = i.entita_id
+    WHERE i.tipo = 'upload della Galleria' OR n.id IS NOT NULL OR e.id IS NOT NULL OR s.id IS NOT NULL
+    ORDER BY i.created_at DESC NULLS LAST, i.id DESC;`;
+  // La pagina squadre non apre una squadra dall'URL: il link porta all'elenco.
+  const link = { notizie: (id) => "/notizia/" + id, eventi: (id) => "/evento/" + id, squadre: () => "/squadre" };
+  return new Promise((resolve, reject) => {
+    db.all(sql, (err, rows) => {
+      if (err) {
+        console.error("Errore SQL:", err);
+        return reject({ error: "Errore nel recupero delle immagini: " + err.message });
+      }
+      resolve(
+        (rows || []).map((row) => ({
+          id: row.id,
+          url: makeImmagine(row).url,
+          descrizione: row.descrizione || "",
+          categoria: row.categoria,
+          collegato: row.collegato || null,
+          link: link[row.categoria] ? link[row.categoria](row.collegato_id) : null,
+          created_at: row.created_at,
+        }))
+      );
+    });
+  });
+};
+
+/**
  * Recupera un'immagine per ID
  * @async
  * @param {number} id

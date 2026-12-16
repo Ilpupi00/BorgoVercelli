@@ -4,140 +4,82 @@ import { setupEmailFormListener } from "./send_email.js";
 class Galleria {
   constructor(page) {
     this.page = page;
-    this.allImages = [];
-    this.imagesShown = 8; // Since 8 are already shown in EJS
-    this.imagesPerPage = 8;
+    this.perPagina = 12;
+    this.mostrate = this.perPagina;
+    this.filtri = { categoria: "tutte", anno: "", ordine: "recenti" };
     this.init();
   }
 
-  async init() {
-    await this.fetchImages();
+  init() {
     this.setupUploadButton();
-    this.setupLoadMoreButton();
+    this.setupFilters();
     this.setupImageClicks();
+    this.applica();
     setupEmailFormListener();
   }
 
-  async fetchImages() {
-    try {
-      const response = await fetch("/GetImmagini");
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      this.allImages = data.immagini || [];
-
-      // Update header image if available
-      if (this.allImages.length > 0) {
-        const headerImg = this.page.querySelector("header .centered-image");
-        if (headerImg) {
-          headerImg.src = this.allImages[0].url;
-          headerImg.alt =
-            this.allImages[0].descrizione || "Immagine della galleria";
-        }
-      }
-
-      console.log(`Caricate ${this.allImages.length} immagini dalla galleria`);
-    } catch (error) {
-      console.error("Errore nel recupero delle immagini:", error);
-      // Mostra un messaggio di errore all'utente
-      const galleryContainer = this.page.querySelector(".gallery-container");
-      if (galleryContainer) {
-        galleryContainer.innerHTML = `
-                    <div class="col-12 text-center">
-                        <div class="alert alert-warning">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            Impossibile caricare le immagini. Riprova più tardi.
-                        </div>
-                    </div>
-                `;
-      }
-    }
-  }
-
-  setupLoadMoreButton() {
-    const loadMoreBtn = this.page.querySelector("#loadMoreBtn");
-    if (loadMoreBtn) {
-      loadMoreBtn.onclick = () => this.showNextImages();
-    }
-  }
-
-  showNextImages() {
-    const nextImages = this.allImages.slice(
-      this.imagesShown,
-      this.imagesShown + this.imagesPerPage
-    );
-    this.addImage(nextImages);
-    this.imagesShown += nextImages.length;
-    // Hide button if no more images
-    const loadMoreBtn = this.page.querySelector("#loadMoreBtn");
-    if (loadMoreBtn) {
-      if (this.imagesShown >= this.allImages.length) {
-        loadMoreBtn.style.display = "none";
-      }
-    }
-  }
-
-  addImage(immagini) {
-    const galleryRow = this.page.querySelector(".gallery-container");
-    if (!galleryRow) return;
-    immagini.forEach((img, localIndex) => {
-      const galleryItem = document.createElement("div");
-      galleryItem.className = "gallery-item";
-
-      // Calcola l'indice globale
-      const globalIndex = this.imagesShown - immagini.length + localIndex;
-      galleryItem.setAttribute("data-image-index", globalIndex);
-
-      const button = document.createElement("button");
-      button.className = "image-wrapper p-0 border-0 bg-transparent w-100";
-      button.type = "button";
-      button.dataset.imageUrl = img.url;
-      button.dataset.imageAlt = img.descrizione || "Immagine della galleria";
-
-      const imgElement = document.createElement("img");
-      imgElement.src = img.url;
-      imgElement.className = "img-fluid rounded gallery-image w-100";
-      imgElement.alt = img.descrizione || "Immagine della galleria";
-
-      const overlay = document.createElement("div");
-      overlay.className = "overlay";
-
-      const span = document.createElement("span");
-      span.className = "btn btn-primary btn-sm";
-      span.innerHTML = '<i class="bi bi-eye"></i> Visualizza';
-
-      // Click handler
-      button.addEventListener("click", (e) => {
-        e.preventDefault();
-
-        // Salva la posizione corrente
-        const scrollPosition = window.pageYOffset;
-        sessionStorage.setItem("galleryScrollPosition", scrollPosition);
-        sessionStorage.setItem("galleryImageIndex", globalIndex);
-
-        const headerImg = this.page.querySelector("header .centered-image");
-        if (headerImg) {
-          headerImg.src = img.url;
-          headerImg.alt = img.descrizione || "Immagine della galleria";
-        }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-
-        // Setup del pulsante per tornare alla galleria
-        this.setupReturnToGallery(globalIndex);
+  // Filtri lato client: le foto sono già tutte nella pagina, con categoria e anno.
+  setupFilters() {
+    this.page.querySelectorAll(".gal-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        this.page.querySelectorAll(".gal-chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        this.filtri.categoria = chip.dataset.categoria;
+        this.mostrate = this.perPagina;
+        this.applica();
       });
-
-      overlay.appendChild(span);
-      button.appendChild(imgElement);
-      button.appendChild(overlay);
-      galleryItem.appendChild(button);
-      galleryRow.appendChild(galleryItem);
     });
+    const anno = this.page.querySelector("#galAnno");
+    anno?.addEventListener("change", () => {
+      this.filtri.anno = anno.value;
+      this.mostrate = this.perPagina;
+      this.applica();
+    });
+    const ordine = this.page.querySelector("#galOrdine");
+    ordine?.addEventListener("change", () => {
+      this.filtri.ordine = ordine.value;
+      this.applica();
+    });
+    this.page.querySelector("#loadMoreBtn")?.addEventListener("click", () => {
+      this.mostrate += this.perPagina;
+      this.applica();
+    });
+  }
+
+  applica() {
+    const griglia = this.page.querySelector(".gallery-container");
+    if (!griglia) return;
+    const { categoria, anno, ordine } = this.filtri;
+    const tutte = [...griglia.querySelectorAll(".gallery-item")].toSorted((x, y) =>
+      ordine === "vecchie" ? y.dataset.ordine - x.dataset.ordine : x.dataset.ordine - y.dataset.ordine
+    );
+    griglia.append(...tutte);
+    const visibili = tutte.filter(
+      (el) => (categoria === "tutte" || el.dataset.categoria === categoria) && (!anno || el.dataset.anno === anno)
+    );
+    tutte.forEach((el) => (el.hidden = true));
+    visibili.slice(0, this.mostrate).forEach((el) => (el.hidden = false));
+    const vuoto = this.page.querySelector(".gal-empty");
+    if (vuoto) vuoto.hidden = visibili.length > 0;
+    const altro = this.page.querySelector(".gal-more");
+    if (altro) altro.hidden = visibili.length <= this.mostrate;
+  }
+
+  // Mostra la foto scelta in grande, con il collegamento alla notizia/evento/squadra.
+  mostraInGrande(button) {
+    const img = this.page.querySelector(".gal-feature .centered-image");
+    if (!img) return;
+    img.src = button.dataset.imageUrl;
+    img.alt = button.dataset.imageAlt;
+    const didascalia = this.page.querySelector(".gal-caption");
+    if (didascalia) {
+      const collegato = button.dataset.collegato;
+      didascalia.hidden = !collegato;
+      didascalia.querySelector(".gal-caption-tag").textContent = button.dataset.etichetta;
+      const link = didascalia.querySelector(".gal-caption-link");
+      link.href = button.dataset.link || "#";
+      link.firstChild.textContent = collegato + " ";
+    }
+    this.page.querySelector(".gal-feature")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   setupUploadButton() {
@@ -214,80 +156,9 @@ class Galleria {
   }
 
   setupImageClicks() {
-    // For existing images in EJS
-    const buttons = this.page.querySelectorAll(".image-wrapper");
-    buttons.forEach((button, index) => {
-      // Aggiungi attributo per identificare la posizione
-      const galleryItem = button.closest(".gallery-item");
-      if (galleryItem) {
-        galleryItem.setAttribute("data-image-index", index);
-      }
-
-      button.addEventListener("click", (e) => {
-        e.preventDefault();
-        const imageUrl = button.dataset.imageUrl;
-        const imageAlt = button.dataset.imageAlt;
-
-        // Salva la posizione corrente
-        const scrollPosition = window.pageYOffset;
-        sessionStorage.setItem("galleryScrollPosition", scrollPosition);
-        sessionStorage.setItem("galleryImageIndex", index);
-
-        // Cambia l'immagine nell'header
-        const headerImage = this.page.querySelector(".centered-image");
-        if (headerImage) {
-          headerImage.src = imageUrl;
-          headerImage.alt = imageAlt;
-
-          // Scroll in alto per vedere l'immagine
-          window.scrollTo({ top: 0, behavior: "smooth" });
-
-          // Aggiungi listener per tornare alla posizione
-          this.setupReturnToGallery(index);
-        }
-      });
+    this.page.querySelectorAll(".gallery-item .image-wrapper").forEach((button) => {
+      button.addEventListener("click", () => this.mostraInGrande(button));
     });
-  }
-
-  setupReturnToGallery(imageIndex) {
-    // Aggiungi pulsante o listener per tornare alla galleria
-    const header = this.page.querySelector("header");
-    if (!header) return;
-
-    // Rimuovi eventuali pulsanti precedenti
-    const existingBtn = header.querySelector(".return-to-gallery-btn");
-    if (existingBtn) existingBtn.remove();
-
-    // Crea pulsante per tornare alla galleria
-    const returnBtn = document.createElement("button");
-    returnBtn.className = "btn btn-secondary return-to-gallery-btn";
-    returnBtn.innerHTML =
-      '<i class="bi bi-arrow-down"></i> Torna alla Galleria';
-    returnBtn.style.cssText =
-      "position: absolute; bottom: 20px; right: 20px; z-index: 10;";
-
-    returnBtn.addEventListener("click", () => {
-      const savedIndex = sessionStorage.getItem("galleryImageIndex");
-      const targetIndex = savedIndex || imageIndex;
-
-      // Trova l'elemento della galleria
-      const galleryItem = this.page.querySelector(
-        `[data-image-index="${targetIndex}"]`
-      );
-      if (galleryItem) {
-        galleryItem.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-
-      // Rimuovi il pulsante
-      returnBtn.remove();
-
-      // Pulisci sessionStorage
-      sessionStorage.removeItem("galleryScrollPosition");
-      sessionStorage.removeItem("galleryImageIndex");
-    });
-
-    header.style.position = "relative";
-    header.appendChild(returnBtn);
   }
 }
 export default Galleria;
