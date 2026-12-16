@@ -27,8 +27,17 @@
     document.documentElement.style.backgroundColor = bg;
     document.body && (document.body.style.backgroundColor = bg);
     window.__BORGO_TEMA_BOOTSTRAP = temaCorrente;
+<% if (typeof festa !== 'undefined' && festa) { %>
+    // Stile della festa sopra il tema (feste.css); l'utente può spegnerlo (feste.js).
+    window.__BORGO_FESTA = <%- JSON.stringify({ id: festa.id, nome: festa.nome, icona: festa.icona, chiave: festa.chiave, attiva: festa.attiva }).replace(/</g, '\\u003c') %>;
+    if (window.__BORGO_FESTA.attiva) document.documentElement.setAttribute('data-festa', window.__BORGO_FESTA.id);
+<% } %>
   })();
 </script>
+<% if (typeof festa !== 'undefined' && festa) { %>
+<link rel="stylesheet" href="/assets/styles/feste.css?v=1">
+<script src="/assets/scripts/feste.js?v=1" defer></script>
+<% } %>
 
 <style id="theme-critical-style">
   /* Blocca FOUC: questo CSS viene eseguito PRIMA di qualsiasi file esterno */
