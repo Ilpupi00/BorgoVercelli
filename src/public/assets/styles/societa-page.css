@@ -2,6 +2,21 @@
 .soc-page { padding-top: 0; padding-bottom: 72px; display: grid; gap: 48px; }
 .soc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 52px 0 40px; background: var(--ui-band); box-shadow: 0 0 0 100vmax var(--ui-band); clip-path: inset(-160px -100vmax 0); color: #fff; }
 .soc-head > div { display: grid; gap: 12px; max-width: 640px; }
+.soc-head { align-items: center; position: relative; isolation: isolate; }
+/* Foto del campo a tutta larghezza dietro la fascia: velata d'indigo a sinistra per il testo,
+   più visibile a destra dietro la medaglia. Sale sotto la barra come la fascia (clip-path -160px). */
+.soc-head::before {
+  content: ""; position: absolute; z-index: -1; top: -160px; bottom: 0; left: 50%; width: 100vw; translate: -50% 0;
+  background:
+    linear-gradient(90deg, var(--ui-band) 32%, color-mix(in srgb, var(--ui-band) 55%, transparent) 100%),
+    linear-gradient(0deg, var(--ui-band) 0, transparent 35%),
+    url("../images/Campo.png") center 60% / cover no-repeat;
+}
+.soc-head .soc-stats { margin-top: 8px; }
+/* Medaglia 3D (tools/stemma-3d): l'immagine resta se WebGL non c'è. */
+.soc-medal { flex: 0 0 auto; width: clamp(200px, 26vw, 320px); aspect-ratio: 1; margin: 0; }
+.soc-medal img, .soc-medal canvas { display: block; width: 100% !important; height: 100% !important; }
+.soc-medal img { border-radius: 50%; }
 .soc-head .ui-eyebrow { justify-self: start; }
 .soc-head h1 { font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -.005em; line-height: .9; text-transform: uppercase; margin: 0; color: #fff; }
 .soc-head .ui-eyebrow { background: transparent; border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .85); }
@@ -32,4 +47,8 @@
   .soc-values { grid-template-columns: 1fr; }
   .soc-stats { width: 100%; }
   .soc-stats > div { flex: 1; }
+  .soc-medal { order: -1; width: 200px; margin-inline: auto; }
+  .soc-head::before { background:
+    linear-gradient(0deg, var(--ui-band) 45%, color-mix(in srgb, var(--ui-band) 50%, transparent) 100%),
+    url("../images/Campo.png") center / cover no-repeat; }
 }

@@ -10,7 +10,7 @@
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/societa-page.css?v=3">
+    <link rel="stylesheet" href="/assets/styles/societa-page.css?v=5">
 </head>
 <body>
     <%- include('partials/navbar') %>
@@ -21,11 +21,14 @@
                 <span class="ui-eyebrow">La società</span>
                 <h1>A.S.D. BorgoVercelli 2022</h1>
                 <p>Un'associazione sportiva dilettantistica che promuove il calcio e i suoi valori sul territorio.</p>
+                <dl class="soc-stats">
+                    <div><dt>Anni di storia</dt><dd><%= new Date().getFullYear() - 2022 %></dd></div>
+                    <div><dt>Membri attivi</dt><dd><%= membriSocieta.length %></dd></div>
+                </dl>
             </div>
-            <dl class="soc-stats">
-                <div><dt>Anni di storia</dt><dd><%= new Date().getFullYear() - 2022 %></dd></div>
-                <div><dt>Membri attivi</dt><dd><%= membriSocieta.length %></dd></div>
-            </dl>
+            <figure class="soc-medal" data-stemma-3d>
+                <img src="/assets/images/Logo.png" alt="Stemma A.S.D. BorgoVercelli 2022" width="320" height="320">
+            </figure>
         </header>
 
         <section class="soc-values" aria-label="I nostri valori">
@@ -106,6 +109,7 @@
         new Societa(document.body);
     </script>
     <!-- Scroll reveal animations -->
+    <script type="module" src="/assets/scripts/components/Stemma3D.js?v=4"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
 </body>
