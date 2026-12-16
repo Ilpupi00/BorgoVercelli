@@ -315,6 +315,10 @@ app.use(normalizeUser);
 const { loadTema } = require("./core/middlewares/middleware-tema");
 app.use(loadTema);
 
+// Stile delle feste (Natale, Pasqua, tricolore) sopra il tema: res.locals.festa
+const { caricaFesta } = require("./shared/utils/festa-stagionale");
+app.use(caricaFesta);
+
 // Helper EJS globale: genera l'attributo data-theme="..." per il tag <html>
 // Uso: <html lang="it" <%- htmlThemeAttr() %>>
 app.locals.htmlThemeAttr = function() {
