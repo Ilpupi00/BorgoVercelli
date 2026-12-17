@@ -639,6 +639,7 @@ const ROME_TZ   = { timeZone: 'Europe/Rome' };
 // Formatta solo la data: es. 14/04/2026
 // HTML di notizie/eventi: sempre filtrato prima di stamparlo con <%- %>
 app.locals.pulisciHtml = require('./shared/utils/html-sicuro').pulisciHtml;
+app.locals.asd = require('./shared/utils/dati-asd'); // footer e informativa privacy
 
 app.locals.formatDate = function(val) {
   if (!val) return 'N/D';

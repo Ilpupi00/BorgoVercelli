@@ -1,12 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - A.S.D. BorgoVercelli 2022</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -25,177 +22,172 @@
                 <h1>
                     Informativa sulla Privacy
                 </h1>
-                <p class="subtitle">Conforme al Regolamento UE 2016/679 (GDPR)</p>
-                <span class="badge">
-                    <i class="bi bi-check-circle"></i>
-                    Aggiornato e Conforme
-                </span>
+                <p class="subtitle">Ai sensi degli artt. 13 e 14 del Regolamento UE 2016/679 (GDPR)</p>
             </div>
         </div>
     </header>
 
+    <%
+      // Data dell'ultima modifica del testo: aggiornarla quando l'informativa cambia.
+      const ULTIMO_AGGIORNAMENTO = '17 dicembre 2026';
+      const daCompletare = '<em>da completare</em>';
+    %>
     <main class="privacy-container">
 
         <section class="privacy-section">
-            <h2>1. Titolare del Trattamento dei Dati</h2>
+            <h2>1. Titolare del trattamento</h2>
             <p>Il Titolare del trattamento dei dati personali è:</p>
             <address class="contact-box">
-                <p><strong>ASD Borgo Vercelli 2022</strong></p>
-                <p><i class="bi bi-geo-alt-fill me-2"></i>Via dello Sport 123, Borgo Vercelli (VC)</p>
-                <p><i class="bi bi-envelope-fill me-2"></i>Email: <a href="mailto:info.asdborgovercelli2022@gmail.com">info.asdborgovercelli2022@gmail.com</a></p>
-                <p><i class="bi bi-telephone-fill me-2"></i>Tel: +39 352 0380073</p>
+                <p><strong><%= asd.denominazione %></strong></p>
+                <p><i class="bi bi-geo-alt-fill me-2"></i><%= asd.sede %></p>
+                <p><i class="bi bi-file-earmark-text me-2"></i>Codice fiscale: <% if (asd.codiceFiscale) { %><%= asd.codiceFiscale %><% } else { %><%- daCompletare %><% } %><% if (asd.partitaIva) { %> · P.IVA <%= asd.partitaIva %><% } %></p>
+                <p><i class="bi bi-envelope-fill me-2"></i>Email: <a href="mailto:<%= asd.email %>"><%= asd.email %></a></p>
+                <p><i class="bi bi-telephone-fill me-2"></i>Tel: <%= asd.telefono %></p>
             </address>
+            <p>Non è stato nominato un Responsabile della protezione dei dati (DPO). Per ogni domanda sui tuoi dati scrivi all'indirizzo email qui sopra.</p>
         </section>
 
         <section class="privacy-section">
-            <h2>2. Tipologie di Dati Raccolti</h2>
-            <p>Il nostro sito raccoglie i seguenti dati personali:</p>
-            
-            <h3>2.1 Dati forniti volontariamente dall'utente</h3>
+            <h2>2. Quali dati trattiamo</h2>
+
+            <h3>2.1 Account</h3>
             <ul>
-                <li><strong>Dati di registrazione:</strong> nome, cognome, email, password (criptata), data di nascita</li>
-                <li><strong>Dati di prenotazione:</strong> informazioni relative alle prenotazioni di campi sportivi</li>
-                <li><strong>Contenuti pubblicati:</strong> recensioni, commenti, foto caricate dagli utenti</li>
-                <li><strong>Dati di contatto:</strong> informazioni fornite tramite form di contatto</li>
+                <li><strong>Obbligatori:</strong> nome, cognome, email e password (salvata solo in forma cifrata con bcrypt).</li>
+                <li><strong>Facoltativi, se li inserisci nel profilo:</strong> telefono, data di nascita, codice fiscale, foto profilo e informazioni sportive (ad esempio ruolo o piede preferito).</li>
+                <li><strong>Accesso con Google, Facebook o Apple:</strong> se scegli questo accesso riceviamo dal servizio nome, email e, se disponibile, foto del profilo. Non riceviamo la tua password.</li>
             </ul>
 
-            <h3>2.2 Dati raccolti automaticamente</h3>
+            <h3>2.2 Prenotazioni dei campi</h3>
             <ul>
-                <li><strong>Cookie tecnici:</strong> necessari per il funzionamento del sito e la gestione della sessione</li>
-                <li><strong>Log di accesso:</strong> indirizzo IP, browser utilizzato, data e ora di accesso</li>
-                <li><strong>Cookie di preferenze:</strong> per memorizzare le preferenze dell'utente (es. "Ricordami")</li>
+                <li>Campo, giorno, orario, note e numero di telefono.</li>
+                <li><strong>Facoltativo:</strong> codice fiscale oppure numero di un documento d'identità, che servono solo a identificare chi usa il campo.</li>
             </ul>
+
+            <h3>2.3 Contenuti e messaggi</h3>
+            <ul>
+                <li>Recensioni che pubblichi sul sito.</li>
+                <li>Messaggi inviati con il modulo contatti: nome, email, telefono (facoltativo), oggetto e testo.</li>
+                <li>Foto della galleria: le carica solo lo staff della società e possono ritrarre persone durante le attività.</li>
+            </ul>
+
+            <h3>2.4 Dati raccolti durante la navigazione</h3>
+            <ul>
+                <li><strong>Log tecnici:</strong> indirizzo IP, browser, pagina richiesta, data e ora.</li>
+                <li><strong>Cookie e memoria del browser:</strong> solo tecnici, descritti nella sezione 9.</li>
+                <li><strong>Notifiche push:</strong> se le attivi, salviamo l'indirizzo di consegna fornito dal browser.</li>
+                <li><strong>Verifica anti-bot:</strong> su alcuni moduli usiamo Cloudflare Turnstile, che analizza segnali tecnici del browser per distinguere le persone dai programmi automatici.</li>
+            </ul>
+            <p>Non usiamo strumenti di statistica, pubblicità o profilazione e non inviamo newsletter.</p>
         </section>
 
         <section class="privacy-section">
-            <h2>3. Finalità del Trattamento</h2>
-            <p>I dati personali vengono trattati per le seguenti finalità:</p>
+            <h2>3. Perché li trattiamo e su quale base giuridica</h2>
             <ul>
-                <li><strong>Gestione account utente:</strong> registrazione, autenticazione e gestione del profilo personale</li>
-                <li><strong>Erogazione servizi:</strong> gestione prenotazioni, pubblicazione recensioni, iscrizione eventi</li>
-                <li><strong>Comunicazioni:</strong> invio di newsletter, notifiche su eventi e aggiornamenti (previo consenso)</li>
-                <li><strong>Sicurezza:</strong> prevenzione frodi, protezione dell'integrità del sito</li>
-                <li><strong>Miglioramento servizi:</strong> analisi statistiche anonime per migliorare l'esperienza utente</li>
-                <li><strong>Obblighi di legge:</strong> adempimento di obblighi previsti dalla legge</li>
+                <li><strong>Creare e gestire il tuo account</strong>: esecuzione del contratto (art. 6.1.b GDPR).</li>
+                <li><strong>Gestire le prenotazioni</strong>, comprese conferme, promemoria e annullamenti via email o notifica: esecuzione del contratto (art. 6.1.b).</li>
+                <li><strong>Identificare chi usa il campo</strong> con codice fiscale o documento, se li fornisci: legittimo interesse della società alla sicurezza degli impianti e alla gestione di danni e responsabilità (art. 6.1.f).</li>
+                <li><strong>Inviarti notifiche push</strong>: consenso (art. 6.1.a), che puoi revocare in qualsiasi momento dalle impostazioni del browser.</li>
+                <li><strong>Rispondere ai messaggi</strong> del modulo contatti: richiesta dell'interessato (art. 6.1.b).</li>
+                <li><strong>Pubblicare le recensioni</strong> che scrivi: esecuzione del servizio che hai richiesto (art. 6.1.b).</li>
+                <li><strong>Raccontare le attività della società</strong> con le foto della galleria: legittimo interesse (art. 6.1.f); per le persone riconoscibili in primo piano e per i minori pubblichiamo le foto solo con la loro autorizzazione o con quella dei genitori.</li>
+                <li><strong>Proteggere il sito</strong> da accessi abusivi e spam (log, verifica anti-bot, limiti ai tentativi): legittimo interesse (art. 6.1.f).</li>
+                <li><strong>Rispettare obblighi di legge</strong> e richieste delle autorità: obbligo legale (art. 6.1.c).</li>
             </ul>
+            <p>I dati segnati come obbligatori servono per creare l'account o una prenotazione: senza non possiamo fornire il servizio. Gli altri sono facoltativi.</p>
         </section>
 
         <section class="privacy-section">
-            <h2>4. Base Giuridica del Trattamento</h2>
-            <p>Il trattamento dei dati personali si basa su:</p>
+            <h2>4. Come li trattiamo e li proteggiamo</h2>
             <ul>
-                <li><strong>Consenso dell'interessato</strong> (art. 6, par. 1, lett. a) GDPR) - per newsletter e comunicazioni marketing</li>
-                <li><strong>Esecuzione di un contratto</strong> (art. 6, par. 1, lett. b) GDPR) - per gestione prenotazioni e servizi richiesti</li>
-                <li><strong>Obbligo di legge</strong> (art. 6, par. 1, lett. c) GDPR) - per adempimenti fiscali e legali</li>
-                <li><strong>Legittimo interesse</strong> (art. 6, par. 1, lett. f) GDPR) - per sicurezza e miglioramento del sito</li>
-            </ul>
-        </section>
-
-        <section class="privacy-section">
-            <h2>5. Modalità di Trattamento</h2>
-            <p>I dati personali sono trattati con strumenti informatici e/o telematici, con logiche strettamente correlate alle finalità indicate e con l'adozione di misure di sicurezza adeguate a garantire:</p>
-            <ul>
-                <li>Riservatezza e sicurezza dei dati</li>
-                <li>Protezione da accessi non autorizzati</li>
-                <li>Prevenzione di perdita, distruzione o danneggiamento dei dati</li>
-                <li>Utilizzo di protocolli di crittografia (HTTPS, bcrypt per password)</li>
-                <li>Backup regolari dei dati</li>
-            </ul>
-        </section>
-
-        <section class="privacy-section">
-            <h2>6. Conservazione dei Dati</h2>
-            <p>I dati personali saranno conservati per il tempo strettamente necessario agli scopi per cui sono stati raccolti:</p>
-            <ul>
-                <li><strong>Account utente:</strong> fino alla cancellazione dell'account o richiesta di cancellazione</li>
-                <li><strong>Prenotazioni:</strong> 24 mesi dalla data dell'ultima prenotazione</li>
-                <li><strong>Recensioni:</strong> fino alla cancellazione da parte dell'utente o del titolare</li>
-                <li><strong>Newsletter:</strong> fino alla revoca del consenso</li>
-                <li><strong>Log di sistema:</strong> massimo 12 mesi</li>
+                <li>Connessioni cifrate (HTTPS) e password salvate solo in forma cifrata (bcrypt).</li>
+                <li>Accesso ai dati limitato al personale autorizzato della società, in base al ruolo.</li>
+                <li>Copie di sicurezza del database e aggiornamenti periodici dei sistemi.</li>
+                <li>Nessuna decisione automatizzata o profilazione.</li>
             </ul>
         </section>
 
         <section class="privacy-section">
-            <h2>7. Condivisione dei Dati</h2>
-            <p>I dati personali non saranno ceduti a terzi, salvo nei seguenti casi:</p>
+            <h2>5. Per quanto tempo li conserviamo</h2>
             <ul>
-                <li><strong>Fornitori di servizi:</strong> hosting, email service (con accordi di riservatezza)</li>
-                <li><strong>Obblighi di legge:</strong> quando richiesto da autorità competenti</li>
-                <li><strong>Partner autorizzati:</strong> solo previo esplicito consenso dell'utente</li>
-            </ul>
-            <p>I dati non saranno trasferiti in Paesi extra-UE senza adeguate garanzie conformi al GDPR.</p>
-        </section>
-
-        <section class="privacy-section reveal reveal--fade-up">
-            <h2>8. Diritti dell'Interessato</h2>
-            <p>In conformità agli articoli 15-22 del GDPR, l'utente ha diritto a:</p>
-            <ul>
-                <li><strong>Accesso ai dati</strong> (art. 15): ottenere conferma dell'esistenza e copia dei propri dati</li>
-                <li><strong>Rettifica</strong> (art. 16): correggere dati inesatti o incompleti</li>
-                <li><strong>Cancellazione</strong> (art. 17): ottenere la cancellazione dei propri dati ("diritto all'oblio")</li>
-                <li><strong>Limitazione</strong> (art. 18): limitare il trattamento in determinate circostanze</li>
-                <li><strong>Portabilità</strong> (art. 20): ricevere i dati in formato strutturato e trasferirli ad altro titolare</li>
-                <li><strong>Opposizione</strong> (art. 21): opporsi al trattamento per motivi legittimi</li>
-                <li><strong>Revoca consenso</strong>: revocare il consenso in qualsiasi momento</li>
-                <li><strong>Reclamo</strong>: presentare reclamo all'Autorità Garante per la Protezione dei Dati Personali</li>
-            </ul>
-            <address class="contact-box">
-                <p><strong>Per esercitare i tuoi diritti, contattaci:</strong></p>
-                <p><i class="bi bi-envelope-fill me-2"></i>Email: <a href="mailto:info.asdborgovercelli2022@gmail.com">info.asdborgovercelli2022@gmail.com</a></p>
-            </address>
-        </section>
-
-        <section class="privacy-section reveal reveal--fade-up">
-            <h2>9. Cookie</h2>
-            <p>Il sito utilizza cookie tecnici necessari per il funzionamento e cookie di preferenza:</p>
-            
-            <h3>9.1 Cookie tecnici essenziali</h3>
-            <ul>
-                <li><strong>Cookie di sessione:</strong> per gestire l'autenticazione e la navigazione (eliminati alla chiusura del browser)</li>
-                <li><strong>Cookie "Ricordami":</strong> per mantenere l'accesso per 7 giorni (se selezionato dall'utente)</li>
-            </ul>
-
-            <h3>9.2 Gestione dei cookie</h3>
-            <p>Puoi gestire o disabilitare i cookie tramite le impostazioni del tuo browser. Nota che la disabilitazione dei cookie tecnici potrebbe limitare alcune funzionalità del sito.</p>
-        </section>
-
-        <section class="privacy-section reveal reveal--fade-up">
-            <h2>10. Sicurezza dei Dati</h2>
-            <p>Adottiamo misure di sicurezza tecniche e organizzative per proteggere i tuoi dati:</p>
-            <ul>
-                <li>Crittografia delle password con algoritmo bcrypt</li>
-                <li>Connessioni protette tramite protocollo HTTPS</li>
-                <li>Accesso ai dati limitato al personale autorizzato</li>
-                <li>Backup regolari e sistemi di disaster recovery</li>
-                <li>Monitoraggio e log degli accessi</li>
-                <li>Aggiornamenti periodici dei sistemi di sicurezza</li>
+                <li><strong>Account:</strong> finché non chiedi di cancellarlo.</li>
+                <li><strong>Prenotazioni:</strong> 24 mesi dalla data della prenotazione.</li>
+                <li><strong>Messaggi del modulo contatti:</strong> 12 mesi dalla risposta.</li>
+                <li><strong>Recensioni:</strong> finché non le cancelli tu o la società.</li>
+                <li><strong>Notifiche push:</strong> finché non le disattivi.</li>
+                <li><strong>Foto della galleria:</strong> finché sono pertinenti alle attività della società o finché non chiedi di rimuoverle.</li>
+                <li><strong>Log tecnici:</strong> al massimo 12 mesi.</li>
             </ul>
         </section>
 
-        <section class="privacy-section reveal reveal--fade-up">
-            <h2>11. Minori</h2>
-            <p>Il servizio non è destinato a minori di 14 anni. Non raccogliamo consapevolmente dati di minori senza il consenso dei genitori o tutori legali. Se veniamo a conoscenza di aver raccolto dati di un minore senza consenso, procederemo alla cancellazione immediata.</p>
+        <section class="privacy-section">
+            <h2>6. A chi comunichiamo i dati</h2>
+            <p>I dati non vengono venduti né ceduti per fini commerciali. Li trattano, per conto della società, solo i fornitori che fanno funzionare il sito:</p>
+            <ul>
+                <li><strong>Railway</strong>: hosting del sito e del database, su server nell'Unione Europea.</li>
+                <li><strong>Cloudflare</strong>: verifica anti-bot (Turnstile) e distribuzione di alcune librerie del sito.</li>
+                <li><strong>jsDelivr, jQuery e DataTables</strong>: distribuzione di librerie e icone usate dalle pagine, che ricevono l'indirizzo IP del visitatore.</li>
+                <li><strong>Resend e Google (Gmail)</strong>: invio delle email di servizio (conferme, promemoria, recupero password).</li>
+                <li><strong>Google, Meta (Facebook) e Apple</strong>: solo se scegli di accedere con il loro account.</li>
+                <li><strong>Servizi di notifica del browser</strong> (ad esempio Google, Mozilla, Apple, Microsoft): solo se attivi le notifiche push.</li>
+            </ul>
+            <p>Possono ricevere i dati anche le autorità, quando la legge lo richiede.</p>
+
+            <h3>6.1 Trasferimenti fuori dall'Unione Europea</h3>
+            <p>Alcuni di questi fornitori hanno sede negli Stati Uniti. Il trasferimento avviene sulla base della decisione di adeguatezza della Commissione europea sull'EU-US Data Privacy Framework (10 luglio 2023), per i fornitori che vi aderiscono, oppure delle clausole contrattuali standard approvate dalla Commissione.</p>
         </section>
 
         <section class="privacy-section reveal reveal--fade-up">
-            <h2>12. Modifiche alla Privacy Policy</h2>
-            <p>Ci riserviamo il diritto di modificare questa informativa in qualsiasi momento. Le modifiche saranno pubblicate su questa pagina con l'indicazione della data di ultimo aggiornamento. Ti invitiamo a consultare periodicamente questa pagina per rimanere aggiornato.</p>
+            <h2>7. I tuoi diritti</h2>
+            <p>In base agli articoli 15-22 del GDPR puoi chiedere in qualsiasi momento:</p>
+            <ul>
+                <li><strong>Accesso</strong> (art. 15): sapere quali dati abbiamo e averne una copia.</li>
+                <li><strong>Rettifica</strong> (art. 16): correggere dati inesatti o incompleti. Molti dati li puoi modificare tu dal profilo.</li>
+                <li><strong>Cancellazione</strong> (art. 17), compresa la cancellazione dell'account.</li>
+                <li><strong>Limitazione</strong> (art. 18) del trattamento.</li>
+                <li><strong>Portabilità</strong> (art. 20): ricevere i dati che ci hai fornito in un formato leggibile.</li>
+                <li><strong>Opposizione</strong> (art. 21) ai trattamenti basati sul legittimo interesse, ad esempio alla pubblicazione di una foto.</li>
+                <li><strong>Revoca del consenso</strong>, senza effetti sui trattamenti già fatti.</li>
+            </ul>
+            <div class="contact-box">
+                <p>Per esercitare i tuoi diritti scrivi a <a href="mailto:<%= asd.email %>"><%= asd.email %></a>. Rispondiamo entro un mese.</p>
+            </div>
+            <p>Hai anche il diritto di presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a>.</p>
         </section>
 
         <section class="privacy-section reveal reveal--fade-up">
-            <h2>13. Contatti</h2>
-            <p>Per qualsiasi domanda o richiesta relativa alla presente informativa sulla privacy, puoi contattarci:</p>
-            <address class="contact-box">
-                <p><strong>ASD Borgo Vercelli 2022</strong></p>
-                <p><i class="bi bi-envelope-fill me-2"></i><a href="mailto:info.asdborgovercelli2022@gmail.com">info.asdborgovercelli2022@gmail.com</a></p>
-                <p><i class="bi bi-envelope-fill me-2"></i><a href="mailto:info.asdborgovercelli2022@gmail.com">info.asdborgovercelli2022@gmail.com</a></p>
-                <p><i class="bi bi-telephone-fill me-2"></i>+39 352 0380073</p>
-            </address>
+            <h2>8. Minori</h2>
+            <p>Per creare un account o prenotare un campo devi avere almeno 14 anni. Per i minori di 14 anni serve il consenso di chi esercita la responsabilità genitoriale (art. 8 GDPR e art. 2-quinquies del Codice privacy). Se scopriamo di aver raccolto dati di un minore di 14 anni senza questo consenso, li cancelliamo.</p>
+            <p>Le foto in cui compaiono minori vengono pubblicate solo con l'autorizzazione dei genitori. Per chiedere la rimozione di una foto scrivi all'indirizzo email del Titolare.</p>
+        </section>
+
+        <section class="privacy-section reveal reveal--fade-up">
+            <h2>9. Cookie e memoria del browser</h2>
+            <p>Il sito usa solo cookie tecnici, necessari al suo funzionamento o a ricordare le tue scelte. Non usa cookie di profilazione, statistica o pubblicità, né cookie di terze parti: per questo non serve il tuo consenso e non mostriamo un banner (art. 122 del Codice privacy e Linee guida del Garante del 10 giugno 2021).</p>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr><th scope="col">Nome</th><th scope="col">A cosa serve</th><th scope="col">Durata</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>connect.sid</code></td><td>Sessione: ti mantiene connesso mentre navighi.</td><td>7 giorni</td></tr>
+                        <tr><td><code>rememberToken</code></td><td>Accesso automatico, solo se scegli "Ricordami".</td><td>7 giorni</td></tr>
+                        <tr><td><code>tema</code></td><td>Ricorda il tema grafico che hai scelto.</td><td>30 giorni</td></tr>
+                        <tr><td><code>stile_festa_off</code></td><td>Ricorda che hai disattivato lo stile delle feste.</td><td>Fino a 40 giorni</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Nella memoria del browser (localStorage) salviamo anche alcune preferenze, come il tema e gli avvisi delle feste già visti. Non vengono inviate al server.</p>
+            <p>Puoi cancellare cookie e dati salvati dalle impostazioni del browser: alcune funzioni, come restare connesso, potrebbero non funzionare più.</p>
+        </section>
+
+        <section class="privacy-section reveal reveal--fade-up">
+            <h2>10. Modifiche a questa informativa</h2>
+            <p>Se cambiamo il modo in cui trattiamo i dati aggiorniamo questa pagina e la data qui sotto. Per le modifiche importanti avvisiamo gli utenti registrati.</p>
         </section>
 
         <p class="last-update">
             <i class="bi bi-calendar-check me-2"></i>
-            Ultimo aggiornamento: <%= new Date().toLocaleDateString("it-IT", { year: "numeric", month: "long", day: "numeric" }) %>
+            Ultimo aggiornamento: <%= ULTIMO_AGGIORNAMENTO %>
         </p>
     </main>
 
