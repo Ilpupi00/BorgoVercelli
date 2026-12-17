@@ -116,7 +116,7 @@ export function showModalPrenotazione(
               <h6 class="text-primary mb-3"><i class="bi bi-person-badge me-2"></i>Documento di Identità</h6>
               <p class="text-muted small mb-3">
                 <i class="bi bi-shield-check me-1"></i>
-                Fornire i dati del documento è <strong>opzionale</strong> ma consigliato per facilitare l'identificazione.
+                Fornire i dati del documento è <strong>opzionale</strong>: servono solo a identificare chi usa il campo (vedi l'<a href="/privacy" target="_blank" rel="noopener">informativa privacy</a>).
               </p>
               
               <div class="mb-3">
