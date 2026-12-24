@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const daoPrenotazione = require("../services/dao-prenotazione");
 const daoCampi = require("../services/dao-campi");
-const { creaReportPrenotazioni } = require("../services/report-prenotazioni");
+const { creaReportPrenotazioni, creaElencoPrenotazioni } = require("../services/report-prenotazioni");
 const db = require("../../../core/config/database");
 const { isLoggedIn, isAdmin, canManageCampi } = require("../../../core/middlewares/auth");
 const notifications = require("../../../shared/services/notifications");
@@ -1047,6 +1047,16 @@ router.post("/prenotazioni/auto-accept", isLoggedIn, canManageCampi, async (req,
   }
 });
 
+const GIORNI_CONSERVAZIONE = Number.parseInt(process.env.PRENOTAZIONI_RETENTION_DAYS || "14", 10) || 14;
+
+const inviaExcel = async (res, workbook, nomeFile) => {
+  const file = await workbook.xlsx.writeBuffer();
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", `attachment; filename="${nomeFile}"`);
+  res.setHeader("Cache-Control", "no-store");
+  res.send(Buffer.from(file));
+};
+
 // 12. Esporta report prenotazioni in Excel
 router.get("/export-report", isLoggedIn, isAdmin, validateExportReport, async (req, res) => {
   const { dataInizio, dataFine, campo, stato } = req.query;
@@ -1059,16 +1069,25 @@ router.get("/export-report", isLoggedIn, isAdmin, validateExportReport, async (r
       stato,
       campo: nomeCampo,
       documenti: req.query.documenti === "1",
-      giorniConservazione: Number.parseInt(process.env.PRENOTAZIONI_RETENTION_DAYS || "14", 10) || 14,
+      giorniConservazione: GIORNI_CONSERVAZIONE,
     });
-    const file = await report.xlsx.writeBuffer();
-    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", `attachment; filename="Report_Prenotazioni_${dataInizio}_${dataFine}.xlsx"`);
-    res.setHeader("Cache-Control", "no-store");
-    res.send(Buffer.from(file));
+    await inviaExcel(res, report, `Report_Prenotazioni_${dataInizio}_${dataFine}.xlsx`);
   } catch (err) {
     console.error("Errore generazione report:", err);
     res.status(500).json({ error: "Non è stato possibile creare il report" });
+  }
+});
+
+// 13. Esporta in Excel l'elenco di tutte le prenotazioni (contiene contatti: solo admin)
+router.get("/export-elenco", isLoggedIn, isAdmin, async (req, res) => {
+  try {
+    const oggi = daoPrenotazione.oggiInItalia();
+    const prenotazioni = await daoPrenotazione.getPrenotazioniCalendario();
+    const elenco = creaElencoPrenotazioni(prenotazioni, { oggi, giorniConservazione: GIORNI_CONSERVAZIONE });
+    await inviaExcel(res, elenco, `Elenco_Prenotazioni_${oggi}.xlsx`);
+  } catch (err) {
+    console.error("Errore generazione elenco:", err);
+    res.status(500).send("Non è stato possibile creare l'elenco. Riprova.");
   }
 });
 

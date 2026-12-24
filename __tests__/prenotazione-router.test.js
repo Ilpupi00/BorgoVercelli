@@ -103,6 +103,7 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
 
         it.each([
             ["get", "/prenotazione/export-report?dataInizio=2030-01-01&dataFine=2030-01-31"],
+            ["get", "/prenotazione/export-elenco"],
             ["get", "/prenotazione/prenotazioni/5"],
             ["get", "/prenotazione/prenotazioni/user/7"],
             ["get", "/prenotazione/user/7"],
@@ -122,6 +123,7 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
 
         it.each([
             ["get", "/prenotazione/export-report?dataInizio=2030-01-01&dataFine=2030-01-31"],
+            ["get", "/prenotazione/export-elenco"],
             ["get", "/prenotazione/prenotazioni/user/99"],
             ["get", "/prenotazione/user/99"],
             ["get", "/prenotazione/prenotazioni/debug-list"],

@@ -1,5 +1,7 @@
 /**
- * Report Excel delle prenotazioni: riepilogo, elenco filtrabile e ore più richieste.
+ * File Excel delle prenotazioni.
+ * creaReportPrenotazioni: un periodo, con riepilogo, elenco filtrabile e ore più richieste.
+ * creaElencoPrenotazioni: tutte le prenotazioni, più il programma dei prossimi giorni da stampare.
  * I conteggi del riepilogo sono formule sull'elenco: correggendo una riga si aggiornano.
  */
 "use strict";
@@ -88,7 +90,7 @@ function testataTabella(riga, da, etichette, numericheDa = 1) {
   });
 }
 
-function foglioElenco(wb, prenotazioni, sottotitolo) {
+function foglioElenco(wb, prenotazioni, sottotitolo, vuoto = "Nessuna prenotazione nel periodo con questi filtri.") {
   const ws = wb.addWorksheet("Prenotazioni", { views: [{ state: "frozen", ySplit: 6, showGridLines: false }] });
   const colonne = [
     ["", 2], ["Rif.", 8], ["Data", 12], ["Giorno", 12], ["Inizio", 8], ["Fine", 8], ["Ore", 7], ["Campo", 20], ["Stato", 16],
@@ -137,7 +139,7 @@ function foglioElenco(wb, prenotazioni, sottotitolo) {
     riga.getCell(17).numFmt = "dd/mm/yyyy hh:mm";
   });
   if (!prenotazioni.length) {
-    ws.getCell(`C${prima}`).value = "Nessuna prenotazione nel periodo con questi filtri.";
+    ws.getCell(`C${prima}`).value = vuoto;
     ws.getCell(`C${prima}`).font = { name: FONT, size: 11, italic: true, color: { argb: GRIGIO } };
   }
 
@@ -358,6 +360,53 @@ function foglioOrari(wb, prenotazioni, sottotitolo) {
   impostaStampa(ws, "6:6");
 }
 
+/** Prossime partite, un blocco per giorno: pensato per essere stampato e appeso. */
+function foglioProgramma(wb, prenotazioni, oggi) {
+  const ws = wb.addWorksheet("In programma", { views: [{ state: "frozen", ySplit: 5, showGridLines: false }] });
+  const colonne = [["", 2], ["Orario", 15], ["Campo", 20], ["Prenotato da", 26], ["Telefono", 16], ["Squadra", 18], ["Attività", 18], ["Stato", 14], ["Note", 36]];
+  ws.columns = colonne.map(([, width]) => ({ width }));
+  intestazione(ws, colonne.length, "In programma", `${asd.denominazione}  |  Da oggi, ${dataLunga(oggi)}`);
+  ws.getRow(4).height = 6;
+  testataTabella(ws.getRow(5), 2, colonne.slice(1).map(([nome]) => nome), Infinity);
+
+  const prossime = prenotazioni.filter((p) => p.data >= oggi && (p.stato === "confermata" || p.stato === "in_attesa"));
+  let r = 6;
+  let giorno = "";
+  prossime.forEach((p) => {
+    if (p.data !== giorno) {
+      giorno = p.data;
+      const quante = prossime.filter((x) => x.data === giorno).length;
+      const riga = ws.getRow(r++);
+      riga.height = 24;
+      riga.getCell(2).value = `${GIORNI[giornoSettimana(giorno)]} ${dataLunga(giorno)}  |  ${quante} ${quante === 1 ? "prenotazione" : "prenotazioni"}`;
+      riga.getCell(2).font = { name: FONT, size: 12, bold: true, color: { argb: INDACO } };
+      for (let c = 2; c <= colonne.length; c++) {
+        riga.getCell(c).fill = riempi(FONDO);
+        riga.getCell(c).alignment = { vertical: "middle" };
+      }
+    }
+    const riga = ws.getRow(r++);
+    const stato = STATI[p.stato];
+    riga.values = [
+      null, `${String(p.ora_inizio).slice(0, 5)} – ${String(p.ora_fine).slice(0, 5)}`, p.campo_nome || "Campo eliminato", nomeUtente(p),
+      p.telefono || "", p.squadra_nome || "", p.tipo_attivita || "", stato.nome, p.note || "",
+    ];
+    for (let c = 2; c <= colonne.length; c++) {
+      const cella = riga.getCell(c);
+      cella.font = { name: FONT, size: 11, bold: c === 2, color: { argb: TESTO } };
+      cella.border = bordoSotto();
+      cella.alignment = { vertical: "top", horizontal: "left", wrapText: c > 2 };
+    }
+    riga.getCell(8).font = { name: FONT, size: 11, bold: true, color: { argb: stato.testo } };
+    riga.getCell(8).fill = riempi(stato.fondo);
+  });
+  if (!prossime.length) {
+    ws.getCell("B6").value = "Nessuna prenotazione in programma.";
+    ws.getCell("B6").font = { name: FONT, size: 11, italic: true, color: { argb: GRIGIO } };
+  }
+  impostaStampa(ws, "5:5");
+}
+
 /** Solo su richiesta: documenti d'identità in un foglio a parte, da non far circolare. */
 function foglioDocumenti(wb, prenotazioni) {
   const ws = wb.addWorksheet("Documenti", { views: [{ state: "frozen", ySplit: 6, showGridLines: false }], properties: { tabColor: { argb: "FFC4261B" } } });
@@ -408,4 +457,43 @@ function creaReportPrenotazioni(prenotazioni, { dataInizio, dataFine, campo, sta
   return wb;
 }
 
-module.exports = { creaReportPrenotazioni, STATI };
+/**
+ * Tutte le prenotazioni presenti sul sito, senza periodo né filtri.
+ * @param {Object[]} prenotazioni righe di getPrenotazioniCalendario
+ * @param {{oggi: string, giorniConservazione?: number}} opzioni oggi in Italia (AAAA-MM-GG)
+ */
+function creaElencoPrenotazioni(prenotazioni, { oggi, giorniConservazione }) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = asd.denominazione;
+  wb.title = "Elenco completo prenotazioni";
+  wb.created = new Date();
+  wb.calcProperties.fullCalcOnLoad = true;
+
+  const periodo = prenotazioni.length
+    ? `Dal ${dataLunga(prenotazioni[0].data)} al ${dataLunga(prenotazioni[prenotazioni.length - 1].data)}`
+    : dataLunga(oggi);
+  const { ultima } = foglioElenco(wb, prenotazioni, `${asd.denominazione}  |  ${periodo}`, "Nessuna prenotazione presente sul sito.");
+  const ws = wb.getWorksheet("Prenotazioni");
+
+  // Conteggi per stato: formule su tutto l'elenco, non seguono i filtri come "Righe mostrate".
+  ORDINE_STATI.forEach((s, i) => {
+    const cella = ws.getRow(4).getCell(8 + i);
+    const n = prenotazioni.filter((p) => p.stato === s).length;
+    const stato = STATI[s];
+    cella.value = { formula: `"${stato.plurale}: "&COUNTIF($I$7:$I$${ultima},"${stato.nome}")`, result: `${stato.plurale}: ${n}` };
+    cella.font = { name: FONT, size: 10, bold: true, color: { argb: stato.testo } };
+    cella.fill = riempi(stato.fondo);
+    cella.alignment = { vertical: "middle", horizontal: "center" };
+  });
+  if (giorniConservazione) {
+    const nota = ws.getCell("N4");
+    nota.value = `Il sito conserva le prenotazioni concluse per ${giorniConservazione} giorni.`;
+    nota.font = { name: FONT, size: 9, italic: true, color: { argb: GRIGIO } };
+    nota.alignment = { vertical: "middle" };
+  }
+
+  foglioProgramma(wb, prenotazioni, oggi);
+  return wb;
+}
+
+module.exports = { creaReportPrenotazioni, creaElencoPrenotazioni, STATI };
