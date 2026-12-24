@@ -147,4 +147,4 @@ dialog.ui-dialog.cart-dialog { width: min(34rem, calc(100vw - 2rem)); }
   .cart-actions .btn { flex: 1; }
 }
 /* Sul telefono il carrello sta sopra la barretta delle feste, non dietro */
-@media (max-width: 575.98px) { body:has(.festa-bar) .cart-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 575.98px) { body:has(.festa-toggle) .cart-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }
