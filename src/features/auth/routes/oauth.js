@@ -7,9 +7,38 @@
 
 "use strict";
 
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const passport = require("passport");
+const dueFattori = require("../../users/services/due-fattori");
+
+/**
+ * Conclude l'accesso con un servizio esterno. Chi ha la verifica in due passaggi deve
+ * dare il codice anche da qui, altrimenti basterebbe l'account esterno per saltarla.
+ */
+function concludi(servizio, nome) {
+  return (req, res, next) =>
+    passport.authenticate(servizio, async (err, user) => {
+      if (err) return next(err);
+      if (!user) return res.redirect(`/login?error=${servizio}_failed`);
+      try {
+        if (await dueFattori.mettiInAttesa(req, user, nome, false)) return res.redirect("/login?codice=1");
+      } catch (e) {
+        return next(e);
+      }
+      req.metodoAccesso = nome;
+      req.logIn(user, {}, (errore) => {
+        if (errore) return next(errore);
+        console.log(`[OAuth] ✅ Login ${nome} riuscito per utente ${user.id}`);
+        // Salva la sessione in Redis prima del redirect per evitare 401
+        req.session.save((e) => {
+          if (e) console.error("[OAuth] Errore salvataggio sessione:", e);
+          res.redirect(user.tipo_utente_id === 1 ? "/admin" : "/homepage");
+        });
+      });
+    })(req, res, next);
+}
 
 // ==================== GOOGLE ====================
 
@@ -41,17 +70,7 @@ router.get(
  */
 router.get(
   "/auth/google/callback",
-  passport.authenticate("google", { failureRedirect: "/login?error=google_failed" }),
-  (req, res) => {
-    console.log(
-      `[OAuth] ✅ Login Google riuscito per utente ${req.user.id} (${req.user.email})`
-    );
-    // Salva la sessione in Redis prima del redirect per evitare 401
-    req.session.save((err) => {
-      if (err) console.error("[OAuth] Errore salvataggio sessione:", err);
-      res.redirect(req.user.tipo_utente_id === 1 ? "/admin" : "/homepage");
-    });
-  }
+  concludi("google", "Google")
 );
 
 // ==================== FACEBOOK ====================
@@ -82,19 +101,15 @@ router.get(
  */
 router.get(
   "/auth/facebook/callback",
-  passport.authenticate("facebook", { failureRedirect: "/login?error=facebook_failed" }),
-  (req, res) => {
-    console.log(
-      `[OAuth] ✅ Login Facebook riuscito per utente ${req.user.id} (${req.user.email})`
-    );
-    req.session.save((err) => {
-      if (err) console.error("[OAuth] Errore salvataggio sessione:", err);
-      res.redirect(req.user.tipo_utente_id === 1 ? "/admin" : "/homepage");
-    });
-  }
+  concludi("facebook", "Facebook")
 );
 
 // ==================== APPLE ====================
+
+// Anti-CSRF: il callback vale solo per il browser che ha iniziato il login. Apple risponde
+// con un POST da un altro sito, dove il cookie di sessione (lax) non arriva: serve un cookie
+// dedicato SameSite=None. passport-apple genera uno state ma non lo verifica.
+const COOKIE_APPLE = { httpOnly: true, secure: true, sameSite: "none", path: "/auth/apple" };
 
 /**
  * Avvia il flusso OAuth con Apple (Sign in with Apple)
@@ -112,7 +127,11 @@ router.get(
     }
     next();
   },
-  passport.authenticate("apple")
+  (req, res, next) => {
+    const state = crypto.randomBytes(24).toString("hex");
+    res.cookie("apple_state", state, { ...COOKIE_APPLE, maxAge: 10 * 60 * 1000 });
+    passport.authenticate("apple", { state })(req, res, next);
+  }
 );
 
 /**
@@ -121,16 +140,15 @@ router.get(
  */
 router.post(
   "/auth/apple/callback",
-  passport.authenticate("apple", { failureRedirect: "/login?error=apple_failed" }),
-  (req, res) => {
-    console.log(
-      `[OAuth] ✅ Login Apple riuscito per utente ${req.user.id} (${req.user.email})`
-    );
-    req.session.save((err) => {
-      if (err) console.error("[OAuth] Errore salvataggio sessione:", err);
-      res.redirect(req.user.tipo_utente_id === 1 ? "/admin" : "/homepage");
-    });
-  }
+  (req, res, next) => {
+    const atteso = req.cookies?.apple_state;
+    res.clearCookie("apple_state", COOKIE_APPLE);
+    if (!atteso || atteso !== req.body?.state) {
+      return res.redirect("/login?error=apple_failed");
+    }
+    next();
+  },
+  concludi("apple", "Apple")
 );
 
 module.exports = router;

@@ -62,6 +62,7 @@ const routesChangelog = require("./features/changelog/routes/changelog");
 // Route temi
 const routesAdminTema = require("./features/admin/routes/admin-tema");
 const routesApiTemaUser = require("./features/users/routes/api-tema-user");
+const routesSicurezza = require("./features/users/routes/sicurezza");
 
 // ==================== CONFIGURAZIONE PASSPORT ====================
 /**
@@ -86,20 +87,25 @@ passport.use(
 );
 
 /**
- * Serializza l'utente nella sessione (salva solo l'ID)
+ * Serializza l'utente nella sessione: ID e versione, che cambia con la password.
+ * Una sessione con versione diversa (o senza, se precedente) non vale più.
  */
-passport.serializeUser(function (user, done) {
-  done(null, user.id);
+const { versioneSessione } = require("./core/middlewares/jwt");
+const { apriSessione } = require("./features/users/services/accessi");
+passport.serializeUser(function (req, user, done) {
+  apriSessione(req, user);
+  done(null, { id: user.id, v: versioneSessione(user) });
 });
 
 /**
  * Deserializza l'utente dalla sessione (recupera l'oggetto completo)
  */
-passport.deserializeUser(function (id, done) {
+passport.deserializeUser(function (sessione, done) {
+  if (!sessione?.id) return done(null, false);
   userDao
-    .getUserById(id)
+    .getUserById(sessione.id)
     .then((user) => {
-      done(null, user);
+      done(null, sessione.v === versioneSessione(user) ? user : false);
     })
     .catch((err) => {
       // Utente eliminato con sessione ancora aperta: torna anonimo invece di dare 500
@@ -221,6 +227,10 @@ app.get("/", (req, res) => {
 
 // Configura i middleware
 app.use(express.json({ limit: "10mb" }));
+// I link di reset, verifica e annullamento contengono un token: non deve finire nei log
+morgan.token("url", (req) =>
+  (req.originalUrl || req.url).replace(/(\/(?:reset-password|verifica|annulla)\/)[^/?]+/g, "$1***"),
+);
 app.use(morgan("tiny"));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
@@ -259,6 +269,13 @@ app.get(
     );
   },
 );
+
+// File caricati dagli utenti: se uno viene aperto come pagina non può eseguire nulla
+app.use(["/uploads", "/src/public/uploads"], (req, res, next) => {
+  res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
 
 /**
  * Serve i file statici dalla cartella "public"
@@ -581,6 +598,7 @@ app.use("/admin", routesAdminTema); // Gestione temi admin
 app.use("/api", routesApiTemaUser); // API temi user
 app.use("/campionato", routesCampionati); // Gestione campionati
 app.use("/users", routesUsers); // Profili utenti
+app.use("/profilo/sicurezza", routesSicurezza); // Password, due passaggi, dispositivi
 
 // ==================== GESTIONE FILE CARICATI ====================
 
@@ -628,6 +646,7 @@ app.set("views", [
   path.join(__dirname, "features/notizie/views"), // Notizie
   path.join(__dirname, "features/prenotazioni/views"), // Prenotazioni
   path.join(__dirname, "features/recensioni/views"), // Recensioni
+  path.join(__dirname, "features/users/views"), // Sicurezza account
   path.join(__dirname, "features/squadre/views"), // Squadre
   path.join(__dirname, "features/changelog/views"), // Changelog
 ]);

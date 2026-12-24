@@ -26,6 +26,8 @@ jest.mock("../src/features/users/services/dao-sospensioni", () => ({
 
 jest.mock("../src/core/middlewares/getUser", () => jest.fn((req, res) => res.json({ user: req.user })));
 
+jest.mock("../src/core/config/database", () => ({ query: jest.fn().mockResolvedValue({ rows: [] }) }));
+
 describe("Session Router", () => {
   let app;
 

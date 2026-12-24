@@ -13,7 +13,7 @@ class ShowModal {
           </div>
           <div class="modal-body text-center">
             <i class="bi bi-shield-lock-fill text-warning" style="font-size: 3rem;"></i>
-            <p class="mt-3">${string}<br>Effettua il login per continuare.</p>
+            <p class="mt-3">${escHtml(string)}<br>Effettua il login per continuare.</p>
             <a href="/login" class="btn btn-primary">Vai al login</a>
           </div>
         </div>
@@ -39,12 +39,12 @@ class ShowModal {
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header bg-success text-white">
-              <h5 class="modal-title"><i class="bi bi-check-circle-fill me-2"></i>${string}</h5>
+              <h5 class="modal-title"><i class="bi bi-check-circle-fill me-2"></i>${escHtml(string)}</h5>
               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
               <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
-              <p class="mt-3">${msg}</p>
+              <p class="mt-3">${escHtml(msg)}</p>
             </div>
             <div class="modal-footer d-flex justify-content-center">
               <button type="button" class="btn btn-outline-success btn-sm" data-bs-dismiss="modal">Chiudi</button>
@@ -68,12 +68,12 @@ class ShowModal {
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>${string}</h5>
+            <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>${escHtml(string)}</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body text-center">
             <i class="bi bi-x-circle text-danger" style="font-size: 3rem;"></i>
-            <p class="mt-3">${msg}</p>
+            <p class="mt-3">${escHtml(msg)}</p>
           </div>
           <div class="modal-footer d-flex justify-content-center">
             <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Chiudi</button>
@@ -97,12 +97,12 @@ class ShowModal {
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header bg-info text-white">
-            <h5 class="modal-title"><i class="bi bi-info-circle-fill me-2"></i>${string}</h5>
+            <h5 class="modal-title"><i class="bi bi-info-circle-fill me-2"></i>${escHtml(string)}</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body text-center">
             <i class="bi bi-info-circle text-info" style="font-size: 3rem;"></i>
-            <p class="mt-3">${msg}</p>
+            <p class="mt-3">${escHtml(msg)}</p>
           </div>
           <div class="modal-footer d-flex justify-content-center">
             <button type="button" class="btn btn-outline-info" data-bs-dismiss="modal">Chiudi</button>
@@ -128,12 +128,12 @@ class ShowModal {
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-              <h5 class="modal-title"><i class="bi bi-trash-fill me-2"></i>${string}</h5>
+              <h5 class="modal-title"><i class="bi bi-trash-fill me-2"></i>${escHtml(string)}</h5>
               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
               <i class="bi bi-trash text-danger" style="font-size: 3rem;"></i>
-              <p class="mt-3">${msg}</p>
+              <p class="mt-3">${escHtml(msg)}</p>
             </div>
             <div class="modal-footer d-flex justify-content-center">
               <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Elimina</button>
@@ -208,15 +208,15 @@ class ShowModal {
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header bg-secondary text-white">
-              <h5 class="modal-title"><i class="bi ${iconClass} me-2"></i>${string}</h5>
+              <h5 class="modal-title"><i class="bi ${iconClass} me-2"></i>${escHtml(string)}</h5>
               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
               <i class="bi ${iconClass} ${iconColor}" style="font-size: 3rem;"></i>
-              <p class="mt-3">${msg}</p>
+              <p class="mt-3">${escHtml(msg)}</p>
             </div>
             <div class="modal-footer d-flex justify-content-center">
-              <button type="button" class="btn ${confirmClass}" id="confirmActionBtn">${confirmLabel}</button>
+              <button type="button" class="btn ${confirmClass}" id="confirmActionBtn">${escHtml(confirmLabel)}</button>
               <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annulla</button>
             </div>
           </div>

@@ -162,7 +162,7 @@ class GestoreUtente {
                                             scaduta:
                                               '<span class="badge bg-secondary">Scaduta</span>',
                                           }[stato] ||
-                                          `<span class="badge bg-secondary">${stato}</span>`;
+                                          `<span class="badge bg-secondary">${escHtml(stato)}</span>`;
 
                                         const dataFormatted = new Date(
                                           p.data_prenotazione
@@ -174,18 +174,18 @@ class GestoreUtente {
                                           p.tipo_documento === "CF" &&
                                           p.codice_fiscale
                                         ) {
-                                          documentoInfo = `<small>CF: ${p.codice_fiscale}</small>`;
+                                          documentoInfo = `<small>CF: ${escHtml(p.codice_fiscale)}</small>`;
                                         } else if (
                                           p.tipo_documento === "ID" &&
                                           p.numero_documento
                                         ) {
-                                          documentoInfo = `<small>ID: ${p.numero_documento}</small>`;
+                                          documentoInfo = `<small>ID: ${escHtml(p.numero_documento)}</small>`;
                                         }
 
                                         return `
                                             <tr>
                                                 <td>${
-                                                  p.campo_nome ||
+                                                  escHtml(p.campo_nome) ||
                                                   "Campo " + p.campo_id
                                                 }</td>
                                                 <td>${dataFormatted}</td>
@@ -193,7 +193,7 @@ class GestoreUtente {
                                           p.ora_fine
                                         }</td>
                                                 <td>${statoBadge}</td>
-                                                <td><small>${telefono}</small></td>
+                                                <td><small>${escHtml(telefono)}</small></td>
                                                 <td>${documentoInfo}</td>
                                                 <td>
                                                     <button class="btn btn-sm btn-outline-primary" onclick="GestoreUtente.modificaPrenotazioneAdmin(${
@@ -227,7 +227,7 @@ class GestoreUtente {
                     <div class="alert alert-danger mb-3">
                         <h6 class="alert-heading"><i class="bi bi-ban me-2"></i>Utente Bannato</h6>
                         <p class="mb-1"><strong>Motivo:</strong> ${
-                          utente.motivo_sospensione || "Non specificato"
+                          escHtml(utente.motivo_sospensione) || "Non specificato"
                         }</p>
                         ${
                           utente.data_inizio_sospensione
@@ -248,7 +248,7 @@ class GestoreUtente {
                     <div class="alert alert-warning mb-3">
                         <h6 class="alert-heading"><i class="bi bi-clock-history me-2"></i>Utente Sospeso</h6>
                         <p class="mb-1"><strong>Motivo:</strong> ${
-                          utente.motivo_sospensione || "Non specificato"
+                          escHtml(utente.motivo_sospensione) || "Non specificato"
                         }</p>
                         <p class="mb-1"><strong>Fino al:</strong> ${dataFine.toLocaleDateString(
                           "it-IT"
@@ -310,14 +310,14 @@ class GestoreUtente {
                 <div class="row mb-4 align-items-start">
                     <div class="col-md-8 mb-3 mb-md-0">
                         <h4 class="mb-3"><i class="bi bi-person-circle me-2"></i>${
-                          utente.nome
-                        } ${utente.cognome}</h4>
+                          escHtml(utente.nome)
+                        } ${escHtml(utente.cognome)}</h4>
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-envelope me-2 text-primary"></i>Email:</strong>
                                     <span class="ms-4 text-break small">${
-                                      utente.email
+                                      escHtml(utente.email)
                                     }</span>
                                 </div>
                             </div>
@@ -325,7 +325,7 @@ class GestoreUtente {
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-telephone me-2 text-success"></i>Telefono:</strong>
                                     <span class="ms-4 small">${
-                                      utente.telefono ||
+                                      escHtml(utente.telefono) ||
                                       '<span class="text-muted">Non specificato</span>'
                                     }</span>
                                 </div>
@@ -386,7 +386,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-person-vcard me-2 text-secondary"></i>Codice Fiscale:</strong>
-                                    <span class="ms-4 small text-uppercase">${utente.codice_fiscale}</span>
+                                    <span class="ms-4 small text-uppercase">${escHtml(utente.codice_fiscale)}</span>
                                 </div>
                             </div>
                             `
@@ -398,7 +398,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-trophy me-2 text-primary"></i>Ruolo Preferito:</strong>
-                                    <span class="ms-4 small">${utente.ruolo_preferito}</span>
+                                    <span class="ms-4 small">${escHtml(utente.ruolo_preferito)}</span>
                                 </div>
                             </div>
                             `
@@ -410,7 +410,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-shoe me-2 text-success"></i>Piede Preferito:</strong>
-                                    <span class="ms-4 small">${utente.piede_preferito}</span>
+                                    <span class="ms-4 small">${escHtml(utente.piede_preferito)}</span>
                                 </div>
                             </div>
                             `
@@ -422,7 +422,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-star me-2 text-warning"></i>Livello:</strong>
-                                    <span class="ms-4 small">${utente.livello_abilita}</span>
+                                    <span class="ms-4 small">${escHtml(utente.livello_abilita)}</span>
                                 </div>
                             </div>
                             `
@@ -434,7 +434,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-cake me-2 text-danger"></i>Età:</strong>
-                                    <span class="ms-4 small">${utente.eta} anni</span>
+                                    <span class="ms-4 small">${escHtml(utente.eta)} anni</span>
                                 </div>
                             </div>
                             `
@@ -446,7 +446,7 @@ class GestoreUtente {
                             <div class="col-12 col-sm-6">
                                 <div class="d-flex flex-column p-2 bg-light rounded">
                                     <strong class="mb-1"><i class="bi bi-geo-alt me-2 text-info"></i>Città:</strong>
-                                    <span class="ms-4 small">${utente.citta}</span>
+                                    <span class="ms-4 small">${escHtml(utente.citta)}</span>
                                 </div>
                             </div>
                             `
@@ -456,12 +456,12 @@ class GestoreUtente {
                     </div>
                     <div class="col-md-4 text-center d-flex flex-column align-items-center">
                         <img src="${
-                          utente.immagine_profilo || "/assets/images/Logo.png"
+                          escHtml(utente.immagine_profilo) || "/assets/images/Logo.png"
                         }" 
                              alt="Foto profilo" 
                              class="img-fluid rounded-circle shadow-lg mb-3" 
                              style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #f8f9fa;">
-                        <h5 class="mb-1">${utente.nome} ${utente.cognome}</h5>
+                        <h5 class="mb-1">${escHtml(utente.nome)} ${escHtml(utente.cognome)}</h5>
                         <small class="text-muted">ID: #${utente.id}</small>
                         ${
                           utente.ultimo_accesso
@@ -1006,7 +1006,7 @@ class GestoreUtente {
           (c) =>
             `<option value="${c.id}" ${
               c.id === prenotazione.campo_id ? "selected" : ""
-            }>${c.nome}</option>`
+            }>${escHtml(c.nome)}</option>`
         )
         .join("");
 

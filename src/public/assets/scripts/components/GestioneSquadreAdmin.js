@@ -198,8 +198,8 @@ class GestioneSquadreAdmin {
                 <div class="row">
                     <div class="col-md-6">
                         <h6>Informazioni Generali</h6>
-                        <p><strong>Nome:</strong> ${data.nome}</p>
-                        <p><strong>Anno Fondazione:</strong> ${data.Anno}</p>
+                        <p><strong>Nome:</strong> ${escHtml(data.nome)}</p>
+                        <p><strong>Anno Fondazione:</strong> ${escHtml(data.Anno)}</p>
                     </div>
                     <div class="col-md-6">
                         <h6>Dirigenti</h6>
@@ -209,7 +209,7 @@ class GestioneSquadreAdmin {
                                 ${data.dirigenti
                                   .map(
                                     (dir) =>
-                                      `<li>${dir.nome} ${dir.cognome}</li>`
+                                      `<li>${escHtml(dir.nome)} ${escHtml(dir.cognome)}</li>`
                                   )
                                   .join("")}
                             </ul>`
@@ -229,8 +229,8 @@ class GestioneSquadreAdmin {
                                 ${data.giocatori
                                   .map(
                                     (giocatore) =>
-                                      `<li>${giocatore.nome} ${
-                                        giocatore.cognome
+                                      `<li>${escHtml(giocatore.nome)} ${
+                                        escHtml(giocatore.cognome)
                                       } ${
                                         giocatore.numero_maglia
                                           ? `(N. ${giocatore.numero_maglia})`

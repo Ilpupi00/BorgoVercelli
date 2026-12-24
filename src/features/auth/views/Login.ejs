@@ -95,6 +95,15 @@
                 </button>
             </form>
 
+            <!-- Secondo passaggio, per chi ha la verifica in due passaggi -->
+            <form id="codiceForm" hidden>
+                <label for="codice2fa" class="form-label">Codice di verifica</label>
+                <input class="form-control" id="codice2fa" autocomplete="one-time-code" minlength="6" maxlength="20" required aria-describedby="codiceAiuto">
+                <p id="codiceAiuto" class="form-text">Le 6 cifre della tua app di autenticazione. Senza telefono usa un codice di recupero.</p>
+                <button type="submit" class="btn btn-primary btn-login w-100">Verifica</button>
+                <a href="/login" class="d-block text-center mt-3 small">Torna indietro</a>
+            </form>
+
             <!-- Footer -->
             <div class="text-center mt-4 auth-footer">
                 <span class="text-muted">Non hai un account?</span>
@@ -106,6 +115,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
     <script src="/assets/scripts/push-notifications.js"></script>
-    <script src="/assets/scripts/login.js" defer></script>
+    <script src="/assets/scripts/login.js?v=2" defer></script>
 </body>
 </html></content>

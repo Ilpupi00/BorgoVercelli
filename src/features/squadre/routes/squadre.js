@@ -14,6 +14,7 @@ const {
   isDirigente,
   isSquadraDirigente,
   isAdminOrDirigente,
+  isStaffOrAdmin,
 } = require("../../../core/middlewares/auth");
 const { uploadSquadra: upload } = require("../../../core/config/multer");
 const {
@@ -773,7 +774,7 @@ router.delete(
 
 // API per ricerca utenti (per autocomplete dirigenti)
 // Nota: permettiamo agli utenti autenticati la ricerca; il client può richiedere solo 'dirigenti' con il param role=dirigente
-router.get("/api/search-users", isLoggedIn, async (req, res) => {
+router.get("/api/search-users", isLoggedIn, isStaffOrAdmin, async (req, res) => {
   try {
     const { q, role } = req.query;
     if (!q || q.length < 2) {

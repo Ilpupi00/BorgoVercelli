@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sicurezza - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('../../shared/views/partials/theme-includes') %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/scripts/sicurezza.js?v=1" defer></script>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/sicurezza-page.css?v=1">
+</head>
+<%
+  const nomiEvento = {
+    accesso: 'Accesso', password_errata: 'Password sbagliata', codice_errato: 'Codice sbagliato',
+    password: 'Password cambiata', '2fa_attivata': 'Verifica in due passaggi attivata', '2fa_disattivata': 'Verifica in due passaggi disattivata'
+  };
+  const errori = ['password_errata', 'codice_errato'];
+%>
+<body>
+    <%- include('partials/navbar') %>
+
+    <main class="ui-wrap sic-page">
+        <header class="ui-page-head">
+            <h1>Sicurezza</h1>
+            <p>Password, verifica in due passaggi e dispositivi da cui sei entrato.</p>
+        </header>
+        <p><a href="/profilo" class="btn btn-soft"><i class="bi bi-arrow-left" aria-hidden="true"></i> Profilo</a></p>
+
+        <div class="sic-grid">
+            <div class="sic-col">
+                <section class="ui-panel" aria-labelledby="t-password">
+                    <h2 id="t-password">Password</h2>
+                    <% if (haPassword) { %>
+                    <p class="sic-nota"><%= cambioPassword ? 'Cambiata il ' + formatDate(cambioPassword) + '.' : 'Cambiandola esci da tutti gli altri dispositivi.' %></p>
+                    <details class="sic-apri">
+                        <summary class="btn btn-soft">Cambia password</summary>
+                        <form id="formPassword">
+                            <input type="email" value="<%= user.email %>" autocomplete="username" hidden>
+                            <label class="form-label" for="pwAttuale">Password attuale</label>
+                            <input class="form-control" type="password" id="pwAttuale" autocomplete="current-password" required>
+                            <label class="form-label" for="pwNuova">Nuova password <span class="sic-nota">(almeno 6 caratteri)</span></label>
+                            <input class="form-control" type="password" id="pwNuova" autocomplete="new-password" minlength="6" required>
+                            <label class="form-label" for="pwRipeti">Ripeti la nuova password</label>
+                            <input class="form-control" type="password" id="pwRipeti" autocomplete="new-password" minlength="6" required>
+                            <p class="sic-esito" role="alert"></p>
+                            <button class="btn btn-primary">Salva password</button>
+                        </form>
+                    </details>
+                    <% } else { %>
+                    <p class="sic-nota">Entri con un servizio esterno e non hai una password. Se ne vuoi una, te la fai mandare per email.</p>
+                    <a class="btn btn-soft" href="/forgot-password">Crea una password</a>
+                    <% } %>
+                </section>
+
+                <section class="ui-panel" aria-labelledby="t-2fa">
+                    <div class="sic-titolo">
+                        <h2 id="t-2fa">Verifica in due passaggi</h2>
+                        <span class="ui-chip <%= verifica ? 'is-success' : '' %>"><%= verifica ? 'Attiva' : 'Non attiva' %></span>
+                    </div>
+                    <% if (verifica) { %>
+                    <p class="sic-nota">Attiva dal <%= formatDate(verifica.attivato_il) %>. A ogni accesso ti chiediamo il codice dell'app.</p>
+                    <p class="<%= verifica.codici < 3 ? 'sic-avviso' : 'sic-nota' %>">Codici di recupero rimasti: <strong><%= verifica.codici %></strong> su 10.</p>
+                    <form id="formGestione">
+                        <label class="form-label" for="codiceGestione">Codice dell'app o di recupero</label>
+                        <input class="form-control sic-codice" id="codiceGestione" autocomplete="one-time-code" minlength="6" maxlength="20" required>
+                        <p class="sic-esito" role="alert"></p>
+                        <div class="sic-azioni">
+                            <button class="btn btn-soft" value="codici">Nuovi codici di recupero</button>
+                            <button class="btn btn-outline-danger" value="disattiva">Disattiva</button>
+                        </div>
+                    </form>
+                    <% } else { %>
+                    <p class="sic-nota">Oltre alla password serve un codice dal telefono: chi scopre la tua password non riesce comunque a entrare. Ti serve un'app come Google Authenticator o Microsoft Authenticator.</p>
+                    <form id="formPrepara">
+                        <% if (haPassword) { %>
+                        <input type="email" value="<%= user.email %>" autocomplete="username" hidden>
+                        <label class="form-label" for="pwPrepara">Conferma la tua password</label>
+                        <input class="form-control" type="password" id="pwPrepara" autocomplete="current-password" required>
+                        <% } %>
+                        <p class="sic-esito" role="alert"></p>
+                        <button class="btn btn-primary">Attiva</button>
+                    </form>
+                    <form id="formAttiva" hidden>
+                        <ol>
+                            <li>Inquadra questo codice con l'app. <a id="linkApp" href="#">Sei dal telefono? Apri l'app</a>.</li>
+                            <li>Scrivi qui sotto il codice di 6 cifre che ti mostra.</li>
+                        </ol>
+                        <img id="qr" alt="Codice QR da inquadrare con l'app di autenticazione">
+                        <p class="sic-nota">Non riesci a inquadrarlo? Scrivi questa chiave nell'app: <code id="segreto"></code></p>
+                        <label class="form-label" for="codiceAttiva">Codice di 6 cifre</label>
+                        <input class="form-control sic-codice" id="codiceAttiva" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="7" required>
+                        <p class="sic-esito" role="alert"></p>
+                        <button class="btn btn-primary">Conferma</button>
+                    </form>
+                    <% } %>
+                </section>
+            </div>
+
+            <div class="sic-col">
+                <section class="ui-panel" aria-labelledby="t-disp">
+                    <h2 id="t-disp">Dispositivi collegati</h2>
+                    <ul class="sic-lista">
+                        <% sessioni.forEach((s) => { %>
+                        <li>
+                            <div>
+                                <strong><%= s.dispositivo %></strong>
+                                <span class="sic-nota">Entrato il <%= formatDateTime(s.dal) %></span>
+                            </div>
+                            <% if (s.corrente) { %>
+                            <span class="ui-chip is-primary">Questo dispositivo</span>
+                            <% } else { %>
+                            <button class="btn btn-sm btn-soft" data-chiudi="<%= s.id %>" aria-label="Scollega <%= s.dispositivo %>, entrato il <%= formatDateTime(s.dal) %>">Scollega</button>
+                            <% } %>
+                        </li>
+                        <% }) %>
+                    </ul>
+                    <p class="sic-esito" id="esitoDispositivi" role="alert"></p>
+                    <button class="btn btn-outline-danger" data-chiudi="">Scollega tutti gli altri</button>
+                </section>
+
+                <section class="ui-panel" aria-labelledby="t-att">
+                    <h2 id="t-att">Attività recente</h2>
+                    <p class="sic-nota">Se vedi qualcosa che non riconosci, cambia subito la password.</p>
+                    <% if (!eventi.length) { %>
+                    <p>Ancora niente: la cronologia parte dal tuo prossimo accesso.</p>
+                    <% } else { %>
+                    <ul class="sic-lista">
+                        <% eventi.forEach((e) => { %>
+                        <li>
+                            <div>
+                                <strong class="<%= errori.includes(e.evento) ? 'sic-errore' : '' %>"><%= nomiEvento[e.evento] || e.evento %></strong>
+                                <span class="sic-nota"><%= e.dispositivo %><%= e.evento === 'accesso' && e.metodo ? ', con ' + e.metodo : '' %></span>
+                            </div>
+                            <time class="sic-nota" datetime="<%= e.creato_il.toISOString() %>"><%= formatDateTime(e.creato_il) %></time>
+                        </li>
+                        <% }) %>
+                    </ul>
+                    <% } %>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <dialog id="dialogCodici" class="sic-dialog" aria-labelledby="t-codici">
+        <h2 id="t-codici">Salva i codici di recupero</h2>
+        <p>Servono per entrare se perdi il telefono. Ognuno vale una volta sola e <strong>non li vedrai più</strong>.</p>
+        <ul id="codici"></ul>
+        <div class="sic-azioni">
+            <button class="btn btn-soft" id="copiaCodici" type="button">Copia</button>
+            <button class="btn btn-primary" id="codiciSalvati" type="button">Li ho salvati</button>
+        </div>
+    </dialog>
+
+    <%- include('partials/footer') %>
+</body>
+</html>

@@ -1,6 +1,7 @@
-// Testo inserito dagli utenti: va sempre trattato come testo, mai come HTML.
-const escHtml = (v) =>
-  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const anteprima = (html) => {
+  const testo = testoDaHtml(html);
+  return testo.length > 80 ? testo.substring(0, 80) + "..." : testo;
+};
 
 class Profilo {
   constructor() {
@@ -219,7 +220,7 @@ class Profilo {
                             <button class="btn btn-sm btn-outline-warning" onclick="profilo.modificaRecensione(${recensione.id})" title="Modifica">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="profilo.confermaEliminaRecensione(${recensione.id}, '${recensione.titolo}')" title="Elimina">
+                            <button class="btn btn-sm btn-outline-danger" data-titolo="${escHtml(recensione.titolo)}" onclick="profilo.confermaEliminaRecensione(${recensione.id}, this.dataset.titolo)" title="Elimina">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>
@@ -362,18 +363,17 @@ class Profilo {
                             <i class="bi bi-calendar-event fs-5"></i>
                         </div>
                         <div class="flex-grow-1">
-                            <h6 class="mb-1 text-truncate">${evento.titolo}</h6>
+                            <h6 class="mb-1 text-truncate">${escHtml(evento.titolo)}</h6>
                             <p class="mb-1 text-muted small text-truncate">${
                               evento.descrizione
-                                ? evento.descrizione.substring(0, 80) +
-                                  (evento.descrizione.length > 80 ? "..." : "")
+                                ? escHtml(anteprima(evento.descrizione))
                                 : "Nessuna descrizione"
                             }</p>
                             <small class="text-muted">
                                 <i class="bi bi-calendar me-1"></i>${data} ${ora}
                                 ${
                                   evento.luogo
-                                    ? `<i class="bi bi-geo-alt ms-2 me-1"></i>${evento.luogo}`
+                                    ? `<i class="bi bi-geo-alt ms-2 me-1"></i>${escHtml(evento.luogo)}`
                                     : ""
                                 }
                                 ${
@@ -425,12 +425,10 @@ class Profilo {
                         </div>
                         <div class="flex-grow-1">
                             <h6 class="mb-1 text-truncate">${
-                              notizia.titolo
+                              escHtml(notizia.titolo)
                             }</h6>
                             <p class="mb-1 text-muted small text-truncate">${
-                              notizia.sottotitolo ||
-                              notizia.contenuto.substring(0, 80) +
-                                (notizia.contenuto.length > 80 ? "..." : "")
+                              escHtml(notizia.sottotitolo || anteprima(notizia.contenuto))
                             }</p>
                             <small class="text-muted">
                                 <i class="bi bi-calendar me-1"></i>${data}
@@ -539,7 +537,7 @@ class Profilo {
       } else {
         document.getElementById("editReviewMsg").innerHTML =
           '<div class="alert alert-danger">Errore: ' +
-          (result.error || "Errore sconosciuto") +
+          (escHtml(result.error) || "Errore sconosciuto") +
           "</div>";
       }
     } catch (error) {
@@ -603,7 +601,7 @@ class Profilo {
         }, 1500);
       } else {
         document.getElementById("editProfileMsg").innerHTML =
-          '<div class="alert alert-danger">Errore: ' + result.error + "</div>";
+          '<div class="alert alert-danger">Errore: ' + escHtml(result.error) + "</div>";
       }
     } catch (error) {
       document.getElementById("editProfileMsg").innerHTML =
@@ -654,7 +652,7 @@ class Profilo {
         }, 2000);
       } else {
         document.getElementById("changePasswordMsg").innerHTML =
-          '<div class="alert alert-danger">Errore: ' + result.error + "</div>";
+          '<div class="alert alert-danger">Errore: ' + escHtml(result.error) + "</div>";
       }
     } catch (error) {
       document.getElementById("changePasswordMsg").innerHTML =
@@ -724,7 +722,7 @@ class Profilo {
         const errorMsg = result.error || "Errore sconosciuto";
         document.getElementById(
           "uploadPicMsg"
-        ).innerHTML = `<div class="alert alert-danger">Errore: ${errorMsg}</div>`;
+        ).innerHTML = `<div class="alert alert-danger">Errore: ${escHtml(errorMsg)}</div>`;
       }
     } catch (error) {
       console.error("Errore upload:", error);
@@ -940,8 +938,8 @@ class Profilo {
           <div class="modal-content">
             <div class="modal-body text-center py-4">
               <i class="bi bi-${iconMap[type]} text-${colorMap[type]}" style="font-size: 3rem;"></i>
-              <h5 class="mt-3 fw-bold">${title}</h5>
-              <p class="text-muted">${message}</p>
+              <h5 class="mt-3 fw-bold">${escHtml(title)}</h5>
+              <p class="text-muted">${escHtml(message)}</p>
               <button type="button" class="btn btn-${colorMap[type]} mt-2" data-bs-dismiss="modal">OK</button>
             </div>
           </div>

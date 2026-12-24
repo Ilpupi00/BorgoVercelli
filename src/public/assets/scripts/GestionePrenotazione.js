@@ -308,9 +308,9 @@ async function visualizzaPrenotazione(id) {
       // Prepara documento identità
       let docIdentita = '<span class="text-muted">Non fornito</span>';
       if (data.tipo_documento === "CF" && data.codice_fiscale) {
-        docIdentita = `<span class="badge bg-info">CF</span> ${data.codice_fiscale}`;
+        docIdentita = `<span class="badge bg-info">CF</span> ${escHtml(data.codice_fiscale)}`;
       } else if (data.tipo_documento === "ID" && data.numero_documento) {
-        docIdentita = `<span class="badge bg-info">ID</span> ${data.numero_documento}`;
+        docIdentita = `<span class="badge bg-info">ID</span> ${escHtml(data.numero_documento)}`;
       }
 
       // Prepara badge stato
@@ -327,7 +327,7 @@ async function visualizzaPrenotazione(id) {
         statoBadge = '<span class="badge bg-info">Completata</span>';
       else
         statoBadge = `<span class="badge bg-secondary">${
-          data.stato || "-"
+          escHtml(data.stato) || "-"
         }</span>`;
 
       // Info annullamento
@@ -345,7 +345,7 @@ async function visualizzaPrenotazione(id) {
                         <h6 class="text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Informazioni Prenotazione</h6>
                         <p><strong>ID:</strong> #${data.id}</p>
                         <p><strong>Campo:</strong> <span class="badge bg-primary">${
-                          data.campo_nome || "Campo " + data.campo_id
+                          escHtml(data.campo_nome) || "Campo " + data.campo_id
                         }</span></p>
                         <p><strong>Data:</strong> ${
                           data.data_prenotazione
@@ -358,7 +358,7 @@ async function visualizzaPrenotazione(id) {
                           data.ora_inizio || "-"
                         } - ${data.ora_fine || "-"}</p>
                         <p><strong>Tipo Attività:</strong> ${
-                          data.tipo_attivita ||
+                          escHtml(data.tipo_attivita) ||
                           '<span class="text-muted">Non specificato</span>'
                         }</p>
                         <p><strong>Stato:</strong> ${statoBadge}</p>
@@ -366,15 +366,15 @@ async function visualizzaPrenotazione(id) {
                     </div>
                     <div class="col-md-6">
                         <h6 class="text-success mb-3"><i class="bi bi-person-circle me-2"></i>Dati Utente</h6>
-                        <p><strong>Utente:</strong> ${data.utente_nome || ""} ${
-        data.utente_cognome || '<span class="text-muted">N/A</span>'
+                        <p><strong>Utente:</strong> ${escHtml(data.utente_nome) || ""} ${
+        escHtml(data.utente_cognome) || '<span class="text-muted">N/A</span>'
       }</p>
                         <p><strong>Squadra:</strong> ${
-                          data.squadra_nome ||
+                          escHtml(data.squadra_nome) ||
                           '<span class="text-muted">Nessuna</span>'
                         }</p>
                         <p><strong><i class="bi bi-telephone me-1"></i>Telefono:</strong> ${
-                          data.telefono ||
+                          escHtml(data.telefono) ||
                           '<span class="text-muted">Non fornito</span>'
                         }</p>
                         <p><strong><i class="bi bi-card-text me-1"></i>Documento:</strong> ${docIdentita}</p>
@@ -386,7 +386,7 @@ async function visualizzaPrenotazione(id) {
                 <div class="row mt-3">
                     <div class="col-12">
                         <h6 class="text-secondary mb-2"><i class="bi bi-chat-left-text me-2"></i>Note</h6>
-                        <div class="alert alert-light mb-0">${data.note}</div>
+                        <div class="alert alert-light mb-0">${escHtml(data.note)}</div>
                     </div>
                 </div>
                 `
@@ -489,7 +489,7 @@ async function modificaPrenotazione(id) {
           `<option value="${campo.id}" ${
             campo.id === prenotazione.campo_id ? "selected" : ""
           }>
-                ${campo.nome}
+                ${escHtml(campo.nome)}
             </option>`
       )
       .join("");

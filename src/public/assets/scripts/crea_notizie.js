@@ -628,7 +628,7 @@ function initializeImageUpload() {
     const alert = document.createElement("div");
     alert.className = "alert alert-success alert-dismissible fade show";
     alert.innerHTML = `
-            <i class="bi bi-check-circle me-2"></i>${message}
+            <i class="bi bi-check-circle me-2"></i>${escHtml(message)}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
 

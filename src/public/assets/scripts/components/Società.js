@@ -135,9 +135,9 @@ Cordiali saluti`);
                                 </div>
                                 <div class="mb-3">
                                     <label for="contactMessage" class="form-label">Messaggio</label>
-                                    <textarea class="form-control" id="contactMessage" rows="4" required>${decodeURIComponent(
+                                    <textarea class="form-control" id="contactMessage" rows="4" required>${escHtml(decodeURIComponent(
                                       body
-                                    )}</textarea>
+                                    ))}</textarea>
                                 </div>
                                 <div class="text-center">
                                     <button type="submit" class="btn btn-primary px-4">
@@ -184,8 +184,8 @@ Cordiali saluti`);
                         <div class="modal-header bg-primary text-white">
                             <h5 class="modal-title">
                                 <i class="fas fa-user me-2"></i>${
-                                  membro.nome
-                                } ${membro.cognome}
+                                  escHtml(membro.nome)
+                                } ${escHtml(membro.cognome)}
                             </h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
@@ -194,7 +194,7 @@ Cordiali saluti`);
                                 <div class="col-md-4 text-center mb-3">
                                     ${
                                       membro.immagine_profilo
-                                        ? `<img src="${membro.immagine_profilo}" alt="Foto di ${membro.nome}" class="img-fluid rounded-circle shadow">`
+                                        ? `<img src="${escHtml(membro.immagine_profilo)}" alt="Foto di ${escHtml(membro.nome)}" class="img-fluid rounded-circle shadow">`
                                         : `<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 120px; height: 120px;">
                                             <i class="bi bi-person-fill" style="font-size: 3rem;"></i>
                                         </div>`
@@ -206,21 +206,21 @@ Cordiali saluti`);
                                         <span class="badge role-badge role-${membro.ruolo
                                           .toLowerCase()
                                           .replace(/\s+/g, "-")} ms-2">${
-      membro.ruolo
+      escHtml(membro.ruolo)
     }</span>
                                     </div>
                                     <div class="mb-3">
                                         <strong class="text-primary"><i class="fas fa-envelope me-1"></i>Email:</strong>
                                         <a href="mailto:${
-                                          membro.email
-                                        }" class="ms-2">${membro.email}</a>
+                                          escHtml(membro.email)
+                                        }" class="ms-2">${escHtml(membro.email)}</a>
                                     </div>
                                     ${
                                       membro.telefono
                                         ? `
                                     <div class="mb-3">
                                         <strong class="text-primary"><i class="fas fa-phone me-1"></i>Telefono:</strong>
-                                        <a href="tel:${membro.telefono}" class="ms-2">${membro.telefono}</a>
+                                        <a href="tel:${escHtml(membro.telefono)}" class="ms-2">${escHtml(membro.telefono)}</a>
                                     </div>
                                     `
                                         : ""
@@ -236,9 +236,7 @@ Cordiali saluti`);
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-                            <button type="button" class="btn btn-primary" onclick="contattaMembro('${
-                              membro.email
-                            }')">
+                            <button type="button" class="btn btn-primary" data-email="${escHtml(membro.email)}" onclick="contattaMembro(this.dataset.email)">
                                 <i class="fas fa-envelope me-1"></i>Contatta
                             </button>
                         </div>
@@ -271,7 +269,7 @@ Cordiali saluti`);
                             ? "exclamation-triangle"
                             : "info-circle"
                         } me-2"></i>
-                        ${messaggio}
+                        ${escHtml(messaggio)}
                     </div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
                 </div>

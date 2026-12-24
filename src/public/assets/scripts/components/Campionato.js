@@ -48,7 +48,7 @@ class Campionato {
       row.className = squadra.classe || "";
       row.innerHTML = `
                 <th scope="row">${squadra.posizione}</th>
-                <td>${squadra.nome}</td>
+                <td>${escHtml(squadra.nome)}</td>
                 <td>${squadra.punti}</td>
             `;
       tbody.appendChild(row);

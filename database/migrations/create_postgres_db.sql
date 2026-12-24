@@ -68,6 +68,7 @@ CREATE TABLE UTENTI (
     oauth_provider VARCHAR(20) DEFAULT NULL,
     oauth_id VARCHAR(255) DEFAULT NULL,
     foto_oauth TEXT DEFAULT NULL,
+    accessi_versione INTEGER NOT NULL DEFAULT 0, -- cresce quando l'utente chiude gli altri accessi
     data_registrazione TIMESTAMP,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
@@ -90,6 +91,28 @@ CREATE TABLE UTENTI_SOSPENSIONI (
 );
 
 CREATE INDEX IF NOT EXISTS idx_sospensioni_admin ON UTENTI_SOSPENSIONI(admin_id);
+
+-- ===================== SICUREZZA ACCESSI =====================
+-- Tabella separata: UTENTI viene letta con SELECT * in molti punti, il segreto non deve uscire da lì
+CREATE TABLE IF NOT EXISTS UTENTI_DUE_FATTORI (
+    utente_id INTEGER PRIMARY KEY REFERENCES UTENTI(id) ON DELETE CASCADE,
+    segreto TEXT NOT NULL,                          -- cifrato (AES-256-GCM)
+    codici_recupero TEXT[] NOT NULL DEFAULT '{}',   -- SHA-256, monouso
+    ultimo_passo BIGINT NOT NULL DEFAULT 0,         -- un codice non vale due volte
+    tentativi INTEGER NOT NULL DEFAULT 0,
+    tentativi_da TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    attivato_il TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS UTENTI_ACCESSI (
+    id SERIAL PRIMARY KEY,
+    utente_id INTEGER NOT NULL REFERENCES UTENTI(id) ON DELETE CASCADE,
+    evento VARCHAR(30) NOT NULL,
+    metodo VARCHAR(30),
+    dispositivo VARCHAR(80),
+    creato_il TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_utenti_accessi ON UTENTI_ACCESSI(utente_id, creato_il DESC);
 
 -- ===================== UTENTI_RESET_TOKEN =====================
 CREATE TABLE UTENTI_RESET_TOKEN (

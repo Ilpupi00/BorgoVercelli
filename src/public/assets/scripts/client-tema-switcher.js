@@ -297,7 +297,7 @@ class TemaSwitcher {
         el.className = `alert alert-${tipo} alert-dismissible fade show position-fixed bottom-0 end-0 m-3 shadow-lg`;
         el.style.cssText = 'z-index:1055;min-width:220px;';
         el.setAttribute('role', 'alert');
-        el.innerHTML = `${messaggio}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        el.innerHTML = `${escHtml(messaggio)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
         document.body.appendChild(el);
         setTimeout(() => {
             el.classList.remove('show');

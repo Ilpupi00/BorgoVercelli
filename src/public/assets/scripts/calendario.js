@@ -252,9 +252,9 @@
         slot.style.top    = `${top}px`;
         slot.style.height = `${height}px`;
         slot.innerHTML = `
-          <div class="cal-slot-title">${b.campo_nome || "Campo " + b.campo_id}</div>
+          <div class="cal-slot-title">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</div>
           <div class="cal-slot-time">${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</div>
-          ${b.utente_nome ? `<div class="cal-slot-user">${b.utente_nome} ${b.utente_cognome||""}</div>` : ""}
+          ${b.utente_nome ? `<div class="cal-slot-user">${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</div>` : ""}
         `;
         slot.addEventListener("click", () => showBookingModal(b));
         col.appendChild(slot);
@@ -369,13 +369,13 @@
         slot.style.height = `${height}px`;
         slot.innerHTML = `
           <div class="cal-day-slot-header">
-            <span class="cal-day-slot-campo">${b.campo_nome || "Campo " + b.campo_id}</span>
-            <span class="cal-day-slot-status cal-slot-${b.stato}">${STATUS_LABEL[b.stato] || b.stato}</span>
+            <span class="cal-day-slot-campo">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</span>
+            <span class="cal-day-slot-status cal-slot-${escHtml(b.stato)}">${STATUS_LABEL[b.stato] || escHtml(b.stato)}</span>
           </div>
           <div class="cal-day-slot-time"><i class="bi bi-clock"></i> ${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</div>
-          ${b.utente_nome ? `<div class="cal-day-slot-user"><i class="bi bi-person"></i> ${b.utente_nome} ${b.utente_cognome||""}</div>` : ""}
-          ${b.squadra_nome ? `<div class="cal-day-slot-user"><i class="bi bi-people"></i> ${b.squadra_nome}</div>` : ""}
-          ${b.tipo_attivita ? `<div class="cal-day-slot-user"><i class="bi bi-tag"></i> ${b.tipo_attivita}</div>` : ""}
+          ${b.utente_nome ? `<div class="cal-day-slot-user"><i class="bi bi-person"></i> ${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</div>` : ""}
+          ${b.squadra_nome ? `<div class="cal-day-slot-user"><i class="bi bi-people"></i> ${escHtml(b.squadra_nome)}</div>` : ""}
+          ${b.tipo_attivita ? `<div class="cal-day-slot-user"><i class="bi bi-tag"></i> ${escHtml(b.tipo_attivita)}</div>` : ""}
         `;
         slot.addEventListener("click", () => showBookingModal(b));
         eventsCol.appendChild(slot);
@@ -424,17 +424,17 @@
 
   function buildBookingCard(b) {
     return `
-      <div class="booking-card ${b.stato}">
+      <div class="booking-card ${escHtml(b.stato)}">
         <div class="booking-header">
-          <div class="booking-campo">${b.campo_nome || "Campo " + b.campo_id}</div>
-          <span class="booking-status ${b.stato}">${STATUS_LABEL[b.stato] || b.stato}</span>
+          <div class="booking-campo">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</div>
+          <span class="booking-status ${escHtml(b.stato)}">${STATUS_LABEL[b.stato] || escHtml(b.stato)}</span>
         </div>
         <div class="booking-details">
           <div class="booking-detail"><i class="bi bi-clock"></i><span>${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</span></div>
-          ${b.utente_nome ? `<div class="booking-detail"><i class="bi bi-person"></i><span>${b.utente_nome} ${b.utente_cognome||""}</span></div>` : ""}
-          ${b.squadra_nome ? `<div class="booking-detail"><i class="bi bi-people"></i><span>${b.squadra_nome}</span></div>` : ""}
-          ${b.tipo_attivita ? `<div class="booking-detail"><i class="bi bi-tag"></i><span>${b.tipo_attivita}</span></div>` : ""}
-          ${b.note ? `<div class="booking-detail"><i class="bi bi-chat-left-text"></i><span>${b.note}</span></div>` : ""}
+          ${b.utente_nome ? `<div class="booking-detail"><i class="bi bi-person"></i><span>${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</span></div>` : ""}
+          ${b.squadra_nome ? `<div class="booking-detail"><i class="bi bi-people"></i><span>${escHtml(b.squadra_nome)}</span></div>` : ""}
+          ${b.tipo_attivita ? `<div class="booking-detail"><i class="bi bi-tag"></i><span>${escHtml(b.tipo_attivita)}</span></div>` : ""}
+          ${b.note ? `<div class="booking-detail"><i class="bi bi-chat-left-text"></i><span>${escHtml(b.note)}</span></div>` : ""}
         </div>
       </div>`;
   }

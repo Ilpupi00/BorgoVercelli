@@ -315,7 +315,7 @@ class GalleriaAdmin {
     col.className = "col-lg-3 col-md-4 col-sm-6 mb-4";
 
     const descr = image.descrizione
-      ? image.descrizione.replace(/"/g, "&quot;")
+      ? escHtml(image.descrizione)
       : "";
     const created = image.created_at
       ? new Date(image.created_at).toLocaleDateString("it-IT")
@@ -324,7 +324,7 @@ class GalleriaAdmin {
     col.innerHTML = `
       <div class="card h-100">
         <div class="card-img-container">
-          <img src="${image.url}" class="card-img-top" alt="${
+          <img src="${escHtml(image.url)}" class="card-img-top" alt="${
       descr || "Immagine galleria"
     }" style="height: 200px; object-fit: cover;">
         </div>
@@ -333,9 +333,7 @@ class GalleriaAdmin {
           <p class="card-text text-muted small">Caricato: ${created}</p>
           <div class="mt-auto">
             <div class="btn-group w-100" role="group">
-              <button class="btn btn-sm btn-outline-primary" onclick="galleriaAdmin.visualizzaImmagine('${
-                image.url
-              }')"><i class="bi bi-eye"></i></button>
+              <button class="btn btn-sm btn-outline-primary" data-url="${escHtml(image.url)}" onclick="galleriaAdmin.visualizzaImmagine(this.dataset.url)"><i class="bi bi-eye"></i></button>
               <button class="btn btn-sm btn-outline-warning modifica-btn" data-id="${
                 image.id || ""
               }" data-descrizione="${descr}"><i class="bi bi-pencil"></i></button>

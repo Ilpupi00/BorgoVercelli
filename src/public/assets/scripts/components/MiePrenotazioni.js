@@ -82,7 +82,7 @@ class MiePrenotazioni {
     this.prenotazioniCards.innerHTML = `
             <div class="col-12">
                 <div class="alert alert-danger" role="alert">
-                    <i class="bi bi-exclamation-triangle me-2"></i>${message}
+                    <i class="bi bi-exclamation-triangle me-2"></i>${escHtml(message)}
                 </div>
             </div>
         `;
@@ -176,7 +176,7 @@ class MiePrenotazioni {
                             <h3 class="mb-0 h5">
                                 <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
                                 ${
-                                  prenotazione.campo_nome ||
+                                  escHtml(prenotazione.campo_nome) ||
                                   "Campo " + prenotazione.campo_id
                                 }
                             </h3>
@@ -206,7 +206,7 @@ class MiePrenotazioni {
                                 <i class="bi bi-activity text-primary" aria-hidden="true"></i>
                                 <div class="info-content">
                                     <dt class="info-label">Attività</dt>
-                                    <dd class="info-value">${prenotazione.tipo_attivita}</dd>
+                                    <dd class="info-value">${escHtml(prenotazione.tipo_attivita)}</dd>
                                 </div>
                             </div>
                             `
@@ -219,7 +219,7 @@ class MiePrenotazioni {
                                 <i class="bi bi-people-fill text-primary" aria-hidden="true"></i>
                                 <div class="info-content">
                                     <dt class="info-label">Squadra</dt>
-                                    <dd class="info-value">${prenotazione.squadra_nome}</dd>
+                                    <dd class="info-value">${escHtml(prenotazione.squadra_nome)}</dd>
                                 </div>
                             </div>
                             `
@@ -232,7 +232,7 @@ class MiePrenotazioni {
                                 <i class="bi bi-sticky text-primary" aria-hidden="true"></i>
                                 <div class="info-content">
                                     <dt class="info-label">Note</dt>
-                                    <dd class="info-value">${prenotazione.note}</dd>
+                                    <dd class="info-value">${escHtml(prenotazione.note)}</dd>
                                 </div>
                             </div>
                             `
@@ -247,7 +247,7 @@ class MiePrenotazioni {
                         <small class="text-muted">
                             <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
                             <time datetime="${
-                              prenotazione.created_at
+                              escHtml(prenotazione.created_at)
                             }">Prenotata il ${new Date(
       prenotazione.created_at
     ).toLocaleDateString("it-IT")}</time>
@@ -269,7 +269,7 @@ class MiePrenotazioni {
       scaduta:
         '<span class="status-badge status-scaduta"><i class="bi bi-calendar-x-fill me-1"></i>Scaduta</span>',
     };
-    return badges[stato] || `<span class="status-badge">${stato}</span>`;
+    return badges[stato] || `<span class="status-badge">${escHtml(stato)}</span>`;
   }
 
   getStatusClass(stato) {
@@ -382,7 +382,7 @@ class MiePrenotazioni {
                     <div class="col-md-6 mb-3">
                         <strong><i class="bi bi-geo-alt-fill text-primary me-2"></i>Campo:</strong>
                         <p class="mb-0">${
-                          prenotazione.campo_nome ||
+                          escHtml(prenotazione.campo_nome) ||
                           "Campo " + prenotazione.campo_id
                         }</p>
                     </div>
@@ -399,7 +399,7 @@ class MiePrenotazioni {
                         ? `
                     <div class="col-md-6 mb-3">
                         <strong><i class="bi bi-activity text-primary me-2"></i>Tipo Attività:</strong>
-                        <p class="mb-0">${prenotazione.tipo_attivita}</p>
+                        <p class="mb-0">${escHtml(prenotazione.tipo_attivita)}</p>
                     </div>
                     `
                         : ""
@@ -409,7 +409,7 @@ class MiePrenotazioni {
                         ? `
                     <div class="col-md-6 mb-3">
                         <strong><i class="bi bi-people-fill text-primary me-2"></i>Squadra:</strong>
-                        <p class="mb-0">${prenotazione.squadra_nome}</p>
+                        <p class="mb-0">${escHtml(prenotazione.squadra_nome)}</p>
                     </div>
                     `
                         : ""
@@ -446,7 +446,7 @@ class MiePrenotazioni {
                         ? `
                     <div class="col-12 mb-3">
                         <strong><i class="bi bi-sticky text-primary me-2"></i>Note:</strong>
-                        <p class="mb-0">${prenotazione.note}</p>
+                        <p class="mb-0">${escHtml(prenotazione.note)}</p>
                     </div>
                     `
                         : ""

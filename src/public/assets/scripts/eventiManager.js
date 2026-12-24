@@ -481,7 +481,7 @@ class EventiManager {
       "top: 20px; right: 20px; z-index: 9999; min-width: 300px;";
     errorDiv.innerHTML = `
             <i class="fas fa-exclamation-triangle me-2"></i>
-            <strong>Errore:</strong> ${message}
+            <strong>Errore:</strong> ${escHtml(message)}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
 
