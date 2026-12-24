@@ -51,6 +51,7 @@
     "passport-google-oauth20": "^2.0.0",
     "passport-local": "^1.0.0",
     "pg": "^8.11.0",
+    "qrcode-generator": "^1.4.4",
     "quill": "^2.0.3",
     "redis": "^5.11.0",
     "resend": "^1.0.0",

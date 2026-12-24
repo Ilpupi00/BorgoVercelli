@@ -22,6 +22,11 @@ class LoginPage {
       });
     }
 
+    document.getElementById("codiceForm")?.addEventListener("submit", (event) => {
+      this.handleLogin(event);
+    });
+    if (new URLSearchParams(window.location.search).has("codice")) this.mostraCodice();
+
     if (closeBtn) {
       closeBtn.addEventListener("click", () => {
         this.handleClose();
@@ -95,13 +100,15 @@ class LoginPage {
     const email = document.getElementById("exampleInputEmail1").value;
     const password = document.getElementById("exampleInputPassword1").value;
     const remember = document.getElementById("rememberMe").checked;
+    const codice = document.getElementById("codice2fa").value;
+    const secondoPassaggio = event.target.id === "codiceForm";
     this.setLoading(true);
     try {
-      const res = await fetch("/session", {
+      const res = await fetch(secondoPassaggio ? "/session/2fa" : "/session", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, remember }),
+        body: JSON.stringify(secondoPassaggio ? { codice } : { email, password, remember }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -119,8 +126,16 @@ class LoginPage {
       } else {
         const data = await res.json();
 
+        // Password giusta, manca il codice dell'app
+        if (data.type === "2fa") {
+          this.mostraCodice();
+        }
+        // Attesa del codice scaduta: si riparte dalla password
+        else if (data.type === "ricomincia") {
+          window.location.href = "/login?error=" + encodeURIComponent(data.error);
+        }
         // Gestione account bannato
-        if (data.type === "banned") {
+        else if (data.type === "banned") {
           this.showError(
             data.message || "Il tuo account è stato bannato permanentemente."
           );
@@ -144,6 +159,19 @@ class LoginPage {
       this.showError("Errore di connessione. Riprova più tardi.");
       this.setLoading(false);
     }
+  }
+
+  /** Secondo passaggio: al posto di email e password chiede il codice */
+  mostraCodice() {
+    document
+      .querySelectorAll("#authForm, .social-login-section, .divider-wrapper, .auth-footer")
+      .forEach((el) => (el.hidden = true));
+    document.querySelector(".title").textContent = "Un ultimo passaggio";
+    document.querySelector(".subtitle").textContent = "Il tuo account ha la verifica in due passaggi";
+    const form = document.getElementById("codiceForm");
+    form.hidden = false;
+    form.prepend(document.getElementById("errorAlert"));
+    document.getElementById("codice2fa").focus();
   }
 
   async showNotificationPrompt() {
@@ -252,6 +280,7 @@ class LoginPage {
     errorAlert.classList.remove("d-none");
     // Resetta il campo password
     passwordField.value = "";
+    document.getElementById("codice2fa").value = "";
     // Nasconde l'alert dopo 5 secondi
     setTimeout(() => {
       errorAlert.classList.add("d-none");

@@ -61,6 +61,7 @@ const routesUsers = require("./features/users/routes/users");
 // Route temi
 const routesAdminTema = require("./features/admin/routes/admin-tema");
 const routesApiTemaUser = require("./features/users/routes/api-tema-user");
+const routesSicurezza = require("./features/users/routes/sicurezza");
 
 // ==================== CONFIGURAZIONE PASSPORT ====================
 /**
@@ -89,7 +90,9 @@ passport.use(
  * Una sessione con versione diversa (o senza, se precedente) non vale più.
  */
 const { versioneSessione } = require("./core/middlewares/jwt");
-passport.serializeUser(function (user, done) {
+const { apriSessione } = require("./features/users/services/accessi");
+passport.serializeUser(function (req, user, done) {
+  apriSessione(req, user);
   done(null, { id: user.id, v: versioneSessione(user) });
 });
 
@@ -591,6 +594,7 @@ app.use("/admin", routesAdminTema); // Gestione temi admin
 app.use("/api", routesApiTemaUser); // API temi user
 app.use("/campionato", routesCampionati); // Gestione campionati
 app.use("/users", routesUsers); // Profili utenti
+app.use("/profilo/sicurezza", routesSicurezza); // Password, due passaggi, dispositivi
 
 // ==================== GESTIONE FILE CARICATI ====================
 
@@ -638,6 +642,7 @@ app.set("views", [
   path.join(__dirname, "features/notizie/views"), // Notizie
   path.join(__dirname, "features/prenotazioni/views"), // Prenotazioni
   path.join(__dirname, "features/recensioni/views"), // Recensioni
+  path.join(__dirname, "features/users/views"), // Sicurezza account
   path.join(__dirname, "features/squadre/views"), // Squadre
 ]);
 

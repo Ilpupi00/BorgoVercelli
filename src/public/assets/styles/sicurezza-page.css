@@ -1,0 +1,37 @@
+/* Sicurezza account */
+.sic-page { padding-bottom: 72px; }
+.sic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.sic-col { display: grid; gap: 20px; min-width: 0; }
+.sic-page h2, .sic-dialog h2 { font-family: var(--ui-font-head); font-size: 20px; font-weight: 700; margin: 0 0 8px; }
+.sic-titolo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.sic-titolo h2 { margin: 0; }
+.sic-nota { color: var(--ui-muted); font-size: 14px; }
+.sic-avviso { color: var(--ui-warning); font-size: 14px; }
+.sic-errore { color: var(--ui-danger); }
+.sic-esito { color: var(--ui-danger); font-size: 14px; margin: 10px 0; }
+.sic-esito:empty { margin: 0 0 16px; }
+.sic-esito.is-ok { color: var(--ui-success); }
+.sic-page .form-label { margin: 12px 0 4px; }
+.sic-page .form-control { max-width: 360px; }
+.sic-page .sic-codice { max-width: 220px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.sic-apri summary { list-style: none; }
+.sic-apri summary::-webkit-details-marker { display: none; }
+.sic-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.sic-lista { list-style: none; margin: 0 0 12px; padding: 0; }
+.sic-lista li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ui-border); }
+.sic-lista li:first-child { border-top: 0; }
+.sic-lista li > div { min-width: 0; overflow-wrap: anywhere; }
+.sic-lista div .sic-nota { display: block; }
+.sic-lista .ui-chip { flex-shrink: 0; }
+.sic-lista time { text-align: right; flex-shrink: 0; }
+#formAttiva ol { padding-left: 20px; }
+#formAttiva li { margin-bottom: 6px; }
+/* Bianco in tutti i temi: le app non leggono un QR invertito */
+#qr { display: block; width: 220px; max-width: 100%; height: auto; margin: 12px 0; background: #fff; border-radius: var(--ui-r-sm); image-rendering: pixelated; }
+#segreto { overflow-wrap: anywhere; color: var(--ui-text); }
+.sic-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); background: var(--ui-surface); color: var(--ui-text); }
+.sic-dialog::backdrop { background: rgba(8, 8, 30, .6); }
+#codici { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; list-style: none; margin: 16px 0; padding: 16px; background: var(--ui-surface-2); border-radius: var(--ui-r-sm); font-family: ui-monospace, Consolas, monospace; }
+@media (max-width: 860px) {
+  .sic-grid { grid-template-columns: minmax(0, 1fr); }
+}

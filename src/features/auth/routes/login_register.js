@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { registraEvento } = require("../../users/services/accessi");
 const userDao = require("../../users/services/dao-user");
 const daoResetToken = require("../../users/services/dao-reset-token");
 const daoPreferenze = require("../../users/services/dao-preferenze");
@@ -390,6 +391,7 @@ router.post("/api/user/change-password", validateChangePassword, async (req, res
 
   try {
     await userDao.changePassword(req.user.id, currentPassword, newPassword);
+    registraEvento(req.user.id, req, "password");
     // Il cambio password chiude tutte le sessioni: questa si rinnova, "Ricordami" va rifatto
     const user = await userDao.getUserById(req.user.id);
     res.clearCookie("rememberToken");
@@ -522,6 +524,7 @@ router.post("/reset-password", validateResetPassword, async (req, res) => {
     const bcrypt = require("bcrypt");
     const hash = await bcrypt.hash(password, 10);
     await userDao.updatePassword(user.id, hash);
+    registraEvento(user.id, req, "password", "Email");
     // Invalida il token dopo l'uso
     await daoResetToken.invalidateResetToken(user.id);
     console.log("Password reset successful for user:", user.id);

@@ -6,6 +6,7 @@
  */
 
 const crypto = require("crypto");
+const { redisClient } = require("../config/redis");
 const jwt = require("jsonwebtoken");
 const userDao = require("../../features/users/services/dao-user");
 
@@ -28,7 +29,8 @@ const JWT_SECRET =
 const JWT_EXPIRY = "7d"; // Token valido per 7 giorni
 
 /**
- * Impronta della password attuale: cambia quando cambia la password, così sessioni e
+ * Impronta della password attuale: cambia quando cambia la password (o quando l'utente
+ * chiude gli altri accessi), così sessioni e
  * token "Ricordami" emessi prima smettono di valere.
  *
  * @param {Object} user - Utente con password_hash (null per chi usa solo OAuth)
@@ -37,7 +39,7 @@ const JWT_EXPIRY = "7d"; // Token valido per 7 giorni
 function versioneSessione(user) {
   return crypto
     .createHmac("sha256", JWT_SECRET)
-    .update(String(user.password_hash || ""))
+    .update(String(user.password_hash || "") + (user.accessi_versione ? `:${user.accessi_versione}` : ""))
     .digest("base64url")
     .slice(0, 22);
 }
@@ -48,18 +50,20 @@ function versioneSessione(user) {
  *
  * @function generateToken
  * @param {Object} user - Oggetto utente con id, email e tipo_utente_id
+ * @param {string} [id] - Identificativo del token, per poterlo revocare da solo
  * @returns {string} Token JWT firmato
  *
  * @example
  * const token = generateToken({ id: 1, email: 'user@example.com', tipo_utente_id: 3 });
  */
-function generateToken(user) {
+function generateToken(user, id) {
   return jwt.sign(
     {
       id: user.id,
       email: user.email,
       tipo_utente_id: user.tipo_utente_id,
       v: versioneSessione(user),
+      ...(id && { jti: id }),
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRY }
@@ -128,7 +132,14 @@ async function jwtAuth(req, res, next) {
       return next();
     }
 
+    if (decoded.jti && (await redisClient.get(`ricordami-revocato:${decoded.jti}`))) {
+      res.clearCookie("rememberToken");
+      return next();
+    }
+
     // Effettua il login automatico
+    req.idRicordami = decoded.jti;
+    req.metodoAccesso = "Ricordami";
     req.logIn(user, (err) => {
       if (err) {
         console.error("Errore login automatico:", err);
@@ -144,7 +155,11 @@ async function jwtAuth(req, res, next) {
   }
 }
 
+/** Chiave a 32 byte per uno scopo preciso, derivata da JWT_SECRET */
+const chiaveDerivata = (scopo) => crypto.createHmac("sha256", JWT_SECRET).update(scopo).digest();
+
 module.exports = {
+  chiaveDerivata,
   versioneSessione,
   generateToken,
   verifyToken,

@@ -5,6 +5,8 @@ const passport = require("passport");
 const AppleStrategy = require("passport-apple");
 const router = require("../src/features/auth/routes/oauth");
 
+jest.mock("../src/core/config/database", () => ({ query: jest.fn().mockResolvedValue({ rows: [] }) }));
+
 describe("Accesso con Apple: state anti-CSRF", () => {
   let app;
   let scambioCodice;
@@ -51,5 +53,14 @@ describe("Accesso con Apple: state anti-CSRF", () => {
     const ok = await torna(cookie.split(";")[0], state);
     expect(ok.headers.location).toBe("/homepage");
     expect(scambioCodice).toHaveBeenCalledTimes(1);
+  });
+
+  it("con la verifica in due passaggi chiede il codice invece di entrare", async () => {
+    const db = require("../src/core/config/database");
+    db.query.mockResolvedValueOnce({ rows: [{ attivato_il: new Date(), codici: 10 }] });
+    const avvio = await request(app).get("/auth/apple");
+    const state = new URL(avvio.headers.location).searchParams.get("state");
+    const res = await torna(avvio.headers["set-cookie"][0].split(";")[0], state);
+    expect(res.headers.location).toBe("/login?codice=1");
   });
 });

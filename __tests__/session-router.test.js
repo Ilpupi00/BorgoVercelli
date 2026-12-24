@@ -29,6 +29,8 @@ jest.mock("../src/shared/services/webpush", () => ({
   loadSubscriptions: jest.fn().mockReturnValue([])
 }));
 
+jest.mock("../src/core/config/database", () => ({ query: jest.fn().mockResolvedValue({ rows: [] }) }));
+
 describe("Session Router", () => {
   let app;
 

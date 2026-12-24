@@ -4,15 +4,23 @@ const express = require("express");
 const router = express.Router();
 const passport = require("passport");
 const getLoggedUser = require("../../core/middlewares/getUser");
-const { generateToken } = require("../../core/middlewares/jwt");
+const { generateToken, versioneSessione } = require("../../core/middlewares/jwt");
+const crypto = require("crypto");
+const { body } = require("express-validator");
 const { redisClient } = require("../../core/config/redis");
+const { handleValidation } = require("../../core/middlewares/validators");
+const userDao = require("../../features/users/services/dao-user");
+const dueFattori = require("../../features/users/services/due-fattori");
+const { registraEvento, registraTentativo } = require("../../features/users/services/accessi");
 
 // Login
 router.post("/session", (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) return next(err);
-    if (!user)
+    if (!user) {
+      registraTentativo(req.body.email, req);
       return res.status(401).json({ error: info?.message || "Login fallito" });
+    }
 
     // Verifica stato utente prima del login
     if (user.isBannato && user.isBannato()) {
@@ -62,9 +70,50 @@ router.post("/session", (req, res, next) => {
 });
 
 /**
- * Helper: esegue il login effettivo dell'utente (dopo i controlli stato)
+ * Password giusta: se l'utente ha la verifica in due passaggi l'accesso resta in attesa
+ * del codice, altrimenti si completa subito
  */
-function doLogin(req, res, next, user) {
+async function doLogin(req, res, next, user) {
+  try {
+    if (await dueFattori.mettiInAttesa(req, user, "Password", !!req.body.remember)) {
+      return res.status(401).json({ type: "2fa", error: "Inserisci il codice della verifica in due passaggi" });
+    }
+  } catch (err) {
+    return next(err);
+  }
+  completaLogin(req, res, next, user, "Password", req.body.remember);
+}
+
+/** Secondo passaggio, dopo la password o dopo Google/Facebook/Apple */
+router.post(
+  "/session/2fa",
+  body("codice").isString().trim().isLength({ min: 6, max: 20 }).withMessage("Codice non valido"),
+  handleValidation,
+  async (req, res, next) => {
+    try {
+      const attesa = req.session?.accesso2fa;
+      const user = attesa && attesa.scade > Date.now() ? await userDao.getUserById(attesa.id) : null;
+      if (!user || user.isBannato() || attesa.v !== versioneSessione(user)) {
+        return res.status(401).json({ type: "ricomincia", error: "Tempo scaduto. Accedi di nuovo." });
+      }
+      const esito = await dueFattori.verifica(user.id, req.body.codice);
+      if (esito !== "ok") {
+        registraEvento(user.id, req, "codice_errato", attesa.metodo);
+        return res.status(esito === "bloccato" ? 429 : 401).json({ error: dueFattori.MESSAGGI[esito] });
+      }
+      completaLogin(req, res, next, user, attesa.metodo, attesa.ricordami);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+/**
+ * Helper: esegue il login effettivo dell'utente (dopo tutti i controlli)
+ */
+function completaLogin(req, res, next, user, metodo, ricordami) {
+  req.metodoAccesso = metodo;
+  if (ricordami) req.idRicordami = crypto.randomUUID();
   req.logIn(user, async (err) => {
       if (err) return next(err);
 
@@ -75,8 +124,8 @@ function doLogin(req, res, next, user) {
       console.log(`[SESSION] 💾 Salvata in Redis con TTL: 7 giorni`);
 
       // Se l'utente ha selezionato "Ricordami", genera un JWT token
-      if (req.body.remember) {
-        const token = generateToken(user);
+      if (ricordami) {
+        const token = generateToken(user, req.idRicordami);
         // Imposta il cookie con il token JWT (valido 7 giorni)
         res.cookie("rememberToken", token, {
           maxAge: 7 * 24 * 60 * 60 * 1000, // 7 giorni
