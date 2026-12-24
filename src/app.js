@@ -85,20 +85,23 @@ passport.use(
 );
 
 /**
- * Serializza l'utente nella sessione (salva solo l'ID)
+ * Serializza l'utente nella sessione: ID e versione, che cambia con la password.
+ * Una sessione con versione diversa (o senza, se precedente) non vale più.
  */
+const { versioneSessione } = require("./core/middlewares/jwt");
 passport.serializeUser(function (user, done) {
-  done(null, user.id);
+  done(null, { id: user.id, v: versioneSessione(user) });
 });
 
 /**
  * Deserializza l'utente dalla sessione (recupera l'oggetto completo)
  */
-passport.deserializeUser(function (id, done) {
+passport.deserializeUser(function (sessione, done) {
+  if (!sessione?.id) return done(null, false);
   userDao
-    .getUserById(id)
+    .getUserById(sessione.id)
     .then((user) => {
-      done(null, user);
+      done(null, sessione.v === versioneSessione(user) ? user : false);
     })
     .catch((err) => {
       console.error("[PASSPORT] Errore deserializeUser:", err);
@@ -218,6 +221,10 @@ app.get("/", (req, res) => {
 
 // Configura i middleware
 app.use(express.json({ limit: "10mb" }));
+// I link di reset, verifica e annullamento contengono un token: non deve finire nei log
+morgan.token("url", (req) =>
+  (req.originalUrl || req.url).replace(/(\/(?:reset-password|verifica|annulla)\/)[^/?]+/g, "$1***"),
+);
 app.use(morgan("tiny"));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());
@@ -256,6 +263,13 @@ app.get(
     );
   },
 );
+
+// File caricati dagli utenti: se uno viene aperto come pagina non può eseguire nulla
+app.use(["/uploads", "/src/public/uploads"], (req, res, next) => {
+  res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
 
 /**
  * Serve i file statici dalla cartella "public"

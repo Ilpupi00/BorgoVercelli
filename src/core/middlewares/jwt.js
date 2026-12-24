@@ -5,6 +5,7 @@
  * Permette agli utenti di rimanere autenticati tra sessioni diverse tramite cookie.
  */
 
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const userDao = require("../../features/users/services/dao-user");
 
@@ -27,6 +28,21 @@ const JWT_SECRET =
 const JWT_EXPIRY = "7d"; // Token valido per 7 giorni
 
 /**
+ * Impronta della password attuale: cambia quando cambia la password, così sessioni e
+ * token "Ricordami" emessi prima smettono di valere.
+ *
+ * @param {Object} user - Utente con password_hash (null per chi usa solo OAuth)
+ * @returns {string} Impronta non reversibile
+ */
+function versioneSessione(user) {
+  return crypto
+    .createHmac("sha256", JWT_SECRET)
+    .update(String(user.password_hash || ""))
+    .digest("base64url")
+    .slice(0, 22);
+}
+
+/**
  * Genera un token JWT per l'utente
  * Codifica informazioni base dell'utente nel payload
  *
@@ -43,6 +59,7 @@ function generateToken(user) {
       id: user.id,
       email: user.email,
       tipo_utente_id: user.tipo_utente_id,
+      v: versioneSessione(user),
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRY }
@@ -58,7 +75,7 @@ function generateToken(user) {
  */
 function verifyToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
   } catch (err) {
     return null;
   }
@@ -106,7 +123,7 @@ async function jwtAuth(req, res, next) {
     // Recupera l'utente dal database
     const user = await userDao.getUserById(decoded.id);
 
-    if (!user) {
+    if (!user || decoded.v !== versioneSessione(user)) {
       res.clearCookie("rememberToken");
       return next();
     }
@@ -128,6 +145,7 @@ async function jwtAuth(req, res, next) {
 }
 
 module.exports = {
+  versioneSessione,
   generateToken,
   verifyToken,
   jwtAuth,

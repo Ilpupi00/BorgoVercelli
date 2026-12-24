@@ -328,7 +328,7 @@ class GestioneNotizie {
                     ? "exclamation-triangle"
                     : "info-circle"
                 } me-2"></i>
-                ${message}
+                ${escHtml(message)}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
 

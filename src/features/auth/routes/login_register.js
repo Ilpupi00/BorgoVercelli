@@ -10,7 +10,7 @@ const eventiDao = require("../../eventi/services/dao-eventi");
 const fs = require("fs");
 const path = require("path");
 const { isLoggedIn } = require("../../../core/middlewares/auth");
-const { upload, uploadDir } = require("../../../core/config/multer");
+const { uploadDir, uploadConfig, ESTENSIONI } = require("../../../core/config/multer");
 const multer = require("multer");
 const {
   validateRegistrazione,
@@ -31,21 +31,14 @@ const userStorage = multer.diskStorage({
       req.user.id +
       "_" +
       Date.now() +
-      path.extname(file.originalname);
+      ESTENSIONI[file.mimetype];
     cb(null, uniqueName);
   },
 });
 
 const uploadProfilePic = multer({
   storage: userStorage,
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Solo file immagine sono permessi"), false);
-    }
-  },
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  ...uploadConfig,
 });
 
 router.post("/registrazione", validateRegistrazione, async (req, res) => {
@@ -357,13 +350,13 @@ router.post(
     }
 
     // Controlla tipo MIME
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    const allowedTypes = Object.keys(ESTENSIONI);
     if (!allowedTypes.includes(req.file.mimetype)) {
       return res
         .status(400)
         .json({
           success: false,
-          error: "Tipo file non supportato. Usa JPEG, PNG, GIF o WebP.",
+          error: "Tipo file non supportato. Usa JPEG, PNG, GIF, WebP o AVIF.",
         });
     }
 
@@ -397,7 +390,13 @@ router.post("/api/user/change-password", validateChangePassword, async (req, res
 
   try {
     await userDao.changePassword(req.user.id, currentPassword, newPassword);
-    res.json({ message: "Password cambiata con successo" });
+    // Il cambio password chiude tutte le sessioni: questa si rinnova, "Ricordami" va rifatto
+    const user = await userDao.getUserById(req.user.id);
+    res.clearCookie("rememberToken");
+    req.logIn(user, (err) => {
+      if (err) console.error("Errore rinnovo sessione:", err);
+      res.json({ message: "Password cambiata con successo" });
+    });
   } catch (err) {
     console.error("Errore cambio password:", err);
     res
@@ -414,6 +413,9 @@ router.use((err, req, res, next) => {
     return res
       .status(400)
       .json({ success: false, error: "File troppo grande. Max 10MB." });
+  }
+  if (err.message?.startsWith("Formato non supportato")) {
+    return res.status(400).json({ success: false, error: err.message });
   }
   if (err.message === "Solo immagini!") {
     return res
@@ -511,7 +513,6 @@ router.get("/reset-success", (req, res) => {
 
 router.get("/reset-password/:token", async (req, res) => {
   const { token } = req.params;
-  console.log("Accessing reset-password with token:", token);
   try {
     const user = await daoResetToken.getUserByResetToken(token);
     if (!user) {

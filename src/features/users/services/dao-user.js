@@ -144,7 +144,7 @@ exports.getUser = function (email, password) {
         return reject({ error: "User not found" });
       }
       bcrypt
-        .compare(password, user.password_hash)
+        .compare(password, user.password_hash || "") // null = account solo OAuth
         .then((isMatch) => {
           if (isMatch) {
             resolve(User.from(user));
@@ -542,7 +542,7 @@ exports.changePassword = function (userId, currentPassword, newPassword) {
 
       // Verifica la password attuale
       bcrypt
-        .compare(currentPassword, user.password_hash)
+        .compare(currentPassword, user.password_hash || "")
         .then((isMatch) => {
           if (!isMatch) {
             return reject({ error: "Password attuale non corretta" });
@@ -1179,6 +1179,22 @@ exports.searchUsers = function (query, onlyDirigenti = false) {
         resolve((users || []).map((user) => User.from(user)));
       });
     }
+  });
+};
+
+/**
+ * Salva una nuova password già cifrata (reset via email)
+ * @param {number} userId - ID utente
+ * @param {string} hash - Hash bcrypt della nuova password
+ * @returns {Promise<void>}
+ */
+exports.updatePassword = function (userId, hash) {
+  return new Promise((resolve, reject) => {
+    sqlite.run(
+      "UPDATE UTENTI SET password_hash = ?, updated_at = NOW() WHERE id = ?",
+      [hash, userId],
+      (err) => (err ? reject({ error: "Error updating password: " + err.message }) : resolve())
+    );
   });
 };
 

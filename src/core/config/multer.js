@@ -17,13 +17,26 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+// Il tipo dichiarato dal client decide l'estensione, mai il nome originale: così /uploads
+// non può servire una pagina HTML. SVG escluso perché può contenere script.
+const ESTENSIONI = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+  "image/avif": ".avif",
+};
+
+const nomeSicuro = (file) =>
+  path.parse(file.originalname).name.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 80) +
+  ESTENSIONI[file.mimetype];
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() + "-" + file.originalname.replace(/[^a-zA-Z0-9.]/g, "_");
+    const uniqueName = Date.now() + "-" + nomeSicuro(file);
     cb(null, uniqueName);
   },
 });
@@ -33,20 +46,16 @@ const squadraStorage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueName =
-      "squadra_" +
-      Date.now() +
-      "_" +
-      file.originalname.replace(/[^a-zA-Z0-9.]/g, "_");
+    const uniqueName = "squadra_" + Date.now() + "_" + nomeSicuro(file);
     cb(null, uniqueName);
   },
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image/")) {
+  if (Object.hasOwn(ESTENSIONI, file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Solo file immagine sono permessi"), false);
+    cb(new Error("Formato non supportato: usa JPEG, PNG, GIF, WebP o AVIF"), false);
   }
 };
 
@@ -73,4 +82,6 @@ module.exports = {
   upload,
   uploadSquadra,
   uploadDir,
+  uploadConfig,
+  ESTENSIONI,
 };

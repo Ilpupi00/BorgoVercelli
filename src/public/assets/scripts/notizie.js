@@ -301,7 +301,7 @@ class NotizieManager {
   addFilterTag(text, type) {
     const tag = document.createElement("span");
     tag.className = "filter-tag";
-    tag.innerHTML = `${text} <span class="remove-filter" data-type="${type}">&times;</span>`;
+    tag.innerHTML = `${escHtml(text)} <span class="remove-filter" data-type="${type}">&times;</span>`;
 
     tag.querySelector(".remove-filter").addEventListener("click", () => {
       this.removeFilter(type);
@@ -467,7 +467,7 @@ class NotizieManager {
       }
     );
     const excerpt = notizia.contenuto
-      ? notizia.contenuto.replace(/<[^>]*>/g, "").substring(0, 120) + "..."
+      ? escHtml(testoDaHtml(notizia.contenuto).substring(0, 120)) + "..."
       : "Nessuna descrizione";
     const linkId = notizia.id || notizia.N_id;
 
@@ -482,7 +482,7 @@ class NotizieManager {
 
     article.innerHTML = `
             <div class="card-image">
-                <img src="${imageUrl}" alt="${notizia.titolo}" class="card-img">
+                <img src="${escHtml(imageUrl)}" alt="${escHtml(notizia.titolo)}" class="card-img">
                 <div class="card-overlay">
                     <span class="read-more-btn">
                         <i class="bi bi-eye"></i> Leggi
@@ -495,7 +495,7 @@ class NotizieManager {
                         <i class="bi bi-calendar-event"></i> ${dateStr}
                     </span>
                 </div>
-                <h3 class="card-title">${notizia.titolo}</h3>
+                <h3 class="card-title">${escHtml(notizia.titolo)}</h3>
                 <p class="card-excerpt">${excerpt}</p>
                 ${buttonHtml}
             </div>
@@ -555,7 +555,7 @@ class NotizieManager {
     }
     const errorDiv = document.createElement("div");
     errorDiv.className = "alert alert-danger text-center mt-3";
-    errorDiv.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${message}`;
+    errorDiv.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${escHtml(message)}`;
     container.appendChild(errorDiv);
 
     setTimeout(() => {

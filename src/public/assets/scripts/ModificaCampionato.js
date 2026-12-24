@@ -89,9 +89,7 @@ function renderTeams(teams) {
             <td>${team.gol_fatti || 0}</td>
             <td>${team.gol_subiti || 0}</td>
             <td class="text-end">
-                <button class="btn btn-sm btn-outline-danger" onclick="removeTeam('${escapeHtml(
-                  team.nome
-                )}')" title="Rimuovi">
+                <button class="btn btn-sm btn-outline-danger" data-nome="${escapeHtml(team.nome)}" onclick="removeTeam(this.dataset.nome)" title="Rimuovi">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>

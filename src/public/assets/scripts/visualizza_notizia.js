@@ -116,7 +116,7 @@ class NotiziaVisualizer {
                 ? "exclamation-triangle"
                 : "info-circle"
             } me-2"></i>
-            ${message}
+            ${escHtml(message)}
         `;
 
     document.body.appendChild(notification);

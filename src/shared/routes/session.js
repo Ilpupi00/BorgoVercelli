@@ -72,7 +72,6 @@ function doLogin(req, res, next, user) {
       console.log(
         `[SESSION] 📝 Sessione creata per utente ${user.id} (${user.email})`
       );
-      console.log(`[SESSION] 🔑 Session ID: ${req.sessionID}`);
       console.log(`[SESSION] 💾 Salvata in Redis con TTL: 7 giorni`);
 
       // Se l'utente ha selezionato "Ricordami", genera un JWT token
@@ -125,7 +124,6 @@ function doLogin(req, res, next, user) {
 
 // Logout
 router.delete("/session", (req, res, next) => {
-  const sessionID = req.sessionID;
   const userId = req.user?.id || "unknown";
 
   req.logout(function (err) {
@@ -133,7 +131,6 @@ router.delete("/session", (req, res, next) => {
 
     // Log sessione cancellata da Redis
     console.log(`[SESSION] 📝 Sessione cancellata per utente ${userId}`);
-    console.log(`[SESSION] 🔑 Session ID: ${sessionID}`);
     console.log(`[SESSION] 🗑️  Rimossa da Redis`);
 
     // Rimuovi il token JWT se presente
@@ -176,7 +173,7 @@ router.get("/session/stats/redis", async (req, res) => {
           const parsed = JSON.parse(sessionData);
           sessions.push({
             id: key.replace("sess:", ""),
-            userId: parsed.passport?.user || null,
+            userId: parsed.passport?.user?.id || null,
             createdAt:
               new Date(parsed.cookie?.originalMaxAge).toISOString() || null,
           });

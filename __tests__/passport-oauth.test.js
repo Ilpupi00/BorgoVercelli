@@ -91,11 +91,22 @@ describe("Passport OAuth", () => {
 
     it("should handle existing google user by email", async () => {
       db.query.mockResolvedValueOnce({ rows: [] }); // oauth check
-      db.query.mockResolvedValueOnce({ rows: [{ id: 1 }] }); // email check
+      db.query.mockResolvedValueOnce({ rows: [{ id: 1, password_hash: "di un estraneo" }] }); // email check
       
       const done = jest.fn();
       await googleCallback("at", "rt", { id: "g1", emails: [{ value: "test@test.com" }] }, done);
-      expect(done).toHaveBeenCalledWith(null, { id: 1 });
+      expect(done).toHaveBeenCalledWith(null, { id: 1, password_hash: null });
+      expect(db.query.mock.calls[2][1]).toEqual(["google", "g1", 1, null]);
+    });
+
+    it("non collega un account se l'email non è verificata dal provider", async () => {
+      db.query.mockResolvedValueOnce({ rows: [] }); // oauth check
+      db.query.mockResolvedValueOnce({ rows: [{ id: 1 }] }); // email check
+
+      const done = jest.fn();
+      await googleCallback("at", "rt", { id: "g1", emails: [{ value: "test@test.com" }], _json: { email_verified: false } }, done);
+      expect(done).toHaveBeenCalledWith(expect.any(Error), null);
+      expect(db.query).toHaveBeenCalledTimes(2);
     });
 
     it("should handle facebook callback error", async () => {

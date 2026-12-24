@@ -214,7 +214,7 @@ function showErrors(errors) {
   const errorDiv = document.createElement("div");
   errorDiv.className = "alert alert-danger animate__animated animate__shakeX";
   errorDiv.innerHTML =
-    '<i class="bi bi-exclamation-triangle me-2"></i>' + errors.join("<br>");
+    '<i class="bi bi-exclamation-triangle me-2"></i>' + errors.map(escHtml).join("<br>");
 
   form.insertBefore(errorDiv, form.firstChild);
 }
@@ -231,7 +231,7 @@ function showSuccessMessage(message) {
   const successDiv = document.createElement("div");
   successDiv.className =
     "alert alert-success animate__animated animate__fadeIn";
-  successDiv.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + message;
+  successDiv.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + escHtml(message);
 
   form.insertBefore(successDiv, form.firstChild);
 

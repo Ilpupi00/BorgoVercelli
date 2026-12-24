@@ -115,19 +115,19 @@ class ModalManager {
                         <div class="modal-header bg-${type}">
                             <h5 class="modal-title">
                                 <i class="bi bi-exclamation-triangle"></i>
-                                ${title}
+                                ${escHtml(title)}
                             </h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body">
-                            <p>${message}</p>
+                            <p>${escHtml(message)}</p>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                                ${cancelText}
+                                ${escHtml(cancelText)}
                             </button>
                             <button type="button" class="btn btn-${type}" data-confirm="true">
-                                ${confirmText}
+                                ${escHtml(confirmText)}
                             </button>
                         </div>
                     </div>
@@ -241,8 +241,8 @@ class ToastManager {
                     <i class="${icon}"></i>
                 </div>
                 <div class="toast-content">
-                    ${title ? `<div class="toast-title">${title}</div>` : ""}
-                    <div class="toast-message">${message}</div>
+                    ${title ? `<div class="toast-title">${escHtml(title)}</div>` : ""}
+                    <div class="toast-message">${escHtml(message)}</div>
                 </div>
                 <button class="toast-close" aria-label="Chiudi">
                     <i class="bi bi-x"></i>
@@ -426,7 +426,7 @@ const LoadingOverlay = {
     overlay.innerHTML = `
             <div class="text-center">
                 <div class="loading-spinner mb-3"></div>
-                <p class="fw-semibold text-dark">${message}</p>
+                <p class="fw-semibold text-dark">${escHtml(message)}</p>
             </div>
         `;
     document.body.appendChild(overlay);

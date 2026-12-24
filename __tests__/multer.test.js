@@ -51,13 +51,23 @@ describe("Multer config", () => {
     expect(cbDest).toHaveBeenCalledWith(null, multerConfig.uploadDir);
 
     const cbFile = jest.fn();
-    storageConfig.filename(null, { originalname: "test file.png" }, cbFile);
+    storageConfig.filename(null, { originalname: "test file.png", mimetype: "image/png" }, cbFile);
     expect(cbFile).toHaveBeenCalledWith(null, expect.stringContaining("test_file.png"));
+
+    // L'estensione viene dal tipo ammesso, mai dal nome scelto dal client
+    const cbHtml = jest.fn();
+    storageConfig.filename(null, { originalname: "x.html", mimetype: "image/png" }, cbHtml);
+    expect(cbHtml.mock.calls[0][1]).toMatch(/^\d+-x\.png$/);
+    for (const mimetype of ["image/svg+xml", "text/html", "constructor"]) {
+      const cbNo = jest.fn();
+      config.fileFilter(null, { mimetype }, cbNo);
+      expect(cbNo).toHaveBeenCalledWith(expect.any(Error), false);
+    }
 
     // Test squadra storage config
     const squadraStorageConfig = multer.diskStorage.mock.calls[1][0];
     const cbSquadraFile = jest.fn();
-    squadraStorageConfig.filename(null, { originalname: "test file.png" }, cbSquadraFile);
+    squadraStorageConfig.filename(null, { originalname: "test file.png", mimetype: "image/png" }, cbSquadraFile);
     expect(cbSquadraFile).toHaveBeenCalledWith(null, expect.stringContaining("squadra_"));
   });
 });

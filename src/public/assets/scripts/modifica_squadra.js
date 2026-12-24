@@ -827,15 +827,15 @@ class ManagerManager {
 
       suggestionItem.innerHTML = `
                 <div class="suggestion-avatar">
-                    ${user.nome.charAt(0)}${user.cognome.charAt(0)}
+                    ${escHtml(user.nome.charAt(0))}${escHtml(user.cognome.charAt(0))}
                 </div>
                 <div class="suggestion-info">
-                    <div class="suggestion-name">${user.nome} ${
-        user.cognome
+                    <div class="suggestion-name">${escHtml(user.nome)} ${
+        escHtml(user.cognome)
       }</div>
-                    <div class="suggestion-email">${user.email}</div>
+                    <div class="suggestion-email">${escHtml(user.email)}</div>
                     <span class="suggestion-role">${
-                      user.tipo_utente_nome || "Utente"
+                      escHtml(user.tipo_utente_nome) || "Utente"
                     }</span>
                 </div>
             `;

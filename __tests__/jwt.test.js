@@ -95,6 +95,16 @@ describe("Middleware: jwt (Autenticazione / Token)", () => {
       expect(next).toHaveBeenCalled();
     });
 
+    it("rifiuta il token emesso prima di un cambio password", async () => {
+      req.cookies.rememberToken = generateToken({ ...mockUser, password_hash: "vecchia" });
+      userDao.getUserById.mockResolvedValue({ ...mockUser, password_hash: "nuova" });
+
+      await jwtAuth(req, res, next);
+      expect(res.clearCookie).toHaveBeenCalledWith("rememberToken");
+      expect(req.logIn).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalled();
+    });
+
     it("should clear cookie if user does not exist in DB", async () => {
       const validToken = generateToken(mockUser);
       req.cookies.rememberToken = validToken;
