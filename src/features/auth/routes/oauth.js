@@ -7,6 +7,7 @@
 
 "use strict";
 
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const passport = require("passport");
@@ -96,6 +97,11 @@ router.get(
 
 // ==================== APPLE ====================
 
+// Anti-CSRF: il callback vale solo per il browser che ha iniziato il login. Apple risponde
+// con un POST da un altro sito, dove il cookie di sessione (lax) non arriva: serve un cookie
+// dedicato SameSite=None. passport-apple genera uno state ma non lo verifica.
+const COOKIE_APPLE = { httpOnly: true, secure: true, sameSite: "none", path: "/auth/apple" };
+
 /**
  * Avvia il flusso OAuth con Apple (Sign in with Apple)
  */
@@ -112,7 +118,11 @@ router.get(
     }
     next();
   },
-  passport.authenticate("apple")
+  (req, res, next) => {
+    const state = crypto.randomBytes(24).toString("hex");
+    res.cookie("apple_state", state, { ...COOKIE_APPLE, maxAge: 10 * 60 * 1000 });
+    passport.authenticate("apple", { state })(req, res, next);
+  }
 );
 
 /**
@@ -121,6 +131,14 @@ router.get(
  */
 router.post(
   "/auth/apple/callback",
+  (req, res, next) => {
+    const atteso = req.cookies?.apple_state;
+    res.clearCookie("apple_state", COOKIE_APPLE);
+    if (!atteso || atteso !== req.body?.state) {
+      return res.redirect("/login?error=apple_failed");
+    }
+    next();
+  },
   passport.authenticate("apple", { failureRedirect: "/login?error=apple_failed" }),
   (req, res) => {
     console.log(

@@ -27,6 +27,31 @@ describe("Service: Email Service (SMTP/APIs)", () => {
         mockVerify.mockResolvedValue(true);
     });
 
+    it("mostra sempre come testo quello che scrivono gli utenti", async () => {
+        const X = '<a href="https://x.example">clicca</a>';
+        const D = { dataOra: X, attivita: X, luogo: X, campo_nome: X, data_prenotazione: X, ora_inizio: X, ora_fine: X };
+        const S = emailService;
+        await S.sendEmail({ fromName: X, fromEmail: "a@example.com", subject: "s", message: `${X}\nriga`, phone: X });
+        await S.sendSospensioneEmail("a@example.com", X, X, new Date());
+        await S.sendBanEmail("a@example.com", X, X);
+        await S.sendRevocaEmail("a@example.com", X);
+        await S.sendPrenotazioneRicevutaEmail("a@example.com", X, D);
+        await S.SendPrenotazioneConfermataEmail("a@example.com", X, D);
+        await S.sendPrenotazioneAdminEmail("a@example.com", X, D);
+        await S.sendReminderEmail("a@example.com", X, D);
+        await S.sendReminderEmail("a@example.com", X, D, { isAdmin: true });
+        await S.sendPrenotazioneVerificationEmail("a@example.com", X, D, "https://s.example/v", "https://s.example/a");
+
+        expect(mockSendMail).toHaveBeenCalledTimes(10);
+        for (const [mail] of mockSendMail.mock.calls) {
+            expect(mail.html).not.toContain(X);
+            expect(mail.html).toContain("&lt;a href=&quot;https://x.example&quot;&gt;clicca&lt;/a&gt;");
+        }
+        const [contatto] = mockSendMail.mock.calls[0];
+        expect(contatto.html).toContain("<br>riga");
+        expect(contatto.replyTo.match(/[<>]/g)).toEqual(["<", ">"]);
+    });
+
     describe("sendEmail (Generic Contact)", () => {
         it("should format email correctly and execute send using nodemailer", async () => {
             const formData = {

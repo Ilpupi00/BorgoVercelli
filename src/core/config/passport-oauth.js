@@ -10,6 +10,7 @@
 
 "use strict";
 
+const jwt = require("jsonwebtoken");
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const FacebookStrategy = require("passport-facebook").Strategy;
@@ -228,10 +229,16 @@ function configureApple() {
       },
       async (accessToken, refreshToken, idToken, profile, done) => {
         try {
+          // passport-apple passa l'id_token ancora codificato. Arriva direttamente da Apple
+          // via HTTPS nello scambio del codice, quindi basta decodificarlo.
+          const dati = jwt.decode(idToken);
+          if (typeof dati?.sub !== "string" || !dati.sub)
+            throw new Error("Risposta di Apple senza identificativo utente");
           // Apple manda nome/email solo al primo login
           const appleProfile = {
-            id: idToken.sub,
-            emails: idToken.email ? [{ value: idToken.email }] : [],
+            id: dati.sub,
+            emails: dati.email ? [{ value: dati.email }] : [],
+            _json: { email_verified: String(dati.email_verified) === "true" },
             name: {
               givenName: profile && profile.name ? profile.name.firstName : "",
               familyName: profile && profile.name ? profile.name.lastName : "",

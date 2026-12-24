@@ -10,6 +10,9 @@ jest.mock("passport", () => ({
   use: jest.fn()
 }));
 
+// passport-apple consegna l'id_token come JWT codificato, non come oggetto
+const idTokenApple = (dati) => require("jsonwebtoken").sign(dati, "finto");
+
 describe("Passport OAuth", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -123,15 +126,41 @@ describe("Passport OAuth", () => {
       db.query.mockResolvedValueOnce({ rows: [{ id: 1 }] }); // insert
       
       const done = jest.fn();
-      await appleCallback("at", "rt", { sub: "a1", email: "test@test.com" }, { name: { firstName: "A", lastName: "B" } }, done);
+      await appleCallback("at", "rt", idTokenApple({ sub: "a1", email: "test@test.com" }), { name: { firstName: "A", lastName: "B" } }, done);
       expect(done).toHaveBeenCalledWith(null, { id: 1 });
+    });
+
+    it("Apple: ogni utente ha il proprio identificativo", async () => {
+      db.query.mockResolvedValue({ rows: [{ id: 1 }] });
+      const done = jest.fn();
+      await appleCallback("at", "rt", idTokenApple({ sub: "a1" }), {}, done);
+      await appleCallback("at", "rt", idTokenApple({ sub: "a2" }), {}, done);
+      const ids = db.query.mock.calls.filter(([sql]) => sql.includes("oauth_id = $2")).map(([, v]) => v);
+      expect(ids).toEqual([["apple", "a1"], ["apple", "a2"]]);
+      db.query.mockReset();
+
+      for (const nonValido of ["non-un-jwt", undefined, idTokenApple({ email: "x@example.com" })]) {
+        const rifiuto = jest.fn();
+        await appleCallback("at", "rt", nonValido, {}, rifiuto);
+        expect(rifiuto).toHaveBeenCalledWith(expect.any(Error), null);
+      }
+      expect(db.query).not.toHaveBeenCalled();
+    });
+
+    it("Apple: non collega un account se l'email non è verificata", async () => {
+      db.query.mockResolvedValueOnce({ rows: [] });
+      db.query.mockResolvedValueOnce({ rows: [{ id: 1 }] });
+      const done = jest.fn();
+      await appleCallback("at", "rt", idTokenApple({ sub: "a1", email: "test@test.com", email_verified: "false" }), {}, done);
+      expect(done).toHaveBeenCalledWith(expect.any(Error), null);
+      expect(db.query).toHaveBeenCalledTimes(2);
     });
 
     it("should handle apple callback error", async () => {
       db.query.mockRejectedValueOnce(new Error("db error")); // oauth check
       
       const done = jest.fn();
-      await appleCallback("at", "rt", { sub: "a1", email: "test@test.com" }, { name: { firstName: "A", lastName: "B" } }, done);
+      await appleCallback("at", "rt", idTokenApple({ sub: "a1", email: "test@test.com" }), { name: { firstName: "A", lastName: "B" } }, done);
       expect(done).toHaveBeenCalledWith(expect.any(Error), null);
     });
   });

@@ -4,6 +4,13 @@ const nodemailer = require("nodemailer");
 const path = require("path");
 const fs = require("fs");
 
+// Testo scritto dagli utenti: nelle email va sempre mostrato come testo, mai come HTML
+const esc = (v) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+
 // Optional SendGrid fallback - DISABLED (not used)
 let sgMail = null;
 
@@ -555,21 +562,21 @@ exports.sendEmail = async function ({
                                     <div class="content">
                                         <div class="field">
                                             <strong>👤 Mittente</strong>
-                                            <div class="field-value">${fromName}</div>
+                                            <div class="field-value">${esc(fromName)}</div>
                                         </div>
                                         <div class="field">
                                             <strong>📧 Email</strong>
-                                            <div class="field-value">${fromEmail}</div>
+                                            <div class="field-value">${esc(fromEmail)}</div>
                                         </div>
                                         <div class="field">
                                             <strong>📞 Telefono</strong>
                                             <div class="field-value">${
-                                              phone || "Non fornito"
+                                              esc(phone || "Non fornito")
                                             }</div>
                                         </div>
                                         <div class="field">
                                             <strong>💬 Messaggio</strong>
-                                            <div class="message-content">${message.replace(
+                                            <div class="message-content">${esc(message).replace(
                                               /\n/g,
                                               "<br>"
                                             )}</div>
@@ -604,7 +611,7 @@ exports.sendEmail = async function ({
       typeof logoImgSrc === "string" && logoImgSrc.startsWith("cid:");
     const mailOptions = {
       from: defaultFrom,
-      replyTo: `${fromName} <${fromEmail}>`,
+      replyTo: `${String(fromName ?? "").replace(/[\r\n<>",;:]/g, " ").trim()} <${fromEmail}>`,
       to: to,
       subject: mailSubject,
       html: formattedMessage,
@@ -772,7 +779,7 @@ exports.sendSospensioneEmail = async function (
                         <h1>⚠️ Account Sospeso</h1>
                     </div>
                     <div class="content">
-                        <p>Gentile <strong>${userName}</strong>,</p>
+                        <p>Gentile <strong>${esc(userName)}</strong>,</p>
                         
                         <div class="alert-box">
                             <strong>Il tuo account è stato temporaneamente sospeso.</strong>
@@ -780,7 +787,7 @@ exports.sendSospensioneEmail = async function (
 
                         <div class="info-box">
                             <strong>Motivo della sospensione:</strong>
-                            <p>${motivo}</p>
+                            <p>${esc(motivo)}</p>
                         </div>
 
                         <div class="info-box">
@@ -900,7 +907,7 @@ exports.sendBanEmail = async function (toEmail, userName, motivo) {
                         <h1>🚫 Account Bannato</h1>
                     </div>
                     <div class="content">
-                        <p>Gentile <strong>${userName}</strong>,</p>
+                        <p>Gentile <strong>${esc(userName)}</strong>,</p>
                         
                         <div class="alert-box">
                             <strong>Il tuo account è stato permanentemente bannato dal sito Borgo Vercelli.</strong>
@@ -908,7 +915,7 @@ exports.sendBanEmail = async function (toEmail, userName, motivo) {
 
                         <div class="info-box">
                             <strong>Motivo del ban:</strong>
-                            <p>${motivo}</p>
+                            <p>${esc(motivo)}</p>
                         </div>
 
                         <p>Non potrai più accedere ai servizi del sito con questo account.</p>
@@ -1018,7 +1025,7 @@ exports.sendRevocaEmail = async function (toEmail, userName) {
                         <h1>✅ Account Riattivato</h1>
                     </div>
                     <div class="content">
-                        <p>Gentile <strong>${userName}</strong>,</p>
+                        <p>Gentile <strong>${esc(userName)}</strong>,</p>
                         
                         <div class="success-box">
                             <strong>Buone notizie! Il tuo account è stato riattivato.</strong>
@@ -1089,15 +1096,15 @@ exports.sendPrenotazioneRicevutaEmail = async function (
           <div class="container">
             <div class="header"><h1>📋 Prenotazione Ricevuta</h1></div>
             <div class="content">
-              <p>Ciao <strong>${userName}</strong>,</p>
+              <p>Ciao <strong>${esc(userName)}</strong>,</p>
               <div class="info-box">
                 <strong>⏳ La tua prenotazione è in attesa di conferma da parte dell'amministratore.</strong>
                 <p style="margin:8px 0 0">Riceverai un'altra email quando verrà confermata.</p>
               </div>
               <p>Dettagli della prenotazione:</p>
-              <div class="details-box"><strong>📅 Data e Ora</strong><p>${PrenotazioneDetails.dataOra || "Non disponibile"}</p></div>
-              <div class="details-box"><strong>⚽ Attività</strong><p>${PrenotazioneDetails.attivita || "Non disponibile"}</p></div>
-              <div class="details-box"><strong>📍 Luogo</strong><p>${PrenotazioneDetails.luogo || "Non disponibile"}</p></div>
+              <div class="details-box"><strong>📅 Data e Ora</strong><p>${esc(PrenotazioneDetails.dataOra || "Non disponibile")}</p></div>
+              <div class="details-box"><strong>⚽ Attività</strong><p>${esc(PrenotazioneDetails.attivita || "Non disponibile")}</p></div>
+              <div class="details-box"><strong>📍 Luogo</strong><p>${esc(PrenotazioneDetails.luogo || "Non disponibile")}</p></div>
             </div>
             <div class="footer"><p><strong>Borgo Vercelli</strong></p><p>Società Sportiva Dilettantistica</p></div>
           </div>
@@ -1210,7 +1217,7 @@ exports.SendPrenotazioneConfermataEmail = async function (
                                     <h1>✅ Prenotazione Confermata</h1>
                                   </div>
                                   <div class="content">
-                                    <p>Gentile <strong>${userName}</strong>,</p>
+                                    <p>Gentile <strong>${esc(userName)}</strong>,</p>
                                     
                                     <div class="success-box">
                                       <strong>La tua prenotazione è stata confermata con successo!</strong>
@@ -1221,16 +1228,16 @@ exports.SendPrenotazioneConfermataEmail = async function (
                                     <div class="details-box">
                                       <strong>📅 Data e Ora</strong>
                                       <p>${
-                                        PrenotazioneDetails.dataOra ||
-                                        "Non disponibile"
+                                        esc(PrenotazioneDetails.dataOra ||
+                                        "Non disponibile")
                                       }</p>
                                     </div>
 
                                     <div class="details-box">
                                       <strong>⚽ Attività</strong>
                                       <p>${
-                                        PrenotazioneDetails.attivita ||
-                                        "Non disponibile"
+                                        esc(PrenotazioneDetails.attivita ||
+                                        "Non disponibile")
                                       }</p>
                                     </div>
 
@@ -1238,8 +1245,8 @@ exports.SendPrenotazioneConfermataEmail = async function (
                                     <div class="details-box">
                                       <strong>📍 Luogo</strong>
                                       <p>${
-                                        PrenotazioneDetails.luogo ||
-                                        "Non disponibile"
+                                        esc(PrenotazioneDetails.luogo ||
+                                        "Non disponibile")
                                       }</p>
                                     </div>
 
@@ -1324,24 +1331,24 @@ exports.sendPrenotazioneAdminEmail = async function (
                   </div>
                   <div class="content">
                     <div class="info-box">
-                      <strong>È stata effettuata una nuova prenotazione da <em>${userName}</em></strong>
+                      <strong>È stata effettuata una nuova prenotazione da <em>${esc(userName)}</em></strong>
                     </div>
                     <p>Dettagli della prenotazione:</p>
                     <div class="details-box">
                       <strong>\uD83D\uDCC5 Data e Ora</strong>
-                      <p>${PrenotazioneDetails.dataOra || "Non disponibile"}</p>
+                      <p>${esc(PrenotazioneDetails.dataOra || "Non disponibile")}</p>
                     </div>
                     <div class="details-box">
                       <strong>\u26BD Attività</strong>
-                      <p>${PrenotazioneDetails.attivita || "Non disponibile"}</p>
+                      <p>${esc(PrenotazioneDetails.attivita || "Non disponibile")}</p>
                     </div>
                     <div class="details-box">
                       <strong>\uD83D\uDCCD Luogo</strong>
-                      <p>${PrenotazioneDetails.luogo || "Non disponibile"}</p>
+                      <p>${esc(PrenotazioneDetails.luogo || "Non disponibile")}</p>
                     </div>
                     <div class="details-box">
                       <strong>\uD83D\uDC64 Prenotante</strong>
-                      <p>${userName}</p>
+                      <p>${esc(userName)}</p>
                     </div>
                     <p style="text-align: center;">
                       <a href="${process.env.BASE_URL || "http://localhost:3000"}/admin" class="button">Gestisci Prenotazioni</a>
@@ -1384,8 +1391,8 @@ exports.sendReminderEmail = async function (
   try {
     const subjectPrefix = isAdmin ? "[Admin] " : "";
     const greeting = isAdmin
-      ? `<p>Promemoria: <strong>${userName}</strong> ha una prenotazione tra poco.</p>`
-      : `<p>Gentile <strong>${userName}</strong>,</p>`;
+      ? `<p>Promemoria: <strong>${esc(userName)}</strong> ha una prenotazione tra poco.</p>`
+      : `<p>Gentile <strong>${esc(userName)}</strong>,</p>`;
     const reminderText = isAdmin
       ? "Un utente ha una prenotazione imminente."
       : "Ti ricordiamo che hai una prenotazione tra poco!";
@@ -1434,15 +1441,15 @@ exports.sendReminderEmail = async function (
                     <p>Dettagli:</p>
                     <div class="details-box">
                       <strong>\uD83D\uDCC5 Data e Ora</strong>
-                      <p>${PrenotazioneDetails.dataOra || "Non disponibile"}</p>
+                      <p>${esc(PrenotazioneDetails.dataOra || "Non disponibile")}</p>
                     </div>
                     <div class="details-box">
                       <strong>\u26BD Attività</strong>
-                      <p>${PrenotazioneDetails.attivita || "Campo prenotato"}</p>
+                      <p>${esc(PrenotazioneDetails.attivita || "Campo prenotato")}</p>
                     </div>
                     <div class="details-box">
                       <strong>\uD83D\uDCCD Luogo</strong>
-                      <p>${PrenotazioneDetails.luogo || "Non disponibile"}</p>
+                      <p>${esc(PrenotazioneDetails.luogo || "Non disponibile")}</p>
                     </div>
                     <p style="text-align: center;">
                       <a href="${ctaUrl}" class="button">${ctaLabel}</a>
@@ -1522,13 +1529,13 @@ exports.sendPrenotazioneVerificationEmail = async function (
                     <div class="header">
                         <h2>Conferma la tua Prenotazione</h2>
                     </div>
-                    <p>Ciao <strong>${userName || "Utente"}</strong>,</p>
+                    <p>Ciao <strong>${esc(userName || "Utente")}</strong>,</p>
                     <p>Abbiamo ricevuto la tua richiesta di prenotazione. Per completarla e confermarla definitivamente, clicca sul pulsante qui sotto <strong>entro 24 ore</strong>.</p>
                     
                     <div class="details">
-                        <p><strong>Campo:</strong> ${prenotazioneDetails.campo_nome || "Non specificato"}</p>
-                        <p><strong>Data:</strong> ${prenotazioneDetails.data_prenotazione || "Non specificata"}</p>
-                        <p><strong>Orario:</strong> dalle ${prenotazioneDetails.ora_inizio || "?"} alle ${prenotazioneDetails.ora_fine || "?"}</p>
+                        <p><strong>Campo:</strong> ${esc(prenotazioneDetails.campo_nome || "Non specificato")}</p>
+                        <p><strong>Data:</strong> ${esc(prenotazioneDetails.data_prenotazione || "Non specificata")}</p>
+                        <p><strong>Orario:</strong> dalle ${esc(prenotazioneDetails.ora_inizio || "?")} alle ${esc(prenotazioneDetails.ora_fine || "?")}</p>
                     </div>
 
                     <p style="text-align: center;">
