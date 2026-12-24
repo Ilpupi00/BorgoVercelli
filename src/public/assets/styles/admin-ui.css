@@ -70,6 +70,8 @@ body:has(.admin-sidebar) main { padding: 32px clamp(16px, 3vw, 40px) 64px !impor
   background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--ui-text) !important;
 }
+/* Sotto la barra del menu (z-index 40), che da telefono resta fissa in alto */
+.admin-page-header { z-index: 1 !important; }
 .admin-page-header::before, .admin-page-header::after { content: none !important; }
 .admin-page-header h1 {
   display: flex; align-items: center; gap: 12px; margin: 0 !important;
