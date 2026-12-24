@@ -22,4 +22,6 @@
 .success-box { background: var(--ui-success-soft); border-color: transparent; }
 .info-box > i, .warning-box > i, .danger-box > i, .success-box > i { color: var(--ui-text); }
 .last-update { color: var(--ui-subtle); font-size: 13px; text-align: center; margin-top: 8px; }
+/* La tabella dei cookie non deve allargare la pagina oltre lo schermo */
+.privacy-section, .regolamento-section { min-width: 0; }
 @media (max-width: 575.98px) { .privacy-section, .regolamento-section { padding: 20px; } }
