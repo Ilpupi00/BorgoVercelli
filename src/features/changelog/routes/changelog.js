@@ -9,6 +9,7 @@ const { marked } = require("marked");
 const router = express.Router();
 const dao = require("../services/dao-changelog");
 const { isLoggedIn, isAdmin } = require("../../../core/middlewares/auth");
+const { upload } = require("../../../core/config/multer");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 
 const MAX_CONTENUTO = 20000;
@@ -131,6 +132,27 @@ router.post("/admin/changelog", isLoggedIn, isAdmin, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// Solo il file: l'indirizzo finisce nel testo della versione, niente riga in IMMAGINI
+router.post("/admin/changelog/immagine", isLoggedIn, isAdmin, (req, res) => {
+  upload.single("immagine")(req, res, (err) => {
+    if (err) {
+      if (err.code && err.code !== "LIMIT_FILE_SIZE")
+        console.error("[CHANGELOG] Errore caricamento immagine:", err);
+      return res.status(400).json({
+        errore:
+          err.code === "LIMIT_FILE_SIZE"
+            ? "L'immagine è troppo grande: massimo 5 MB."
+            : err.code
+              ? "Caricamento non riuscito, riprova."
+              : err.message,
+      });
+    }
+    if (!req.file)
+      return res.status(400).json({ errore: "Scegli un'immagine." });
+    res.status(201).json({ url: `/uploads/${req.file.filename}` });
+  });
 });
 
 router.delete(
