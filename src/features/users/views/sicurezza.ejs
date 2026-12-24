@@ -61,7 +61,7 @@
                         <span class="ui-chip <%= verifica ? 'is-success' : '' %>"><%= verifica ? 'Attiva' : 'Non attiva' %></span>
                     </div>
                     <% if (verifica) { %>
-                    <p class="sic-nota">Attiva dal <%= formatDate(verifica.attivato_il) %>. A ogni accesso ti chiediamo il codice dell'app.</p>
+                    <p class="sic-nota">Attiva dal <%= formatDate(verifica.attivato_il) %>. A ogni accesso ti chiediamo il codice dell'app. Esci da solo quando chiudi il browser o dopo 24 ore senza usare il sito.</p>
                     <p class="<%= verifica.codici < 3 ? 'sic-avviso' : 'sic-nota' %>">Codici di recupero rimasti: <strong><%= verifica.codici %></strong> su 10.</p>
                     <form id="formGestione">
                         <label class="form-label" for="codiceGestione">Codice dell'app o di recupero</label>
@@ -73,7 +73,7 @@
                         </div>
                     </form>
                     <% } else { %>
-                    <p class="sic-nota">Oltre alla password serve un codice dal telefono: chi scopre la tua password non riesce comunque a entrare. Ti serve un'app come Google Authenticator o Microsoft Authenticator.</p>
+                    <p class="sic-nota">Oltre alla password serve un codice dal telefono: chi scopre la tua password non riesce comunque a entrare. Ti serve un'app come Google Authenticator o Microsoft Authenticator. Con la verifica attiva non resti collegato per 7 giorni: il codice serve a ogni accesso.</p>
                     <form id="formPrepara">
                         <% if (haPassword) { %>
                         <input type="email" value="<%= user.email %>" autocomplete="username" hidden>

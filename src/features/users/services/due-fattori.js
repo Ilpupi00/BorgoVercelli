@@ -167,17 +167,25 @@ const disattiva = (utenteId) => db.query("DELETE FROM UTENTI_DUE_FATTORI WHERE u
  * Se l'utente ha la verifica attiva, mette da parte l'accesso in attesa del codice.
  * @returns {Promise<boolean>} true se serve il codice
  */
-async function mettiInAttesa(req, user, metodo, ricordami) {
+async function mettiInAttesa(req, user, metodo) {
   if (!(await stato(user.id))) return false;
   req.session.accesso2fa = {
     id: user.id,
     v: versioneSessione(user),
     metodo,
-    ricordami,
     scade: Date.now() + ATTESA_MS,
   };
   await new Promise((ok, no) => req.session.save((err) => (err ? no(err) : ok())));
   return true;
+}
+
+/**
+ * Con la verifica attiva l'accesso non dura 7 giorni: il cookie finisce alla chiusura del
+ * browser e la sessione in Redis dopo 24 ore senza attività (durata base di connect-redis).
+ * Va chiamata a ogni login, sulla sessione appena creata.
+ */
+async function limitaSessione(req, user) {
+  if (await stato(user.id)) req.session.cookie.maxAge = null;
 }
 
 module.exports = {
@@ -192,4 +200,5 @@ module.exports = {
   rigeneraCodici,
   disattiva,
   mettiInAttesa,
+  limitaSessione,
 };

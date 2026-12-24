@@ -137,6 +137,14 @@ async function jwtAuth(req, res, next) {
       return next();
     }
 
+    // Con la verifica in due passaggi il codice serve a ogni accesso: "Ricordami" non vale,
+    // nemmeno se emesso prima di attivarla
+    const { stato } = require("../../features/users/services/due-fattori"); // qui: i due moduli si richiamano
+    if (await stato(user.id)) {
+      res.clearCookie("rememberToken");
+      return next();
+    }
+
     // Effettua il login automatico
     req.idRicordami = decoded.jti;
     req.metodoAccesso = "Ricordami";

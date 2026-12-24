@@ -23,7 +23,7 @@ function concludi(servizio, nome) {
       if (err) return next(err);
       if (!user) return res.redirect(`/login?error=${servizio}_failed`);
       try {
-        if (await dueFattori.mettiInAttesa(req, user, nome, false)) return res.redirect("/login?codice=1");
+        if (await dueFattori.mettiInAttesa(req, user, nome)) return res.redirect("/login?codice=1");
       } catch (e) {
         return next(e);
       }
