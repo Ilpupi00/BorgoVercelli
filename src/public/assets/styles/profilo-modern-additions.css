@@ -248,20 +248,12 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
-.btn-edit-photo {
-  background: linear-gradient(
-    135deg,
-    var(--site-secondary) 0%,
-    var(--site-secondary-dark) 100%
-  );
-}
-
+/* Token di ui.css: definiti in tutti i temi, a differenza di --secondary-dark */
+.btn-edit-photo,
 .btn-upload-photo {
-  background: linear-gradient(
-    135deg,
-    var(--site-primary) 0%,
-    var(--site-primary-dark) 100%
-  );
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  border-color: var(--ui-surface);
 }
 
 /* Menu azioni (no bottoni) */

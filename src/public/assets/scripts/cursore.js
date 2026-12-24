@@ -7,7 +7,6 @@
   if (location.pathname.startsWith("/admin")) return;
 
   const adatto = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-  const LINK = "a, button, summary, label[for], [role='button'], .btn, input[type='checkbox'], input[type='radio']";
   const TESTO = "input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit']), textarea, select, [contenteditable='true'], .ql-editor";
   const FASCIA = ".ui-page-head, .home-hero, .home-band, .home-cta, .home-teams, .soc-hero, .sq-hero";
   const SCHEDA = ".ui-card, .ui-panel, .card, .notizia-card, .event-card, .home-news-item, .home-review, .pren-card, .stat-card";
@@ -25,7 +24,6 @@
       return el;
     };
     const luce = crea("cur-glow");
-    const anello = crea("cur-ring");
     const mouse = { x: 0, y: 0 };
     const punto = { x: 0, y: 0 };
     let scheda = null;
@@ -37,13 +35,11 @@
       scheda = null;
     };
 
-    // Il ciclo gira solo mentre l'anello deve ancora raggiungere il puntatore
+    // Il ciclo gira solo mentre la luce deve ancora raggiungere il puntatore
     const muovi = () => {
       punto.x += (mouse.x - punto.x) * 0.22;
       punto.y += (mouse.y - punto.y) * 0.22;
-      const posizione = `translate3d(${punto.x}px, ${punto.y}px, 0)`;
-      anello.style.transform = posizione;
-      luce.style.transform = posizione;
+      luce.style.transform = `translate3d(${punto.x}px, ${punto.y}px, 0)`;
       if (scheda) {
         const r = scheda.getBoundingClientRect();
         scheda.style.setProperty("--cur-x", `${mouse.x - r.left}px`);
@@ -70,13 +66,7 @@
         visto = true;
         Object.assign(punto, mouse);
       }
-      const fascia = suFascia(e.target);
-      const testo = e.target.closest(TESTO) !== null;
-      anello.classList.add("is-on");
-      anello.classList.toggle("is-text", testo);
-      anello.classList.toggle("is-link", !testo && e.target.closest(LINK) !== null);
-      anello.classList.toggle("is-band", fascia);
-      luce.classList.toggle("is-on", fascia);
+      luce.classList.toggle("is-on", suFascia(e.target));
 
       const nuova = e.target.closest(SCHEDA);
       if (nuova !== scheda) {
@@ -89,22 +79,16 @@
 
     document.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch" || e.button !== 0 || !(e.target instanceof Element)) return;
-      anello.classList.add("is-down");
       if (e.target.closest(TESTO)) return;
       const onda = crea("cur-wave");
-      onda.classList.toggle("is-band", anello.classList.contains("is-band"));
+      onda.classList.toggle("is-band", luce.classList.contains("is-on"));
       onda.style.left = `${e.clientX}px`;
       onda.style.top = `${e.clientY}px`;
       onda.addEventListener("animationend", () => onda.remove(), { once: true });
     }, opzioni);
 
-    for (const tipo of ["pointerup", "pointercancel", "dragend"]) {
-      document.addEventListener(tipo, () => anello.classList.remove("is-down"), opzioni);
-    }
-
     document.documentElement.addEventListener("pointerleave", () => {
       visto = false;
-      anello.classList.remove("is-on");
       luce.classList.remove("is-on");
       lasciaScheda();
     }, opzioni);
@@ -113,7 +97,7 @@
       controllo.abort();
       cancelAnimationFrame(frame);
       lasciaScheda();
-      document.querySelectorAll(".cur-ring, .cur-glow, .cur-wave").forEach((el) => el.remove());
+      document.querySelectorAll(".cur-glow, .cur-wave").forEach((el) => el.remove());
     };
   }
 
