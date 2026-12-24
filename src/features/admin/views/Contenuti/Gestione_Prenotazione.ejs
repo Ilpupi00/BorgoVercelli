@@ -30,6 +30,11 @@
                             <p class="admin-page-subtitle">Gestisci prenotazioni campi sportivi</p>
                         </div>
                         <div class="admin-page-header-actions">
+                            <% if (user.tipo_utente_id === 1) { %>
+                            <a href="/prenotazione/export-elenco" class="btn btn-success" title="Scarica tutte le prenotazioni in Excel">
+                                <i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>Scarica elenco
+                            </a>
+                            <% } %>
                             <a href="<%= user.tipo_utente_id === 1 ? '/admin' : '/profilo' %>" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left me-2"></i><span class="d-none d-sm-inline"><%= user.tipo_utente_id === 1 ? 'Pannello' : 'Profilo' %></span>
                             </a>

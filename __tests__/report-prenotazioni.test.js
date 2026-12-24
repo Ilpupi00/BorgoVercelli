@@ -1,4 +1,4 @@
-const { creaReportPrenotazioni } = require("../src/features/prenotazioni/services/report-prenotazioni");
+const { creaReportPrenotazioni, creaElencoPrenotazioni } = require("../src/features/prenotazioni/services/report-prenotazioni");
 
 const base = {
   id: 1, campo_id: 1, campo_nome: "Campo a 5", data: "2026-12-10", ora_inizio: "18:00:00", ora_fine: "19:30:00",
@@ -40,6 +40,40 @@ describe("report Excel delle prenotazioni", () => {
 
   test("senza prenotazioni il file si crea lo stesso", async () => {
     const wb = await creaReportPrenotazioni([], periodo);
+    expect((await wb.xlsx.writeBuffer()).byteLength).toBeGreaterThan(1000);
+  });
+});
+
+describe("elenco Excel di tutte le prenotazioni", () => {
+  const oggi = "2026-12-24";
+  const tutte = [
+    base,
+    { ...base, id: 2, data: "2026-12-20", stato: "confermata" },
+    { ...base, id: 3, data: oggi, stato: "confermata", note: "=1+1" },
+    { ...base, id: 4, data: "2026-12-27", stato: "in_attesa" },
+    { ...base, id: 5, data: "2026-12-28", stato: "annullata" },
+  ];
+  const colonna = (foglio, c) => foglio.getColumn(c).values.filter((v) => v !== undefined && v !== null);
+
+  test("contiene tutte le prenotazioni, senza dati dei documenti", async () => {
+    const wb = creaElencoPrenotazioni(tutte, { oggi });
+    expect(wb.worksheets.map((w) => w.name)).toEqual(["Prenotazioni", "In programma"]);
+    expect(colonna(wb.getWorksheet("Prenotazioni"), 2).filter(Number.isInteger)).toEqual([1, 2, 3, 4, 5]);
+    wb.worksheets.forEach((w) => expect(testo(w)).not.toContain("RSSMRA80A01H501U"));
+  });
+
+  test("in programma: solo confermate e in attesa, da oggi in poi", () => {
+    const ws = creaElencoPrenotazioni(tutte, { oggi }).getWorksheet("In programma");
+    expect(colonna(ws, 2).filter((v) => / prenotazion[ei]$/.test(v))).toEqual([
+      "Giovedì 24 dicembre 2026  |  1 prenotazione",
+      "Domenica 27 dicembre 2026  |  1 prenotazione",
+    ]);
+    const nota = colonna(ws, 9).find((v) => v === "=1+1");
+    expect(nota).toBe("=1+1");
+  });
+
+  test("senza prenotazioni il file si crea lo stesso", async () => {
+    const wb = creaElencoPrenotazioni([], { oggi });
     expect((await wb.xlsx.writeBuffer()).byteLength).toBeGreaterThan(1000);
   });
 });
