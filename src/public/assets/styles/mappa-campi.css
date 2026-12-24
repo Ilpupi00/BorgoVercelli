@@ -1,0 +1,134 @@
+/* Mappa disegnata del centro sportivo (partial mappa-campi.ejs, script mappa-campi.js).
+   Senza JavaScript la mappa resta ferma e completa, con tutte le informazioni aperte. */
+.mc {
+  --mc-prato: #7fa267; --mc-terra: #b39a78; --mc-ghiaia: #cfc6b6; --mc-asfalto: #8d8f98; --mc-fosso: #6f94a0;
+  --mc-erba: #2f8a45; --mc-erba-2: #37974e; --mc-sint: #3f7a63; --mc-sint-2: #47856c; --mc-indoor: #2f7d8c;
+  --mc-riga: #ffffff; --mc-chioma: #3d6b3a; --mc-chioma-luce: #558a4b;
+  --mc-telo: #f2ede2; --mc-telo-ombra: #a59c8b; --mc-fronte: #e4dccd; --mc-lato: #c3b8a5;
+  --mc-cotto: #c07a4e; --mc-rosso: #a8494a; --mc-chiaro: #f3f1ec; --mc-grigio: #a9adb5; --mc-palo: #5d6270;
+  --mc-lampada: #fff3bf; --mc-alone: 0; --mc-ombra: rgb(20 30 15 / .22);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); margin-bottom: 40px;
+  background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); overflow: hidden;
+}
+:root[data-theme="dark"] .mc {
+  --mc-prato: #20321f; --mc-terra: #3a3226; --mc-ghiaia: #454350; --mc-asfalto: #2f303c; --mc-fosso: #24404c;
+  --mc-erba: #1c6a34; --mc-erba-2: #21753b; --mc-sint: #25564a; --mc-sint-2: #2a6053; --mc-indoor: #1f5c69;
+  --mc-riga: #e9efe6; --mc-chioma: #18301b; --mc-chioma-luce: #234427;
+  --mc-telo: #b9b4c4; --mc-telo-ombra: #595568; --mc-fronte: #6a6678; --mc-lato: #4a4758;
+  --mc-cotto: #7a4b33; --mc-rosso: #6f3036; --mc-chiaro: #a9a7b6; --mc-grigio: #5b5d6d; --mc-palo: #8a8ca0;
+  --mc-alone: .6; --mc-ombra: rgb(0 0 0 / .35);
+}
+
+/* ---------- Disegno ---------- */
+.mc-vista { position: relative; overflow: hidden; background: var(--mc-prato); }
+.mc-vista svg { display: block; width: 100%; height: 100%; }
+.mc-prato { fill: var(--mc-prato); }
+.mc-terra { fill: var(--mc-terra); }
+.mc-ghiaia { fill: var(--mc-ghiaia); }
+.mc-sentiero, .mc-fosso, .mc-strada, .mc-mezzeria { fill: none; }
+.mc-sentiero { stroke: var(--mc-ghiaia); stroke-width: 15; }
+.mc-fosso { stroke: var(--mc-fosso); stroke-width: 7; }
+.mc-strada { stroke: var(--mc-asfalto); stroke-width: 34; }
+.mc-mezzeria { stroke: var(--mc-riga); stroke-width: 1.5; stroke-dasharray: 10 9; }
+.mc-bordo { fill: var(--mc-chioma); }
+.mc-erba { fill: var(--mc-erba); }
+.mc-erba-2 { fill: var(--mc-erba-2); }
+.mc-sintetico .mc-erba { fill: var(--mc-sint); }
+.mc-sintetico .mc-erba-2 { fill: var(--mc-sint-2); }
+.mc-indoor .mc-erba { fill: var(--mc-indoor); }
+.mc-righe { fill: none; stroke: var(--mc-riga); stroke-width: 1.8; }
+.mc-indoor .mc-righe { stroke-width: 1.1; }
+.mc-porta { fill: none; stroke: var(--mc-riga); stroke-width: 1.6; stroke-linejoin: round; }
+.mc-ombra { fill: var(--mc-ombra); }
+.mc-chioma { fill: var(--mc-chioma); }
+.mc-chioma-luce { fill: var(--mc-chioma-luce); }
+.mc-fronte { fill: var(--mc-fronte); }
+.mc-lato { fill: var(--mc-lato); }
+.mc-tetto-cotto { fill: var(--mc-cotto); }
+.mc-tetto-rosso { fill: var(--mc-rosso); }
+.mc-tetto-chiaro, .mc-tettoia { fill: var(--mc-chiaro); }
+.mc-tetto-grigio, .mc-gradone { fill: var(--mc-grigio); }
+.mc-gradone-2 { fill: var(--ui-club); }
+.mc-palo { stroke: var(--mc-palo); stroke-width: 2; }
+.mc-lampada { fill: var(--mc-lampada); stroke: var(--mc-palo); stroke-width: .6; }
+.mc-alone { fill: var(--mc-lampada); opacity: var(--mc-alone); filter: blur(5px); }
+.mc-telo { fill: color-mix(in srgb, var(--mc-telo) var(--luce), var(--mc-telo-ombra)); }
+.mc-costola { fill: none; stroke: var(--mc-telo-ombra); stroke-width: .8; opacity: .55; }
+.mc-telo-fronte { fill: var(--mc-fronte); }
+.mc-telo-porta { fill: var(--mc-palo); }
+.mc-giocatore { fill: var(--ui-citron); stroke: var(--ui-club-deep); stroke-width: .8; }
+.mc-giocatore.is-ospite { fill: var(--ui-club-deep); stroke: var(--ui-citron); }
+.mc-palla { fill: #fff; stroke: #222; stroke-width: .5; translate: calc(var(--w) * .5) calc(var(--h) * .5); }
+.mc-segno path { fill: var(--ui-club-deep); stroke: var(--ui-citron); stroke-width: 2; stroke-linejoin: round; }
+.mc-segno text { fill: #fff; font: 800 25px/1 var(--ui-font-display); text-anchor: middle; }
+
+/* ---------- Elenco dei campi ---------- */
+.mc-elenco { padding: 28px 24px; display: flex; flex-direction: column; }
+.mc-elenco h2 { margin: 0 0 14px; font: 800 34px/.95 var(--ui-font-display); text-transform: uppercase; }
+.mc-voce { border-top: 1px solid var(--ui-border); }
+.mc-voce > button {
+  display: block; width: 100%; min-height: 48px; padding: 10px 0; text-align: left; border: 0; background: none;
+  color: var(--ui-text); font: 700 24px/1.1 var(--ui-font-display); text-transform: uppercase;
+}
+.mc-voce > button:hover, .mc-voce > button[aria-pressed="true"] { color: var(--ui-primary); }
+.mc-voce > button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.mc-info { padding-bottom: 20px; }
+.mc-info p { margin: 0 0 12px; color: var(--ui-muted); font-size: 15px; }
+.mc-info .mc-nota { margin: 0; font-size: 14px; }
+.mc-info .mc-nota a { color: var(--ui-primary); }
+.mc-tutto { position: absolute; top: 12px; left: 12px; }
+
+/* Arrivo dalla mappa: la scheda del campo resta sotto la barra e si nota */
+.pren-card[id] { scroll-margin-top: calc(var(--ui-nav-h) + 24px); }
+.pren-card:target { border-color: var(--ui-primary); box-shadow: var(--ui-ring); }
+
+/* ---------- Con JavaScript ---------- */
+.mc.is-js [data-vai] { cursor: pointer; }
+.mc[data-campo="c5"] .mc-tendone { translate: 0 -46px; opacity: 0; pointer-events: none; }
+.mc[data-campo] .mc-segno { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mc-camera { transition: transform 1s cubic-bezier(.45, 0, .15, 1); }
+  .mc-tendone { transition: translate .8s var(--ui-ease) .35s, opacity .6s ease-out .45s; }
+  .mc-segno { transition: opacity .25s; }
+
+  /* Ingresso: prima le righe, poi edifici e alberi, infine i segnaposto */
+  .mc.is-js .mc-righe { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .mc.is-js .mc-su { opacity: 0; translate: 0 14px; }
+  .mc.is-js .mc-segno { scale: 0; }
+  .mc.is-js.is-in .mc-righe { stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s ease-in-out; }
+  .mc.is-js.is-in .mc-su { opacity: 1; translate: 0 0; transition: opacity .4s calc(var(--i) * 22ms + .2s), translate .6s var(--ui-ease) calc(var(--i) * 22ms + .2s); }
+  .mc.is-js.is-in .mc-segno { scale: 1; transition: scale .5s cubic-bezier(.3, 1.5, .5, 1) calc(var(--i) * 120ms + 1.3s), opacity .25s; }
+
+  /* Partita: gira solo quando la mappa è sullo schermo (.is-viva) */
+  .mc-giocatore { animation: mc-corsa 5s ease-in-out calc(var(--i) * -.7s) infinite alternate; animation-play-state: paused; }
+  .mc-palla { animation: mc-palla 11s ease-in-out infinite; animation-play-state: paused; }
+  .mc.is-viva :is(.mc-giocatore, .mc-palla) { animation-play-state: running; }
+}
+@keyframes mc-corsa {
+  from { translate: calc(var(--w) * -.025) calc(var(--h) * -.03); }
+  40% { translate: calc(var(--w) * .03) calc(var(--h) * .02); }
+  to { translate: calc(var(--w) * -.01) calc(var(--h) * .05); }
+}
+@keyframes mc-palla {
+  0%, 100% { translate: calc(var(--w) * .5) calc(var(--h) * .5); }
+  12% { translate: calc(var(--w) * .4) calc(var(--h) * .8); }
+  26% { translate: calc(var(--w) * .25) calc(var(--h) * .7); }
+  40% { translate: calc(var(--w) * .43) calc(var(--h) * .4); }
+  54% { translate: calc(var(--w) * .62) calc(var(--h) * .18); }
+  66% { translate: calc(var(--w) * .77) calc(var(--h) * .32); }
+  76% { translate: calc(var(--w) * .94) calc(var(--h) * .48); }
+  88% { translate: calc(var(--w) * .7) calc(var(--h) * .52); }
+}
+
+@media (max-width: 767.98px) {
+  .mc { grid-template-columns: 1fr; margin-bottom: 28px; }
+  .mc-elenco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px; }
+  .mc-elenco h2 { grid-column: 1 / -1; font-size: 28px; }
+  .mc.is-js .mc-voce { display: contents; }
+  .mc.is-js .mc-voce:not(.is-sel) .mc-info { display: none; }
+  .mc-voce > button { font-size: 20px; text-align: center; border-top: 1px solid var(--ui-border); }
+  .mc-voce > button[aria-pressed="true"] { border-top: 3px solid var(--ui-primary); }
+  .mc.is-js .mc-info { grid-column: 1 / -1; order: 1; padding: 8px 0 0; }
+  .mc:not(.is-js) .mc-voce { grid-column: 1 / -1; }
+}

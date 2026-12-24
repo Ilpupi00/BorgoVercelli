@@ -1,0 +1,135 @@
+<%#
+  Mappa disegnata del centro sportivo (non in scala). Richiede `campi`: i campi attivi dal database.
+  Il disegno è in coordinate "dall'alto" (x verso est, y verso sud, z in altezza) e p() le porta in prospettiva.
+  Stile in mappa-campi.css, scelta del campo in mappa-campi.js.
+%>
+<%
+const L = 660, A = 445;                       // viewBox
+const C = 0.951, S = 0.309, K = 0.6, H = 0.85; // rotazione, schiacciamento, altezza
+const n = (v) => Math.round(v * 10) / 10;
+const p = (x, y, z = 0) => [n(x * C + y * S - 70), n((y * C - x * S) * K - z * H + 110)];
+const poli = (punti, classe) => `<polygon class="${classe}" points="${punti.map((q) => p(...q).join(',')).join(' ')}"/>`;
+const linea = (a, b, classe) => { const [i, j] = p(...a), [k, m] = p(...b); return `<line class="${classe}" x1="${i}" y1="${j}" x2="${k}" y2="${m}"/>`; };
+const suolo = `matrix(${C} ${n(-S * K * 1000) / 1000} ${S} ${n(C * K * 1000) / 1000} -70 110)`;
+
+// Edificio: si vedono tetto, lato sud e lato ovest
+const casa = (x1, y1, x2, y2, h, tipo) =>
+  poli([[x1, y1, 0], [x1, y2, 0], [x1, y2, h], [x1, y1, h]], 'mc-lato') +
+  poli([[x1, y2, 0], [x2, y2, 0], [x2, y2, h], [x1, y2, h]], 'mc-fronte') +
+  poli([[x1, y1, h], [x2, y1, h], [x2, y2, h], [x1, y2, h]], tipo);
+const albero = (x, y, r = 11) => {
+  const [a, b] = p(x, y), [c, d] = p(x, y, r * 1.5);
+  return `<ellipse class="mc-ombra" cx="${a + r * 0.5}" cy="${b}" rx="${n(r * 1.1)}" ry="${n(r * 0.5)}"/><circle class="mc-chioma" cx="${c}" cy="${d}" r="${r}"/><circle class="mc-chioma-luce" cx="${n(c - r * 0.25)}" cy="${n(d - r * 0.3)}" r="${n(r * 0.6)}"/>`;
+};
+const faro = (x, y) => {
+  const [a, b] = p(x, y, 72);
+  return linea([x, y, 0], [x, y, 72], 'mc-palo') + `<circle class="mc-alone" cx="${a}" cy="${b}" r="16"/><rect class="mc-lampada" x="${n(a - 6)}" y="${n(b - 3)}" width="12" height="5" rx="1"/>`;
+};
+// Porta sul lato corto: verso = -1 a ovest, 1 a est
+const porta = (x, y, l, verso) => {
+  const z = l * 0.42, f = x + verso * l * 0.3;
+  const via = (punti) => 'M' + punti.map((q) => p(...q).join(' ')).join('L');
+  return `<path class="mc-porta" d="${via([[x, y - l / 2, 0], [x, y - l / 2, z], [x, y + l / 2, z], [x, y + l / 2, 0]])}${via([[x, y - l / 2, z], [f, y - l / 2, 0], [f, y + l / 2, 0], [x, y + l / 2, z]])}"/>`;
+};
+// Terreno di gioco largo w e alto h, con righe, giocatori e palla
+const terreno = (w, h, fasce) => {
+  const r = Math.min(w, h) * 0.15, ap = w * 0.16, bp = h * 0.56, aa = w * 0.06, ba = h * 0.27;
+  let s = `<rect class="mc-erba" width="${w}" height="${h}"/>`;
+  for (let i = 0; i < fasce; i += 2) s += `<rect class="mc-erba-2" x="${n(w / fasce * i)}" width="${n(w / fasce)}" height="${h}"/>`;
+  const m = 7, W = w - m, B = h - m, cy = h / 2;
+  s += `<path class="mc-righe" pathLength="1" d="M${m} ${m}H${W}V${B}H${m}ZM${w / 2} ${m}V${B}M${n(w / 2 + r)} ${cy}a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0M${m} ${n(cy - bp / 2)}h${n(ap)}v${n(bp)}h${n(-ap)}M${W} ${n(cy - bp / 2)}h${n(-ap)}v${n(bp)}h${n(ap)}M${m} ${n(cy - ba / 2)}h${n(aa)}v${n(ba)}h${n(-aa)}M${W} ${n(cy - ba / 2)}h${n(-aa)}v${n(ba)}h${n(aa)}"/>`;
+  return s;
+};
+const partita = (w, h, posizioni, raggio) => {
+  let s = `<g class="mc-partita" style="--w:${w}px;--h:${h}px">`;
+  posizioni.forEach(([x, y], i) => { s += `<circle class="mc-giocatore${i % 2 ? ' is-ospite' : ''}" style="--i:${i}" cx="${n(w * x)}" cy="${n(h * y)}" r="${raggio}"/>`; });
+  return s + `<circle class="mc-palla" r="${n(raggio * 0.6)}"/></g>`;
+};
+const formazione = [[.05, .5], [.95, .5], [.24, .28], [.76, .3], [.24, .72], [.76, .72], [.42, .4], [.58, .55], [.4, .82], [.62, .16], [.3, .5], [.7, .5]];
+
+// Tendone: volta ad arco da ovest a est, lunga da nord a sud
+const T = { x1: 483, x2: 554, y1: 240, y2: 385, z: 36 };
+const arco = (i, y) => { const t = Math.PI * i / 12; return [(T.x1 + T.x2) / 2 - Math.cos(t) * (T.x2 - T.x1) / 2, y, Math.sin(t) * T.z]; };
+let tendone = '';
+for (let i = 0; i < 12; i++) tendone += `<polygon class="mc-telo" style="--luce:${n(100 - Math.abs(i - 4) * 4.5)}%" points="${[arco(i, T.y1), arco(i + 1, T.y1), arco(i + 1, T.y2), arco(i, T.y2)].map((q) => p(...q).join(',')).join(' ')}"/>`;
+for (let k = 1; k < 6; k++) tendone += `<polyline class="mc-costola" points="${Array.from({ length: 13 }, (_, i) => p(...arco(i, T.y1 + (T.y2 - T.y1) * k / 6)).join(',')).join(' ')}"/>`;
+tendone += poli(Array.from({ length: 13 }, (_, i) => arco(i, T.y2)), 'mc-telo-fronte');
+tendone += poli([[510, 385, 0], [527, 385, 0], [527, 385, 17], [510, 385, 17]], 'mc-telo-porta');
+
+// Tribuna: gradoni verso il campo grande e tettoia
+let tribuna = '';
+for (let g = 0; g < 4; g++) tribuna += casa(190, 262 + g * 9, 325, 271 + g * 9, 20 - g * 5, g % 2 ? 'mc-gradone' : 'mc-gradone-2');
+tribuna += linea([192, 303, 0], [192, 303, 40], 'mc-palo') + linea([257, 303, 0], [257, 303, 40], 'mc-palo') + linea([323, 303, 0], [323, 303, 40], 'mc-palo');
+tribuna += poli([[186, 254, 34], [329, 254, 34], [329, 306, 41], [186, 306, 41]], 'mc-tettoia') + poli([[186, 306, 38], [329, 306, 38], [329, 306, 41], [186, 306, 41]], 'mc-fronte');
+
+// Oggetti in altezza: si disegnano dal più lontano al più vicino [x, y di riferimento, disegno]
+const oggetti = [
+  [400, 20, casa(215, 6, 640, 26, 18, 'mc-tetto-cotto')],
+  [430, 95, casa(410, 45, 432, 172, 16, 'mc-tetto-chiaro')],
+  [452, 95, casa(436, 45, 464, 165, 12, 'mc-tetto-grigio')],
+  [500, 50, casa(482, 45, 522, 88, 15, 'mc-tetto-grigio')],
+  [500, 130, casa(482, 102, 522, 158, 15, 'mc-tetto-grigio')],
+  [257, 285, tribuna],
+  [500, 425, casa(486, 408, 556, 440, 12, 'mc-tetto-rosso')],
+  [475, 460, casa(456, 408, 498, 496, 12, 'mc-tetto-rosso')],
+  [208, 578, casa(194, 574, 222, 582, 7, 'mc-tetto-chiaro')],
+  [272, 578, casa(258, 574, 286, 582, 7, 'mc-tetto-chiaro')],
+  [48, 431, porta(55, 431.5, 34, -1)], [452, 431, porta(445, 431.5, 34, 1)],
+  [108, 118, porta(115, 118.5, 26, -1)], [398, 118, porta(391, 118.5, 26, 1)],
+  ...[[125, 288], [397, 288], [100, 580], [385, 580]].map(([x, y]) => [x, y, faro(x, y)]),
+  ...[[75, 30, 14], [92, 58, 11], [60, 62, 12], [190, 22, 13], [345, 222, 13], [365, 236, 13], [386, 224, 14], [408, 236, 13], [430, 222, 13], [452, 212, 12], [476, 206, 11], [502, 204, 10], [528, 202, 10], [554, 200, 10], [582, 198, 11], [8, 236, 12], [32, 232, 11], [56, 236, 12], [80, 230, 11], [106, 234, 11], [132, 230, 10], [600, 280, 10], [604, 330, 11], [598, 390, 11], [24, 330, 11], [18, 400, 12], [22, 540, 14], [40, 566, 13], [470, 540, 13], [494, 522, 12], [520, 505, 12], [548, 520, 13], [448, 572, 13], [585, 470, 12]]
+    .map(([x, y, r]) => [x, y, albero(x, y, r)]),
+].sort((a, b) => (a[1] * C - a[0] * S) - (b[1] * C - b[0] * S));
+
+// Un campo è prenotabile se fra quelli attivi ce n'è uno con quel numero nel nome (es. "Calcio a 5")
+const schede = [
+  { id: 'c11', num: 11, testo: 'Il campo grande, con la tribuna.', centro: [250, 431], zoom: 1.4, quota: 26 },
+  { id: 'c9', num: 9, testo: 'Poco più piccolo, dietro la tribuna.', centro: [253, 118], zoom: 1.75, quota: 26 },
+  { id: 'c5', num: 5, testo: 'Al coperto, sotto il tendone.', centro: [518, 312], zoom: 2.7, quota: 66 },
+].map((c) => {
+  const [x, y] = p(...c.centro);
+  return { ...c, campo: campi.find((k) => new RegExp(`\\b${c.num}\\b`).test(k.nome || '')) || null,
+    camera: `translate(${n(L / 2 - c.zoom * x)}px, ${n(A / 2 - c.zoom * y)}px) scale(${c.zoom})`, segno: p(...c.centro, c.quota) };
+});
+%>
+<section class="mc" id="mappa-campi" aria-labelledby="mc-titolo">
+  <div class="mc-vista">
+    <svg viewBox="0 0 <%= L %> <%= A %>" role="img" aria-label="Disegno del centro sportivo visto dall'alto: campo a 11 con la tribuna, campo a 9 e campo a 5 sotto il tendone">
+      <rect class="mc-prato" width="<%= L %>" height="<%= A %>"/>
+      <g class="mc-camera"<% schede.forEach((c) => { %> data-<%= c.id %>="<%= c.camera %>"<% }); %>>
+        <g transform="<%= suolo %>">
+          <rect class="mc-prato" x="-300" y="-300" width="1300" height="1300"/>
+          <path class="mc-terra" d="M-300 60L70 60L104 200L0 214H-300ZM-300 262H44V610H-300Z"/>
+          <path class="mc-ghiaia" d="M330 246H600V395H456V288H330ZM456 494H560L640 400V260H600V395H456Z"/>
+          <path class="mc-sentiero" d="M-300 216L104 206L600 188L1000 178"/>
+          <path class="mc-fosso" d="M-300 250L160 238L340 224"/>
+          <path class="mc-strada" d="M120 -120L-60 170"/><path class="mc-mezzeria" d="M120 -120L-60 170"/>
+          <rect class="mc-ghiaia" x="404" y="34" width="160" height="146"/>
+          <g class="mc-campo" data-vai="c9" transform="translate(108 42)"><rect class="mc-bordo" x="-5" y="-5" width="300" height="163"/><g class="mc-sintetico"><%- terreno(290, 153, 10) %></g><%- partita(290, 153, formazione.slice(0, 10), 3.6) %></g>
+          <g class="mc-campo" data-vai="c11" transform="translate(48 293)"><rect class="mc-bordo" x="-6" y="-6" width="416" height="289"/><%- terreno(404, 277, 12) %><%- partita(404, 277, formazione, 4.4) %></g>
+          <g class="mc-campo" data-vai="c5" transform="translate(483 385) rotate(-90)"><rect class="mc-bordo" width="145" height="71"/><g class="mc-indoor" transform="translate(4 4)"><%- terreno(137, 63, 0) %><%- partita(137, 63, formazione.slice(0, 6), 2.6) %></g></g>
+        </g>
+        <% oggetti.filter((o) => (o[1] * C - o[0] * S) <= 312 * C - 518 * S).forEach((o, i) => { %><g class="mc-su" style="--i:<%= i %>"><%- o[2] %></g><% }); %>
+        <g class="mc-su" style="--i:12"><g class="mc-tendone" data-vai="c5"><%- tendone %></g></g>
+        <% oggetti.filter((o) => (o[1] * C - o[0] * S) > 312 * C - 518 * S).forEach((o, i) => { %><g class="mc-su" style="--i:<%= i + 14 %>"><%- o[2] %></g><% }); %>
+        <% schede.forEach((c, i) => { %>
+        <g transform="translate(<%= c.segno.join(' ') %>)"><g class="mc-segno" data-vai="<%= c.id %>" style="--i:<%= i %>"><path d="M-22 -40H22V-10H7L0 0L-7 -10H-22Z"/><text y="-16"><%= c.num %></text></g></g>
+        <% }); %>
+      </g>
+    </svg>
+    <button type="button" class="mc-tutto btn btn-secondary btn-sm" hidden>Vedi tutto</button>
+  </div>
+  <div class="mc-elenco">
+    <h2 id="mc-titolo">Il centro sportivo</h2>
+    <% schede.forEach((c) => { %>
+    <div class="mc-voce" data-voce="<%= c.id %>">
+      <button type="button" data-vai="<%= c.id %>" aria-pressed="false">Campo a <%= c.num %></button>
+      <div class="mc-info">
+        <p><%= c.testo %></p>
+        <% if (c.campo) { %><a class="btn btn-primary btn-sm" href="#campo-<%= c.campo.id %>">Vedi gli orari liberi</a>
+        <% } else { %><p class="mc-nota">Non si prenota online. <a href="/contatti">Chiedi informazioni</a></p><% } %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+</section>
