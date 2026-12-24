@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=5">
     <% if (utente && !utente.admin) { %><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
 </head>
 <body>
@@ -32,7 +32,7 @@
                     <legend>Orario</legend>
                     <div id="orari" class="pb-orari" aria-live="polite"></div>
                     <div class="pb-libero" id="libero">
-                        <button type="button" class="pb-link" id="apriLibero" aria-expanded="false" aria-controls="liberoCampi">Preferisco un altro orario</button>
+                        <button type="button" class="btn btn-outline-primary pb-altro-orario" id="apriLibero" aria-expanded="false" aria-controls="liberoCampi"><i class="bi bi-clock" aria-hidden="true"></i> Preferisco un altro orario <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
                         <div class="pb-due" id="liberoCampi" hidden>
                             <label for="dalle">Dalle <input type="time" class="form-control" id="dalle"></label>
                             <label for="alle">Alle <input type="time" class="form-control" id="alle"></label>

@@ -16,7 +16,7 @@
 .changelog-testo ul, .changelog-testo ol { padding-left: 20px; }
 .changelog-testo li { margin-bottom: 6px; }
 .changelog-testo a { color: var(--ui-primary); }
-.changelog-testo img { max-width: 100%; height: auto; }
+.changelog-testo img { display: block; max-width: 100%; height: auto; margin: 14px 0; border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
 .changelog-testo pre { overflow-x: auto; padding: 12px; background: var(--ui-surface-2); border-radius: var(--ui-r); }
 
 .changelog-editor { padding: 24px; margin-bottom: 24px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }

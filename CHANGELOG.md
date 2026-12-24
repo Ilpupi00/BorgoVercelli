@@ -2,24 +2,50 @@
 
 Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
-Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui.
+Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
-## [2.2.0] - 2026-12-24
+## [2.3.0] - 2026-12-24
 
 ### Novità
+- Una pagina per ogni campo dove prenotare: scegli giorno e orario, lasci il telefono e controlli il riepilogo prima di confermare.
+- I riquadri dei campi mostrano i primi orari liberi: ne tocchi uno e lo trovi già scelto.
+
+![Pagina per prenotare il campo a 5: giorni, orari liberi e riepilogo](/assets/images/changelog/2.3.0-prenota.jpg)
+
+- Mappa animata del centro sportivo nella pagina "Prenota un campo": tocchi un campo e la visuale si avvicina. Sul campo a 5 il tendone si solleva.
+
+![Mappa del centro sportivo con la visuale sul campo a 5 e il tendone sollevato](/assets/images/changelog/2.3.0-mappa.jpg)
+
+- Pagina "Sicurezza e dispositivi" nel profilo: cambio della password, dispositivi collegati e attività recente.
+- Verifica in due passaggi: puoi proteggere l'accesso con un'app come Google Authenticator e i codici di recupero.
 - Questa pagina: le novità del sito, versione per versione.
 - Un effetto luminoso segue il mouse sulle pagine pubbliche. Si spegne da solo su telefono e per chi ha scelto meno animazioni.
 
 ### Migliorato
+- Se accedi con email e password mentre prenoti, torni al campo con giorno e orario già scelti.
+- Barra di navigazione più pulita e animata: foto profilo tonda, una riga che scorre tra le voci e un nuovo menu sul telefono.
+- In homepage la barra resta sempre visibile mentre scorri la pagina.
 - Grafica più pulita in tutto il sito e nel pannello admin.
 - Notizie ed eventi senza foto mostrano lo stemma della società.
+- Accesso, foto caricate e link per reimpostare la password sono più protetti.
 
 ### Corretto
-- Il modulo per modificare una prenotazione dal pannello admin torna a funzionare e non perde più squadra e tipo di attività.
-- I pulsanti "Scrivi una recensione" e "Nuova prenotazione" non sono più coperti.
+- Quando una prenotazione viene annullata, il suo orario torna subito libero.
 - Lo stato di una prenotazione può cambiarlo solo chi l'ha fatta o chi gestisce i campi.
+- I pulsanti "Scrivi una recensione" e "Nuova prenotazione" non sono più coperti.
+- Il pulsante "Modifica foto" del profilo si vede in tutti i temi.
 - Le notifiche push seguono l'account connesso: un dispositivo non resta più legato a un utente vecchio o eliminato.
 - Le notifiche di annullamento e modifica non vengono più rifiutate per un identificativo troppo lungo.
+- I testi scritti dagli utenti compaiono correttamente nelle email.
+
+### Solo per gli admin
+- Calendario delle prenotazioni: viste mese, settimana e giorno, un colore per ogni stato e filtri per campo e stato.
+
+![Calendario delle prenotazioni nella vista settimana, con nomi di esempio](/assets/images/changelog/2.3.0-calendario.jpg)
+
+- Report Excel delle prenotazioni: riepilogo con i totali, elenco filtrabile e orari più richiesti. I documenti d'identità ci sono solo se richiesti.
+- Le partite già giocate compaiono come "Svolte" nel calendario, non più come scadute.
+- Il modulo per modificare una prenotazione dal pannello admin torna a funzionare e non perde più squadra e tipo di attività.
 
 ## [2.1.1] - 2026-12-17
 
