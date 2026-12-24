@@ -1,0 +1,39 @@
+/* Changelog: pagina pubblica ed editor admin */
+.changelog { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+.changelog-testa { display: grid; justify-items: start; gap: 12px; padding-bottom: 32px; }
+.changelog-testa h1 { margin: 0; font-size: clamp(36px, 6vw, 60px); line-height: 1; color: var(--ui-text); }
+.changelog-testa p, .changelog-vuoto { margin: 0; font-size: 17px; color: var(--ui-muted); }
+
+.changelog-versione { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 32px 0; border-top: 1px solid var(--ui-border); scroll-margin-top: var(--ui-nav-h); }
+.changelog-quando { align-self: start; }
+.changelog-quando h2 { margin: 0; font-size: 36px; line-height: 1; color: var(--ui-primary); font-variant-numeric: tabular-nums; }
+.changelog-quando time { display: block; margin-top: 8px; font-size: 14px; color: var(--ui-muted); }
+
+.changelog-testo { color: var(--ui-text); line-height: 1.65; overflow-wrap: break-word; min-width: 0; }
+.changelog-testo > :first-child { margin-top: 0; }
+.changelog-testo > :last-child { margin-bottom: 0; }
+.changelog-testo :is(h1, h2, h3, h4) { margin: 24px 0 8px; font-size: 20px; color: var(--ui-text); }
+.changelog-testo ul, .changelog-testo ol { padding-left: 20px; }
+.changelog-testo li { margin-bottom: 6px; }
+.changelog-testo a { color: var(--ui-primary); }
+.changelog-testo img { max-width: 100%; height: auto; }
+.changelog-testo pre { overflow-x: auto; padding: 12px; background: var(--ui-surface-2); border-radius: var(--ui-r); }
+
+.changelog-editor { padding: 24px; margin-bottom: 24px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
+.changelog-editor h2, .changelog-titolo-elenco { margin: 0 0 16px; font-size: 24px; color: var(--ui-text); }
+.changelog-markdown { font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.6; resize: vertical; }
+.changelog-testo code, .changelog-editor code { color: var(--ui-text); background: var(--ui-surface-2); padding: 1px 5px; border-radius: 3px; }
+.changelog-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.changelog-elenco { list-style: none; margin: 0; padding: 0; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
+.changelog-elenco li { display: grid; grid-template-columns: 80px 170px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 20px; color: var(--ui-muted); }
+.changelog-elenco li + li { border-top: 1px solid var(--ui-border); }
+.changelog-elenco strong { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 767.98px) {
+  .changelog { padding: 32px 20px 56px; }
+  .changelog-versione { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .changelog-elenco li { grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; }
+  .changelog-elenco li > :nth-child(n + 3) { grid-column: 1 / -1; }
+  .changelog-elenco .changelog-azioni { margin-top: 8px; }
+}

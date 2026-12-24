@@ -46,6 +46,7 @@ router.get("/sitemap.xml", async (req, res) => {
       { url: "/contatti", changefreq: "monthly", priority: 0.7 },
       { url: "/privacy", changefreq: "yearly", priority: 0.5 },
       { url: "/regolamento", changefreq: "yearly", priority: 0.5 },
+      { url: "/changelog", changefreq: "monthly", priority: 0.3 },
       { url: "/search", changefreq: "monthly", priority: 0.6 },
       // Pagine autenticazione (opzionali, possono essere escluse)
       { url: "/login", changefreq: "monthly", priority: 0.5 },

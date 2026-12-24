@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS tema_preferenza_utente CASCADE;
 DROP TABLE IF EXISTS tema_personalizzato CASCADE;
 DROP TABLE IF EXISTS tema_config CASCADE;
 DROP TABLE IF EXISTS POPS CASCADE;
+DROP TABLE IF EXISTS CHANGELOG CASCADE;
 DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS push_subscriptions CASCADE;
 DROP TABLE IF EXISTS UTENTI_DATI_PERSONALI CASCADE;
@@ -496,6 +497,18 @@ CREATE TABLE POPS (
 CREATE INDEX IF NOT EXISTS idx_pops_tipo      ON POPS(tipo);
 CREATE INDEX IF NOT EXISTS idx_pops_attivo    ON POPS(attivo);
 CREATE INDEX IF NOT EXISTS idx_pops_is_system ON POPS(is_system);
+
+-- ===================== CHANGELOG =====================
+-- Versioni scritte dall'admin; lo storico è in CHANGELOG.md
+CREATE TABLE CHANGELOG (
+    id          SERIAL PRIMARY KEY,
+    versione    VARCHAR(20) NOT NULL UNIQUE,
+    data        DATE        NOT NULL,
+    contenuto   TEXT        NOT NULL,
+    autore_id   INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
+    created_at  TIMESTAMP DEFAULT NOW(),
+    updated_at  TIMESTAMP DEFAULT NOW()
+);
 
 -- ===================== SISTEMA TEMI =====================
 
