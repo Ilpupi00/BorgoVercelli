@@ -2,6 +2,8 @@ const request = require("supertest");
 const express = require("express");
 
 jest.mock("../src/core/config/database", () => ({ query: jest.fn(), get: jest.fn(), all: jest.fn(), run: jest.fn() }));
+jest.mock("../src/shared/services/email-service", () => ({ sendResetEmail: jest.fn().mockResolvedValue({}) }));
+const { sendResetEmail } = require("../src/shared/services/email-service");
 const db = require("../src/core/config/database");
 const router = require("../src/features/auth/routes/login_register");
 const squadre = require("../src/features/squadre/routes/squadre");
@@ -40,6 +42,32 @@ describe("Password e sessioni", () => {
     expect(sql).toContain("password_hash = ?");
     expect(valori).toEqual([expect.stringMatching(/^\$2/), 7]);
     expect(db.run).toHaveBeenCalledTimes(2);
+  });
+
+  describe("link di reset", () => {
+    const CHIAVI = ["BASE_URL", "OAUTH_CALLBACK_BASE_URL", "RAILWAY_PUBLIC_DOMAIN"];
+    const prima = CHIAVI.map((k) => process.env[k]);
+    beforeEach(() => CHIAVI.forEach((k) => delete process.env[k]));
+    afterAll(() => CHIAVI.forEach((k, i) => (prima[i] === undefined ? delete process.env[k] : (process.env[k] = prima[i]))));
+
+    it.each([
+      [{ BASE_URL: "https://sito.invalid/" }, "https://sito.invalid"],
+      [{ BASE_URL: "sito.invalid" }, "https://sito.invalid"],
+      [{ OAUTH_CALLBACK_BASE_URL: "https://oauth.invalid" }, "https://oauth.invalid"],
+      [{ RAILWAY_PUBLIC_DOMAIN: "app.invalid" }, "https://app.invalid"],
+      [{}, "http://localhost:3000"],
+    ])("con %j ignora l'host della richiesta", async (env, atteso) => {
+      Object.assign(process.env, env);
+      db.get.mockImplementation((sql, p, cb) => cb(null, { id: 7, email: "a@example.com" }));
+      db.run.mockImplementation((sql, p, cb) => cb.call({ changes: 1, lastID: 1 }, null));
+      const res = await request(crea(null))
+        .post("/forgot-password")
+        .set("Host", "malevolo.example")
+        .set("X-Forwarded-Host", "malevolo.example")
+        .send({ email: "a@example.com" });
+      expect(res.status).toBe(200);
+      expect(sendResetEmail.mock.calls[0][1]).toMatch(new RegExp(`^${atteso}/reset-password/[0-9a-f]{64}$`));
+    });
   });
 
   it("solo lo staff cerca nomi ed email degli altri utenti", async () => {

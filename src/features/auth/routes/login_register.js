@@ -434,6 +434,21 @@ router.use((err, req, res, next) => {
   res.status(500).json({ success: false, error: "Errore interno del server" });
 });
 
+/**
+ * Indirizzo del sito per i link nelle email. Solo da configurazione, mai dall'header Host
+ * della richiesta: chi la invia può falsificarlo e ricevere il token di reset altrui.
+ * RAILWAY_PUBLIC_DOMAIN la imposta Railway, senza protocollo.
+ */
+function indirizzoSito() {
+  const url = (
+    process.env.BASE_URL ||
+    process.env.OAUTH_CALLBACK_BASE_URL ||
+    process.env.RAILWAY_PUBLIC_DOMAIN ||
+    "http://localhost:3000"
+  ).trim();
+  return (/^https?:\/\//i.test(url) ? url : `https://${url}`).replace(/\/+$/, "");
+}
+
 router.get("/forgot-password", (req, res) => {
   res.render("forgot-password");
 });
@@ -457,43 +472,7 @@ router.post("/forgot-password", validateForgotPassword, async (req, res) => {
     // Salva token nel DB (tabella dedicata UTENTI_RESET_TOKEN)
     await daoResetToken.saveResetToken(user.id, resetToken, expiresAt);
     // Invia email
-    // Normalizza BASE_URL: se è impostata senza protocollo aggiungi https:// per evitare link non validi
-    let baseUrlEnv = (process.env.BASE_URL || "").toString().trim();
-    if (baseUrlEnv && !/^https?:\/\//i.test(baseUrlEnv)) {
-      baseUrlEnv = "https://" + baseUrlEnv;
-      if (process.env.EMAIL_DEBUG)
-        console.warn(
-          "BASE_URL missing protocol; prefixed with https:// ->",
-          baseUrlEnv
-        );
-    }
-
-    // Verifica che l'host di BASE_URL risolva via DNS; se non risolve, fallback al host della richiesta
-    let baseUrl = baseUrlEnv || `${req.protocol}://${req.get("host")}`;
-    if (baseUrlEnv) {
-      try {
-        const { hostname } = new URL(baseUrlEnv);
-        const dns = require("dns").promises;
-        await dns.lookup(hostname);
-      } catch (dnsErr) {
-        console.warn(
-          "[forgot-password] BASE_URL DNS lookup failed for",
-          baseUrlEnv,
-          dnsErr && dnsErr.message ? dnsErr.message : dnsErr
-        );
-        // Fallback: usa host corrente della richiesta (es. localhost:3000)
-        baseUrl = `${req.protocol}://${req.get("host")}`;
-        if (process.env.EMAIL_DEBUG)
-          console.warn("[forgot-password] Falling back to", baseUrl);
-      }
-    }
-
-    const resetLink = `${baseUrl.replace(
-      /\/$/,
-      ""
-    )}/reset-password/${resetToken}`;
-    if (process.env.EMAIL_DEBUG)
-      console.log("[forgot-password] resetLink:", resetLink);
+    const resetLink = `${indirizzoSito()}/reset-password/${resetToken}`;
     const emailService = require("../../../shared/services/email-service");
     await emailService.sendResetEmail(user.email, resetLink);
     res
