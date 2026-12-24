@@ -607,8 +607,36 @@ async function initPushNotifications() {
   }
 }
 
+/**
+ * Riassegna all'utente connesso la subscription già presente in questo browser.
+ * Senza, il dispositivo resta legato all'account precedente (o a nessuno, se è stato
+ * eliminato). Non chiede permessi e non crea nuove subscription.
+ */
+async function syncPushSubscription() {
+  try {
+    if (!PushNotificationManager.isSupported()) return false;
+    if (Notification.permission !== "granted") return false;
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const sub = reg && (await reg.pushManager.getSubscription());
+    if (!sub) return false;
+    const response = await fetch("/push/subscribe", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sub),
+      keepalive: true,
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok;
+  } catch (e) {
+    console.warn("[Push Sync] Sincronizzazione non riuscita:", e);
+    return false;
+  }
+}
+
 // Esporta per uso globale
 if (typeof window !== "undefined") {
   window.PushNotificationManager = PushNotificationManager;
   window.initPushNotifications = initPushNotifications;
+  window.syncPushSubscription = syncPushSubscription;
 }

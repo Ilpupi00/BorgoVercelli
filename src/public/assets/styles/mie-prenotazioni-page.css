@@ -1,25 +1,23 @@
 /* Le mie prenotazioni (le card sono generate da MiePrenotazioni.js) */
 .mp-page { padding-bottom: 72px; }
-.mp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.mp-head .ui-page-head { margin-bottom: 0; }
 .mp-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .mp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
-.stat-card .stat-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
-.stat-card-success .stat-icon { background: var(--ui-success-soft); color: var(--ui-success); }
-.stat-card-warning .stat-icon { background: var(--ui-warning-soft); color: var(--ui-warning); }
-.stat-card-danger .stat-icon { background: var(--ui-danger-soft); color: var(--ui-danger); }
-.stat-card-secondary .stat-icon { background: var(--ui-surface-2); color: var(--ui-muted); }
-.stat-card .stat-number { font-family: var(--ui-font-head); font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat-card .stat-icon { display: grid; place-items: center; width: 28px; font-size: 22px; }
+.stat-card-success .stat-icon { color: var(--ui-success); }
+.stat-card-warning .stat-icon { color: var(--ui-warning); }
+.stat-card-danger .stat-icon { color: var(--ui-danger); }
+.stat-card-secondary .stat-icon { color: var(--ui-muted); }
+.stat-card .stat-number { font-family: var(--ui-font-head); font-size: 38px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-card .stat-label { font-size: 13px; color: var(--ui-muted); }
 .filter-card .card-body { padding: 14px; }
 .filter-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.filter-buttons .btn { flex: 1 1 auto; border-radius: 999px !important; border: 1px solid var(--ui-border-strong) !important; background: var(--ui-surface); color: var(--ui-text) !important; font-size: 14px; }
+.filter-buttons .btn { flex: 1 1 auto; border-radius: var(--ui-r-sm) !important; border: 1px solid var(--ui-border-strong) !important; background: var(--ui-surface); color: var(--ui-text) !important; font-size: 14px; }
 .filter-buttons .btn.active { background: var(--ui-text) !important; color: var(--ui-bg) !important; border-color: var(--ui-text) !important; }
 #prenotazioniCards { --bs-gutter-y: 0; }
 .prenotazione-card { height: 100%; display: flex; flex-direction: column; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); overflow: hidden; }
 .prenotazione-card .card-header-custom { padding: 16px 20px; border-bottom: 1px solid var(--ui-border); background: none; color: var(--ui-text); }
-.prenotazione-card .card-header-custom h3 { font-size: 17px; font-weight: 700; }
+.prenotazione-card .card-header-custom h3 { font-size: 22px; font-weight: 700; }
 .prenotazione-card .card-header-custom i { color: var(--ui-primary); }
 .prenotazione-card .card-body { padding: 16px 20px; flex: 1; }
 .prenotazione-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -29,10 +27,11 @@
 .prenotazione-info .info-value { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .prenotazione-card .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .prenotazione-card .card-footer-custom { padding: 10px 20px; border-top: 1px solid var(--ui-border); background: var(--ui-surface-2); }
-.status-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-muted); }
+.status-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--ui-r-sm); font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-muted); }
 .status-confermata { background: var(--ui-success-soft); color: var(--ui-success); }
 .status-attesa { background: var(--ui-warning-soft); color: var(--ui-warning); }
 .status-annullata { background: var(--ui-danger-soft); color: var(--ui-danger); }
 .empty-state { border: 1px dashed var(--ui-border-strong); }
 @media (max-width: 767.98px) { .mp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 575.98px) { .prenotazione-info { grid-template-columns: 1fr; } }
+.prenotazione-card .card-footer-custom, .prenotazione-card .card-footer-custom * { background: none !important; color: var(--ui-muted) !important; }

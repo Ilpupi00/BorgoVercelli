@@ -803,6 +803,10 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
 
     res.json({ ...result, stato: nuovoStato });
   } catch (err) {
+    // 23P01: vincolo prenotazioni_no_overlap
+    if (err.code === "23P01") {
+      return res.status(409).json({ error: "Il campo è già prenotato in questo orario" });
+    }
     console.error("[UPDATE PRENOTAZIONE] Errore:", err);
     res.status(500).json({ error: err.message });
   }

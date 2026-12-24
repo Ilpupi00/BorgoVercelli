@@ -1,22 +1,20 @@
 /* Pagina Recensioni (le card sono generate da recensioni.js) */
 .rec-page { padding-bottom: 72px; }
-.rec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
-.rec-head .ui-page-head { margin-bottom: 0; }
 .rec-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
 .rec-summary { position: sticky; top: calc(var(--ui-nav-h, 72px) + 24px); }
-.rec-summary .display-4 { font-family: var(--ui-font-head); font-size: 56px; letter-spacing: -.04em; color: var(--ui-text) !important; }
+.rec-summary .display-4 { font-family: var(--ui-font-head); font-size: 56px; letter-spacing: 0; color: var(--ui-text) !important; }
 .rec-summary #averageStars { color: var(--ui-star) !important; font-size: 22px !important; }
 .rec-summary .rating-bar { margin-bottom: 8px !important; font-variant-numeric: tabular-nums; }
-.rec-summary .progress { --bs-progress-bg: var(--ui-surface-2); border-radius: 999px; height: 6px !important; }
-.rec-summary .progress-bar { background: var(--ui-star) !important; border-radius: 999px; }
+.rec-summary .progress { --bs-progress-bg: var(--ui-surface-2); border-radius: var(--ui-r-sm); height: 6px !important; }
+.rec-summary .progress-bar { background: var(--ui-star) !important; border-radius: var(--ui-r-sm); }
 #reviewsContainer { display: grid; gap: 12px; }
 .review-card { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
 .review-card .card-body { padding: 20px !important; }
 .review-card .review-header { display: flex; align-items: center; gap: 12px; }
 .review-card .review-avatar, .review-card .review-avatar-img { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; }
-.review-card .review-avatar { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--ui-primary), var(--ui-accent)); color: #fff; font-weight: 700; font-size: 14px; }
+.review-card .review-avatar { display: flex; align-items: center; justify-content: center; background: var(--ui-primary); color: var(--ui-on-primary); font-weight: 700; font-size: 14px; }
 .review-card .review-stars { color: var(--ui-star); font-size: 13px; margin-bottom: 0 !important; }
-.review-card .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px !important; }
+.review-card .card-title { font-size: 21px; font-weight: 700; margin-bottom: 6px !important; }
 .review-card .review-content { color: var(--ui-muted) !important; margin: 0; }
 .scroll-top-btn { position: fixed; right: 20px; bottom: 20px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow); z-index: 50; }
 @media (max-width: 991.98px) {

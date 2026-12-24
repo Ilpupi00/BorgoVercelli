@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changelog - Admin | A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include("../../../shared/views/partials/theme-includes") %>
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/changelog.css?v=1">
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <%- include("../../../shared/views/partials/sidebar") %>
+
+        <main class="col-lg-9 col-xl-10 px-4 py-5">
+            <div class="admin-container">
+                <header class="admin-page-header">
+                    <div class="admin-page-header-content">
+                        <h1>Changelog</h1>
+                        <p class="admin-page-subtitle">Scrivi le novità di ogni versione. Tutti possono leggerle, solo gli admin possono modificarle.</p>
+                    </div>
+                    <div class="admin-page-header-actions">
+                        <a href="/changelog" class="btn btn-outline-primary">Vedi la pagina</a>
+                        <a href="/admin" class="btn btn-outline-secondary">Pannello</a>
+                    </div>
+                </header>
+
+                <% if (!tabellaPresente) { %>
+                <div class="alert alert-warning" role="alert">Per scrivere dal pannello va prima eseguita sul database la migrazione <code>add_changelog.sql</code>. Lo storico qui sotto si legge comunque.</div>
+                <% } %>
+                <% if (esito) { %><div class="alert alert-success" role="status"><%= esito %></div><% } %>
+                <% if (errore) { %><div class="alert alert-danger" role="alert"><%= errore %></div><% } %>
+
+                <section class="changelog-editor" aria-labelledby="titolo-editor">
+                    <h2 id="titolo-editor"><%= modifica ? `Modifica la versione ${form.versione}` : "Nuova versione" %></h2>
+                    <form method="POST" action="/admin/changelog">
+                        <% if (modifica) { %><input type="hidden" name="modifica" value="1"><% } %>
+                        <div class="row">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label" for="cl-versione">Versione</label>
+                                <input class="form-control" id="cl-versione" name="versione" value="<%= form.versione %>" placeholder="2.3.0" pattern="\d{1,4}\.\d{1,4}\.\d{1,4}" title="Tre numeri separati da punti, per esempio 2.3.0" required <%= modifica ? "readonly" : "" %>>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label" for="cl-data">Data</label>
+                                <input class="form-control" id="cl-data" type="date" name="data" value="<%= form.data %>" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="cl-contenuto">Novità, in markdown</label>
+                            <textarea class="form-control changelog-markdown" id="cl-contenuto" name="contenuto" rows="12" maxlength="20000" required aria-describedby="cl-aiuto"><%= form.contenuto %></textarea>
+                            <p class="form-text" id="cl-aiuto"><code>### Titolo</code> per una sezione, <code>- testo</code> per un elenco, <code>**testo**</code> per il grassetto, <code>[testo](https://…)</code> per un link.</p>
+                        </div>
+                        <div class="changelog-azioni">
+                            <button class="btn btn-primary" type="submit" name="azione" value="salva" <%= tabellaPresente ? "" : "disabled" %>>Salva versione</button>
+                            <button class="btn btn-outline-primary" type="submit" name="azione" value="anteprima" formnovalidate>Anteprima</button>
+                            <% if (modifica) { %><a class="btn btn-outline-secondary" href="/admin/changelog">Annulla</a><% } %>
+                        </div>
+                    </form>
+                </section>
+
+                <% if (anteprima !== null) { %>
+                <section class="changelog-editor" aria-labelledby="titolo-anteprima">
+                    <h2 id="titolo-anteprima">Anteprima, non ancora salvata</h2>
+                    <div class="changelog-testo"><%- anteprima %></div>
+                </section>
+                <% } %>
+
+                <section aria-labelledby="titolo-elenco">
+                    <h2 id="titolo-elenco" class="changelog-titolo-elenco">Versioni</h2>
+                    <ul class="changelog-elenco">
+                        <% versioni.forEach(v => { %>
+                        <li>
+                            <strong><%= v.versione %></strong>
+                            <span><%= new Date(v.data).toLocaleDateString("it-IT", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) %></span>
+                            <span><%= { db: "Scritta dal pannello", file: "Da CHANGELOG.md", "file-modificato": "Da CHANGELOG.md, modificata qui" }[v.origine] %></span>
+                            <div class="changelog-azioni">
+                                <a class="btn btn-sm btn-outline-primary" href="/admin/changelog?versione=<%= v.versione %>" aria-label="Modifica la versione <%= v.versione %>">Modifica</a>
+                                <% if (v.origine !== "file") { const ripristina = v.origine === "file-modificato"; %>
+                                <form method="POST" action="/admin/changelog/<%= v.versione %>" onsubmit="return confirm('<%= ripristina ? `Tornare al testo originale della versione ${v.versione}?` : `Eliminare la versione ${v.versione}? Non si può annullare.` %>')">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="<%= ripristina ? "Ripristina" : "Elimina" %> la versione <%= v.versione %>"><%= ripristina ? "Ripristina" : "Elimina" %></button>
+                                </form>
+                                <% } %>
+                            </div>
+                        </li>
+                        <% }); %>
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/scripts/components/AdminSidebar.js"></script>
+</body>
+</html>

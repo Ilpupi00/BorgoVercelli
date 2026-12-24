@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changelog - A.S.D. BorgoVercelli 2022</title>
+    <meta name="description" content="Le novità del sito dell'A.S.D. BorgoVercelli 2022, versione per versione.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include("../../../shared/views/partials/theme-includes") %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/changelog.css?v=1">
+</head>
+<body>
+    <%- include("../../../shared/views/partials/navbar") %>
+
+    <main class="changelog">
+        <header class="changelog-testa">
+            <h1>Novità del sito</h1>
+            <p>Cosa è cambiato, versione per versione.</p>
+            <% if (puoScrivere) { %>
+            <a class="btn btn-primary" href="/admin/changelog">Scrivi una versione</a>
+            <% } %>
+        </header>
+
+        <% if (versioni.length === 0) { %>
+        <p class="changelog-vuoto">Non ci sono ancora versioni pubblicate.</p>
+        <% } %>
+        <% versioni.forEach(v => { %>
+        <article class="changelog-versione" id="v<%= v.versione %>" aria-labelledby="titolo-<%= v.versione %>">
+            <div class="changelog-quando">
+                <h2 id="titolo-<%= v.versione %>"><%= v.versione %></h2>
+                <time datetime="<%= v.data %>"><%= new Date(v.data).toLocaleDateString("it-IT", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) %></time>
+            </div>
+            <div class="changelog-testo"><%- v.html %></div>
+        </article>
+        <% }); %>
+    </main>
+
+    <%- include("../../../shared/views/partials/footer") %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

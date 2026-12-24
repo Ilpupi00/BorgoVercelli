@@ -9,8 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/societa-page.css?v=5">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/societa-page.css?v=6">
 </head>
 <body>
     <%- include('partials/navbar') %>
@@ -18,12 +18,11 @@
     <main class="ui-wrap soc-page">
         <header class="soc-head">
             <div>
-                <span class="ui-eyebrow">La società</span>
                 <h1>A.S.D. BorgoVercelli 2022</h1>
                 <p>Un'associazione sportiva dilettantistica che promuove il calcio e i suoi valori sul territorio.</p>
                 <dl class="soc-stats">
                     <div><dt>Anni di storia</dt><dd><%= new Date().getFullYear() - 2022 %></dd></div>
-                    <div><dt>Membri attivi</dt><dd><%= membriSocieta.length %></dd></div>
+                    <% if (membriSocieta.length) { %><div><dt>Membri attivi</dt><dd><%= membriSocieta.length %></dd></div><% } %>
                 </dl>
             </div>
             <figure class="soc-medal" data-stemma-3d>
@@ -32,9 +31,9 @@
         </header>
 
         <section class="soc-values" aria-label="I nostri valori">
-            <article class="ui-panel"><span class="soc-ico is-red"><i class="bi bi-heart" aria-hidden="true"></i></span><h2>Passione</h2><p>La passione per il calcio ci unisce e ci motiva ogni giorno.</p></article>
-            <article class="ui-panel"><span class="soc-ico"><i class="bi bi-people" aria-hidden="true"></i></span><h2>Comunità</h2><p>Costruiamo una comunità forte e unita attraverso lo sport.</p></article>
-            <article class="ui-panel"><span class="soc-ico is-amber"><i class="bi bi-trophy" aria-hidden="true"></i></span><h2>Eccellenza</h2><p>Miriamo all'eccellenza in campo e nella vita quotidiana.</p></article>
+            <article><h2>Passione</h2><p>La passione per il calcio ci unisce e ci motiva ogni giorno.</p></article>
+            <article><h2>Comunità</h2><p>Costruiamo una comunità forte e unita attraverso lo sport.</p></article>
+            <article><h2>Eccellenza</h2><p>Miriamo all'eccellenza in campo e nella vita quotidiana.</p></article>
         </section>
 
         <%

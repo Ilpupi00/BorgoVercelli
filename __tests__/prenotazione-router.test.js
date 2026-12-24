@@ -362,6 +362,15 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
             expect(daoPrenotazione.updatePrenotazione.mock.calls[0][1].utente_id).toBe(7);
             expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("5", "in_attesa", null);
         });
+
+        it("spostare una prenotazione su un orario occupato risponde 409 con un messaggio chiaro", async () => {
+            mockUser = { id: 1, tipo_utente_id: 1, isBannato: () => false };
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });
+            daoPrenotazione.updatePrenotazione.mockRejectedValue(Object.assign(new Error("exclusion"), { code: "23P01" }));
+            const res = await request(app).put("/prenotazione/prenotazioni/5").send(dati);
+            expect(res.status).toBe(409);
+            expect(res.body.error).toBe("Il campo è già prenotato in questo orario");
+        });
     });
 
     describe("PATCH /prenotazione/prenotazioni/:id/stato (solo proprietario o gestore)", () => {

@@ -18,8 +18,8 @@
     <meta property="og:image" content="<%= evento.immagine_url || '/assets/images/Campo.png' %>">
     <meta property="og:url" content="/evento/<%= evento.id %>">
     <meta property="og:type" content="article">
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/articolo.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/articolo.css?v=3">
 </head>
 <body>
     <%- include('partials/navbar') %>
@@ -33,7 +33,6 @@
             </ol>
         </nav>
         <header class="art-head">
-            <span class="ui-eyebrow"><%= evento.tipo_evento || 'Evento' %></span>
             <h1 class="art-title"><%= evento.titolo %></h1>
         </header>
         <figure class="art-cover">

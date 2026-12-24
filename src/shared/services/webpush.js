@@ -1,5 +1,6 @@
 "use strict";
 
+const crypto = require("crypto");
 const webpush = require("web-push");
 const db = require("../../core/config/database");
 
@@ -47,15 +48,26 @@ if (isPlaceholderKey) {
 }
 
 /**
+ * Header Topic valido: RFC 8030 ammette max 32 caratteri base64url, oltre il push
+ * service risponde 400 e la notifica va persa. I tag più lunghi diventano un hash stabile.
+ */
+function toTopic(tag) {
+  const topic = String(tag);
+  if (/^[A-Za-z0-9_-]{1,32}$/.test(topic)) return topic;
+  return crypto.createHash("sha256").update(topic).digest("base64url").slice(0, 32);
+}
+
+/**
  * Carica le subscription dal database
  * @returns {Promise<Array>} Array di subscription in formato web-push
  */
 async function loadSubscriptions() {
   try {
     // Solo utenti esistenti e attivi: i sospesi tengono la subscription ma non ricevono
-    // nulla finché la sospensione non scade; orfani e bannati li rimuove cleanupInvalidSubscriptions
+    // nulla finché la sospensione non scade; orfani e bannati li rimuove cleanupInvalidSubscriptions.
+    // is_admin viene dal ruolo attuale: la copia in push_subscriptions resta vecchia se il ruolo cambia
     const result = await db.query(
-      `SELECT ps.id, ps.user_id, ps.endpoint, ps.p256dh, ps.auth, ps.is_admin, ps.created_at, ps.updated_at
+      `SELECT ps.id, ps.user_id, ps.endpoint, ps.p256dh, ps.auth, (u.tipo_utente_id = 1) AS is_admin, ps.created_at, ps.updated_at
        FROM push_subscriptions ps
        JOIN utenti u ON u.id = ps.user_id
        WHERE ps.error_count < 5
@@ -329,7 +341,7 @@ async function sendNotificationToUsers(
             TTL: 86400, // 24 ore
             urgency: "high",
             headers: {
-              Topic: payload.tag || "general",
+              Topic: toTopic(payload.tag || "general"),
             },
           })
           .then(async () => {
@@ -502,7 +514,7 @@ async function sendNotificationToAdmins(payload, subscriptionsParam = null) {
             TTL: 86400,
             urgency: "high",
             headers: {
-              Topic: payload.tag || "admin",
+              Topic: toTopic(payload.tag || "admin"),
             },
           })
           .then(async () => {
@@ -624,7 +636,7 @@ async function sendNotificationToAll(payload, subscriptionsParam = null) {
             TTL: 86400,
             urgency: "normal",
             headers: {
-              Topic: payload.tag || "broadcast",
+              Topic: toTopic(payload.tag || "broadcast"),
             },
           })
           .then(async () => {

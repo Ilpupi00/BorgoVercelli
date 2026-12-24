@@ -13,23 +13,23 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="/assets/scripts/utils/showModal.js" defer></script>
     <script src="/assets/scripts/components/MiePrenotazioni.js" defer></script>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/mie-prenotazioni-page.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/mie-prenotazioni-page.css?v=3">
 </head>
 <body data-user-id="<%= user.id %>">
     <%- include('partials/navbar') %>
 
     <main class="prenotazioni-container ui-wrap mp-page">
-        <div class="mp-head">
-            <header class="ui-page-head">
+        <header class="ui-page-head ui-page-head-row">
+            <div>
                 <h1>Le mie prenotazioni</h1>
                 <p>Controlla lo stato delle tue richieste, annullale o riattivale.</p>
-            </header>
-            <div class="mp-head-actions">
-                <a href="/profilo" class="btn btn-soft"><i class="bi bi-arrow-left" aria-hidden="true"></i> Profilo</a>
-                <a href="/prenotazione" class="btn btn-primary"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Nuova prenotazione</a>
             </div>
-        </div>
+            <div class="mp-head-actions">
+                <a href="/profilo" class="btn btn-band-soft"><i class="bi bi-arrow-left" aria-hidden="true"></i> Profilo</a>
+                <a href="/prenotazione" class="btn btn-band"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Nuova prenotazione</a>
+            </div>
+        </header>
         <div>
             <!-- Stats Cards -->
             <section class="mp-stats" aria-label="Statistiche prenotazioni">

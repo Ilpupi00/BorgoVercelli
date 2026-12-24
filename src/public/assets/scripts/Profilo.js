@@ -851,7 +851,13 @@ class Profilo {
           credentials: "include",
         });
         const checkData = await checkRes.json();
-        if (checkData.count > 0) {
+        // Conta solo questo dispositivo, non gli altri dell'utente
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        const localSub = reg && (await reg.pushManager.getSubscription());
+        if (
+          localSub &&
+          (checkData.subscriptions || []).some((s) => s.endpoint === localSub.endpoint)
+        ) {
           this.showNotificationResult(
             "info",
             "Notifiche già abilitate",

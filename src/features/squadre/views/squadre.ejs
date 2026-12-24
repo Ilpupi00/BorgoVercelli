@@ -9,8 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/squadre-page.css?v=3">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/squadre-page.css?v=4">
 </head>
 <body>
     <%- include('partials/navbar') %>
@@ -29,7 +29,6 @@
                 <img src="<%= squadre.length > 0 && squadre[0].id_immagine ? squadre[0].id_immagine : '/assets/images/Logo.png' %>" alt="<%= squadre.length > 0 ? squadre[0].nome : 'Logo' %>" onerror="this.onerror=null; this.src='/assets/images/Logo.png';">
             </div>
             <div class="sq-head-text">
-                <span class="ui-eyebrow">Le nostre squadre</span>
                 <h1 id="SquadraTitle"><%= squadre.length > 0 ? (squadre[0].nome || squadre[0].nome_squadra || 'Nessuna squadra selezionata') : 'Nessuna squadra selezionata' %></h1>
                 <div class="sq-pickers">
                     <label class="visually-hidden" for="squadreSelect">Squadra</label>

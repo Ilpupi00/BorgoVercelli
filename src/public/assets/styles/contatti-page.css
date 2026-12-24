@@ -1,13 +1,13 @@
 /* Pagina Contatti */
 .ct-page { padding-bottom: 72px; }
 .ct-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
-.ct-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.ct-info li { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); overflow-wrap: anywhere; }
+.ct-info { list-style: none; margin: 0; padding: 0; }
+.ct-info li { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--ui-border-strong); overflow-wrap: anywhere; }
 .ct-info a { color: var(--ui-text); font-weight: 600; text-decoration: none; }
 .ct-info a:hover { color: var(--ui-primary); }
 .ct-label { display: block; font-size: 12px; font-weight: 600; color: var(--ui-muted); }
-.ct-ico { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 18px; }
+.ct-ico { flex: 0 0 auto; width: 28px; color: var(--ui-primary); font-size: 22px; }
 .ct-form { padding: 28px; }
-.ct-form h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 20px; }
+.ct-form h2 { font-size: 30px; font-weight: 800; letter-spacing: 0; margin: 0 0 20px; }
 .ct-form .form-label { font-size: 13px; font-weight: 600; }
 @media (max-width: 991.98px) { .ct-grid { grid-template-columns: 1fr; } }

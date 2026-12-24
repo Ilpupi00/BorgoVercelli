@@ -76,7 +76,8 @@
   --z-sticky: 1020;
   --z-fixed: 1030;
   --z-modal-backdrop: 1040;
-  --z-modal: 1050;
+  /* Sopra lo sfondo di Bootstrap (1050): a parita' di livello lo sfondo copriva la finestra e bloccava i clic */
+  --z-modal: 1055;
   --z-popover: 1060;
   --z-tooltip: 1070;
 }
@@ -1001,11 +1002,12 @@ table .btn-danger {
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--gray-900);
-  background: var(--bg-white);
+  background-color: var(--bg-white); /* non lo shorthand: toglierebbe la freccia ai select */
   border: 2px solid var(--border-color);
   border-radius: var(--border-radius);
   transition: all var(--transition-base);
 }
+.form-select { padding-right: 2.25rem; }
 
 .form-control:focus,
 .form-select:focus {
@@ -1193,7 +1195,7 @@ table .btn-danger {
 
 .modal.show {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
 }
 
@@ -1208,10 +1210,11 @@ table .btn-danger {
 
 .modal-dialog {
   position: relative;
-  width: auto;
+  /* Rispetta le misure di Bootstrap (.modal-sm/lg/xl) */
+  width: min(100% - 1rem, var(--bs-modal-width, 500px));
   margin: 1.75rem auto; /* Centered horizontally */
   pointer-events: none;
-  max-width: 500px;
+  max-width: none;
   animation: modalSlideIn var(--transition-smooth) ease-out;
 }
 

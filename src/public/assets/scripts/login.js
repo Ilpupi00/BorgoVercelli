@@ -115,6 +115,8 @@ class LoginPage {
             console.warn("Impossibile accedere a sessionStorage:", e);
           }
         }
+        // L'area admin non carica il footer: il dispositivo va riassegnato qui
+        if (window.syncPushSubscription) await window.syncPushSubscription();
         window.location.href = redirectUrl;
       } else {
         const data = await res.json();

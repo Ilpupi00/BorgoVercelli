@@ -9,7 +9,7 @@
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.1">
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
     <!-- HARD OVERRIDE PER PAGINAZIONE SICURA -->
     <style>
         :root[data-theme="dark"] .pagination .page-item.active .page-link,
@@ -24,8 +24,8 @@
             font-weight: 800 !important;
         }
     </style>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
 </head>
 <body>
 
@@ -92,7 +92,7 @@
                                 </div>
                                 <!-- Prima riga: 3 card -->
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-1">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-newspaper display-4 text-primary mb-3"></i>
                                             <h5 class="card-title">Notizie</h5>
@@ -103,7 +103,7 @@
                                 </div>
                                 <% if ([1, 2, 3, 5, 6].includes(user.tipo_utente_id)) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-2">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-geo-alt display-4 text-warning mb-3"></i>
                                             <h5 class="card-title">Campi</h5>
@@ -114,7 +114,7 @@
                                 </div>
                                 <% } %>
                                 <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-3">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-calendar-event display-4 text-success mb-3"></i>
                                             <h5 class="card-title">Eventi</h5>
@@ -126,7 +126,7 @@
                                 <!-- Seconda riga: 2 card -->
                                 <% if ([1, 2, 3].includes(user.tipo_utente_id)) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-1">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-images display-4 text-info mb-3"></i>
                                             <h5 class="card-title">Galleria</h5>
@@ -138,7 +138,7 @@
                                 <% } %>
                                 <% if ([1, 2, 3, 4].includes(user.tipo_utente_id)) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-2">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-people display-4 text-secondary mb-3"></i>
                                             <h5 class="card-title">Squadre</h5>
@@ -150,7 +150,7 @@
                                 <% } %>
                                 <% if ([1, 2, 3].includes(user.tipo_utente_id)) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-3">
+                                    <div class="card action-card h-100">
                                         <div class="card-body text-center">
                                             <i class="bi bi-trophy display-4 text-warning mb-3"></i>
                                             <h5 class="card-title">Campionati</h5>
@@ -163,7 +163,7 @@
                                 <!-- POPS — solo admin -->
                                 <% if (user.tipo_utente_id === 1) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
-                                    <div class="card action-card h-100 reveal reveal--fade-up reveal--delay-4"
+                                    <div class="card action-card h-100"
                                         style="border-top: 3px solid #3b82f6;">
                                         <div class="card-body text-center">
                                             <i class="bi bi-megaphone-fill display-4 text-primary mb-3"></i>
@@ -245,6 +245,16 @@
                                             <h5 class="card-title">Gestione Temi</h5>
                                             <p class="card-text text-muted">Personalizza l'aspetto del sito</p>
                                             <a href="/admin/temi" class="btn btn-info btn-modern w-100 text-white">Gestisci</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
+                                    <div class="card action-card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-journal-text display-4 text-primary mb-3"></i>
+                                            <h5 class="card-title">Changelog</h5>
+                                            <p class="card-text text-muted">Scrivi le novità di ogni versione</p>
+                                            <a href="/admin/changelog" class="btn btn-primary btn-modern w-100">Gestisci</a>
                                         </div>
                                     </div>
                                 </div>

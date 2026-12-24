@@ -485,6 +485,11 @@ router.post("/push/test", express.json(), async (req, res) => {
 
     const payload = { title, body, url };
 
+    // Solo gli admin possono inviare ad altri utenti
+    if ((to === "admins" || to === "all") && req.user.isAdmin !== true && req.user.tipo_utente_id !== 1) {
+      return res.status(403).json({ error: "Accesso negato" });
+    }
+
     if (to === "me") {
       const userId = req.user.id;
       const result = await pushService.sendNotificationToUsers(

@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/assets/styles/Admin.css">
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css">
     <link rel="stylesheet" href="/assets/styles/modifica_squadra.css">
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
 </head>
 <body>
     <main class="container-fluid py-5">
@@ -289,10 +289,10 @@
                                 </label>
                                 <select class="form-select" id="giocatoreRuolo" name="ruolo" required>
                                     <option value="">Seleziona ruolo</option>
-                                    <option value="Portiere">🧤 Portiere</option>
-                                    <option value="Difensore">🛡️ Difensore</option>
-                                    <option value="Centrocampista">⚽ Centrocampista</option>
-                                    <option value="Attaccante">🎯 Attaccante</option>
+                                    <option value="Portiere">Portiere</option>
+                                    <option value="Difensore">Difensore</option>
+                                    <option value="Centrocampista">Centrocampista</option>
+                                    <option value="Attaccante">Attaccante</option>
                                 </select>
                                 <div class="invalid-feedback">Seleziona un ruolo</div>
                             </div>
@@ -390,13 +390,13 @@
                                 </label>
                                 <select id="dirigenteRuolo" class="form-select form-select-lg" required>
                                     <option value="">Seleziona ruolo</option>
-                                    <option value="Presidente">👑 Presidente</option>
-                                    <option value="Vice Presidente">🤝 Vice Presidente</option>
-                                    <option value="Allenatore">🏆 Allenatore</option>
-                                    <option value="Vice Allenatore">🎯 Vice Allenatore</option>
-                                    <option value="Dirigente">📋 Dirigente</option>
-                                    <option value="Segretario">📝 Segretario</option>
-                                    <option value="Tesoriere">💰 Tesoriere</option>
+                                    <option value="Presidente">Presidente</option>
+                                    <option value="Vice Presidente">Vice Presidente</option>
+                                    <option value="Allenatore">Allenatore</option>
+                                    <option value="Vice Allenatore">Vice Allenatore</option>
+                                    <option value="Dirigente">Dirigente</option>
+                                    <option value="Segretario">Segretario</option>
+                                    <option value="Tesoriere">Tesoriere</option>
                                 </select>
                                 <div class="invalid-feedback">Seleziona un ruolo dirigenziale</div>
                             </div>
@@ -513,7 +513,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
-    <script src="/assets/scripts/components/AdminGlobal.js"></script>
+    <script src="/assets/scripts/components/AdminGlobal.js?v=2"></script>
     <script src="/assets/scripts/modifica_squadra.js"></script>
     <script>
         window.userType = <%= user.tipo_utente_id %>;

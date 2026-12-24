@@ -258,6 +258,15 @@ describe("Push Router", () => {
       expect(pushService.sendNotificationToAll).toHaveBeenCalled();
     });
 
+    it.each(["all", "admins"])("POST /push/test: un utente normale non può inviare a '%s'", async (to) => {
+      pushService.sendNotificationToAll.mockClear();
+      pushService.sendNotificationToAdmins.mockClear();
+      const res = await request(app).post("/push/test").set("x-auth-status", "auth-user").send({ to });
+      expect(res.status).toBe(403);
+      expect(pushService.sendNotificationToAll).not.toHaveBeenCalled();
+      expect(pushService.sendNotificationToAdmins).not.toHaveBeenCalled();
+    });
+
     it("POST /push/test should handle error", async () => {
       pushService.sendNotificationToUsers.mockRejectedValueOnce(new Error("err"));
       const res = await request(app).post("/push/test").set("x-auth-status", "auth-user").send({ to: "me" });

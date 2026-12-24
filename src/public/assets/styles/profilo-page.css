@@ -1,9 +1,9 @@
 /* Profilo: allinea profilo-modern-additions.css al nuovo stile */
 
 :root[data-theme] .profile-modern-header, .profile-modern-header { background: var(--ui-surface) !important; color: var(--ui-text) !important; border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); box-shadow: var(--ui-shadow-sm) !important; }
-.profile-modern-header::before { background: radial-gradient(40rem 14rem at 50% -20%, var(--ui-primary-soft), transparent 70%); }
+.profile-modern-header::before { content: none; }
 .profile-modern-header::after { content: none; }
-.profile-modern-header h1, .profile-modern-header h2, .profile-modern-header .profile-name { color: var(--ui-text) !important; letter-spacing: -.03em; }
+.profile-modern-header h1, .profile-modern-header h2, .profile-modern-header .profile-name { color: var(--ui-text) !important; letter-spacing: 0; }
 .profile-modern-header .text-white, .profile-modern-header .text-white-50 { color: var(--ui-muted) !important; }
 
 :root[data-theme] .modern-card, .modern-card { background: var(--ui-surface) !important; color: var(--ui-text) !important; border: 1px solid var(--ui-border) !important; border-radius: var(--ui-r-lg); box-shadow: none; }
@@ -13,7 +13,7 @@
   background: none !important; color: var(--ui-text) !important; box-shadow: none; border-bottom: 1px solid var(--ui-border) !important; padding: 16px 20px;
 }
 .modern-card-header:hover, .modern-card-header:focus { color: var(--ui-text) !important; }
-.modern-card-header h5 { font-size: 16px; color: var(--ui-text); }
+.modern-card-header h5 { font-size: 21px; color: var(--ui-text); }
 .modern-card-header > i, .modern-card-header h5 > i { color: var(--ui-primary); }
 .modern-card-header.green-gradient > i, .modern-card-header.green-gradient h5 > i { color: var(--ui-success); }
 .modern-card-header.warning-gradient > i, .modern-card-header.warning-gradient h5 > i { color: var(--ui-warning); }
@@ -30,7 +30,7 @@
 .profile-avatar-placeholder:has(.profile-initials) svg.person-ic { display: none; }
 .profile-avatar-placeholder .profile-initials {
   position: static; background: none; padding: 0; backdrop-filter: none;
-  color: var(--ui-on-primary); font: 700 clamp(30px, 4vw, 42px) var(--ui-font-head); letter-spacing: -.02em;
+  color: var(--ui-on-primary); font: 700 clamp(30px, 4vw, 42px) var(--ui-font-head); letter-spacing: 0;
 }
 
 /* Badge del ruolo: colori morbidi del tema invece dei gradienti fissi */
@@ -55,7 +55,7 @@
   border-color: color-mix(in srgb, var(--ui-success) 25%, transparent) !important;
 }
 .btn-gradient-event *, .btn-gradient-news * { color: inherit !important; }
-.btn-gradient-event:hover, .btn-gradient-news:hover { transform: translateY(-2px); box-shadow: var(--ui-shadow-sm) !important; }
+.btn-gradient-event:hover, .btn-gradient-news:hover { transform: none; box-shadow: none !important; }
 
 /* Su schermi stretti le card entrano dal basso: lo spostamento laterale iniziale
    (30px fuori dallo schermo) allargava la pagina su mobile */
@@ -65,3 +65,18 @@
 
 /* I margini negativi della .row (4px) sbordavano dal contenitore su mobile */
 .profile-container { overflow-x: clip; }
+/* Menu, numeri e dati: righe e testo, non riquadri dentro riquadri */
+:root[data-theme] .action-menu-item, .action-menu-item {
+  background: none !important; border: 0 !important; border-bottom: 1px solid var(--ui-border) !important; border-radius: 0 !important;
+  box-shadow: none !important; transform: none !important; margin: 0 !important; padding: 14px 0 !important;
+}
+.action-menu { gap: 0 !important; }
+.action-menu-item:hover { color: var(--ui-primary) !important; }
+:root[data-theme] .stat-box-modern, .stat-box-modern { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 0 !important; transform: none !important; }
+.stat-number-modern { font-family: var(--ui-font-display); font-size: 44px !important; line-height: 1; color: var(--ui-primary) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+:root[data-theme] .modern-card-body .surface-warm, :root[data-theme] .modern-card-body .surface-neutral { background: none !important; border: 0 !important; padding-inline: 0 !important; }
+.modern-card-header > i, .modern-card-header h5 > i, .modern-card-body .surface-warm i, .modern-card-body .surface-neutral i { color: var(--ui-primary) !important; }
+.role-badge { border-radius: var(--ui-r-sm) !important; }
+.timeline-bubble { background: var(--ui-primary-soft) !important; color: var(--ui-primary) !important; box-shadow: none !important; }
+.timeline-modern::before { width: 1px; background: var(--ui-border-strong); }
+.timeline-dot-modern { background: var(--ui-primary); }

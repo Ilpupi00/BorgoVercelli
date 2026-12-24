@@ -464,8 +464,9 @@ function annullaPrenotazione(id, btn) {
 }
 
 async function modificaPrenotazione(id) {
+  let loadingToast;
   try {
-    const loadingToast = window.AdminGlobal.ToastManager.show(
+    loadingToast = window.AdminGlobal.ToastManager.show(
       "Caricamento dati...",
       "info"
     );
@@ -496,6 +497,10 @@ async function modificaPrenotazione(id) {
     // Popola form
     document.getElementById("modPrenId").value = prenotazione.id;
     document.getElementById("modPrenUtenteId").value = prenotazione.utente_id;
+    // Non sono nel form: si conservano per non cancellarli al salvataggio
+    const form = document.getElementById("modificaPrenotazioneForm");
+    form.dataset.squadraId = prenotazione.squadra_id ?? "";
+    form.dataset.tipoAttivita = prenotazione.tipo_attivita ?? "";
     // Formatta la data in formato YYYY-MM-DD per input type="date"
     const dataPrenotazione = prenotazione.data_prenotazione;
     if (dataPrenotazione) {
@@ -506,8 +511,10 @@ async function modificaPrenotazione(id) {
     }
     document.getElementById("modPrenOraInizio").value = prenotazione.ora_inizio;
     document.getElementById("modPrenOraFine").value = prenotazione.ora_fine;
+    // Le prenotazioni vecchie hanno il numero senza prefisso
+    const telefono = (prenotazione.telefono || "").trim();
     document.getElementById("modPrenTelefono").value =
-      prenotazione.telefono || "";
+      /^\d[\d\s]{8,}$/.test(telefono) ? `+39 ${telefono.replace(/\s/g, "")}` : telefono;
     document.getElementById("modPrenNote").value = prenotazione.note || "";
 
     // Gestisci tipo documento
@@ -540,18 +547,17 @@ async function modificaPrenotazione(id) {
     }
 
     // Mostra modal
-    const modal = new bootstrap.Modal(
+    bootstrap.Modal.getOrCreateInstance(
       document.getElementById("modificaPrenotazioneModal")
-    );
-    modal.show();
-
-    loadingToast.hide();
+    ).show();
   } catch (error) {
     console.error("Errore modifica prenotazione:", error);
     window.AdminGlobal.ToastManager.show(
       "Errore nel caricamento dei dati: " + error.message,
       "error"
     );
+  } finally {
+    window.AdminGlobal.ToastManager.hide(loadingToast);
   }
 }
 
@@ -617,11 +623,11 @@ async function salvaModificaPrenotazione() {
     const dati = {
       campo_id: parseInt(document.getElementById("modPrenCampo").value),
       utente_id: parseInt(document.getElementById("modPrenUtenteId").value),
-      squadra_id: null, // Admin può modificare solo campi base, non squadra
+      squadra_id: parseInt(form.dataset.squadraId) || null,
       data_prenotazione: dataPrenotazione,
       ora_inizio: document.getElementById("modPrenOraInizio").value,
       ora_fine: document.getElementById("modPrenOraFine").value,
-      tipo_attivita: null,
+      tipo_attivita: form.dataset.tipoAttivita || null,
       telefono: telefonoNormalizzato,
       tipo_documento: tipoDoc || null,
       codice_fiscale:
@@ -636,7 +642,13 @@ async function salvaModificaPrenotazione() {
       modified_by_admin: true,
     };
 
-    console.log("[MODIFICA] Dati da inviare:", dati);
+    if (dati.ora_fine <= dati.ora_inizio) {
+      window.AdminGlobal.ToastManager.show(
+        "L'ora di fine deve essere dopo l'ora di inizio",
+        "error"
+      );
+      return;
+    }
 
     const loadingToast = window.AdminGlobal?.ToastManager?.show(
       "Salvataggio in corso...",
@@ -650,9 +662,8 @@ async function salvaModificaPrenotazione() {
     });
 
     const result = await response.json();
-    console.log("[MODIFICA] Risposta server:", response.status, result);
 
-    if (loadingToast?.hide) loadingToast.hide();
+    window.AdminGlobal?.ToastManager?.hide(loadingToast);
 
     if (response.ok) {
       if (window.AdminGlobal?.ToastManager) {
