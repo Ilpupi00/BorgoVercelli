@@ -14,6 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const db = require("../src/core/config/database");
+const { getVersioni } = require("../src/features/changelog/services/dao-changelog");
 
 // Parsing argomenti
 const args = process.argv.slice(2);
@@ -109,7 +110,12 @@ async function cleanup() {
 
     // 3. Identifica file orfani
     console.log("🔍 Identificazione file orfani...");
-    const orphanFiles = diskFiles.filter((file) => !dbFilenames.includes(file));
+    // Le immagini del changelog non sono in IMMAGINI: compaiono solo nel testo delle versioni
+    const { versioni } = await getVersioni();
+    const testoChangelog = versioni.map((v) => v.contenuto).join("\n");
+    const orphanFiles = diskFiles.filter(
+      (file) => !dbFilenames.includes(file) && !testoChangelog.includes(file)
+    );
 
     if (orphanFiles.length === 0) {
       console.log("   ✅ Nessun file orfano trovato!\n");

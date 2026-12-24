@@ -75,7 +75,7 @@ router.post("/session", (req, res, next) => {
  */
 async function doLogin(req, res, next, user) {
   try {
-    if (await dueFattori.mettiInAttesa(req, user, "Password", !!req.body.remember)) {
+    if (await dueFattori.mettiInAttesa(req, user, "Password")) {
       return res.status(401).json({ type: "2fa", error: "Inserisci il codice della verifica in due passaggi" });
     }
   } catch (err) {
@@ -101,7 +101,7 @@ router.post(
         registraEvento(user.id, req, "codice_errato", attesa.metodo);
         return res.status(esito === "bloccato" ? 429 : 401).json({ error: dueFattori.MESSAGGI[esito] });
       }
-      completaLogin(req, res, next, user, attesa.metodo, attesa.ricordami);
+      completaLogin(req, res, next, user, attesa.metodo, false);
     } catch (err) {
       next(err);
     }
@@ -121,7 +121,7 @@ function completaLogin(req, res, next, user, metodo, ricordami) {
       console.log(
         `[SESSION] 📝 Sessione creata per utente ${user.id} (${user.email})`
       );
-      console.log(`[SESSION] 💾 Salvata in Redis con TTL: 7 giorni`);
+      console.log(`[SESSION] 💾 Salvata in Redis`);
 
       // Se l'utente ha selezionato "Ricordami", genera un JWT token
       if (ricordami) {

@@ -1,6 +1,7 @@
 const { generateToken, verifyToken, jwtAuth } = require("../src/core/middlewares/jwt");
 const userDao = require("../src/features/users/services/dao-user");
 
+jest.mock("../src/core/config/database", () => ({ query: jest.fn().mockResolvedValue({ rows: [] }) }));
 jest.mock("../src/features/users/services/dao-user", () => ({
   getUserById: jest.fn()
 }));

@@ -92,9 +92,11 @@ passport.use(
  */
 const { versioneSessione } = require("./core/middlewares/jwt");
 const { apriSessione } = require("./features/users/services/accessi");
+const { limitaSessione } = require("./features/users/services/due-fattori");
 passport.serializeUser(function (req, user, done) {
-  apriSessione(req, user);
-  done(null, { id: user.id, v: versioneSessione(user) });
+  limitaSessione(req, user)
+    .then(() => apriSessione(req, user))
+    .then(() => done(null, { id: user.id, v: versioneSessione(user) }), done);
 });
 
 /**

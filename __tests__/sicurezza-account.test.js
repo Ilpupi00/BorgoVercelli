@@ -110,7 +110,8 @@ describe("Sessioni", () => {
 
   it("un Ricordami revocato non fa rientrare", async () => {
     db.get.mockImplementation((sql, p, cb) => cb(null, { ...user }));
-    const prova = async (revocato) => {
+    const prova = async (revocato, verifica = []) => {
+      db.query.mockResolvedValue({ rows: verifica });
       redisClient.get.mockResolvedValue(revocato);
       const req = { cookies: { rememberToken: generateToken(user, "tok") }, isAuthenticated: () => false, path: "/", logIn: jest.fn((u, cb) => cb()) };
       await jwtAuth(req, { clearCookie: jest.fn() }, jest.fn());
@@ -118,6 +119,23 @@ describe("Sessioni", () => {
     };
     expect(await prova("1")).toBe(0);
     expect(await prova(null)).toBe(1);
+    // Con la verifica in due passaggi serve il codice, anche se il token è ancora valido
+    expect(await prova(null, [{ attivato_il: new Date(), codici: 10 }])).toBe(0);
+  });
+
+  it("la sessione perde i 7 giorni solo con la verifica attiva", async () => {
+    const SETTE = 7 * 24 * 60 * 60 * 1000;
+    const durata = async (rows) => {
+      db.query.mockResolvedValue({ rows });
+      const req = { session: { cookie: { maxAge: SETTE } } };
+      await due.limitaSessione(req, user);
+      return req.session.cookie.maxAge;
+    };
+    expect(await durata([])).toBe(SETTE);
+    expect(await durata([{ attivato_il: new Date(), codici: 10 }])).toBeNull();
+    // Se non si riesce a sapere, l'accesso fallisce invece di durare 7 giorni
+    db.query.mockRejectedValue(new Error("connessione persa"));
+    await expect(due.limitaSessione({ session: { cookie: {} } }, user)).rejects.toThrow("connessione persa");
   });
 
   it.each([

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
-    <link rel="stylesheet" href="/assets/styles/changelog.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/changelog.css?v=3">
 </head>
 <body>
 <div class="container-fluid">
@@ -53,6 +53,10 @@
                         <div class="mb-3">
                             <label class="form-label" for="cl-contenuto">Novità, in markdown</label>
                             <textarea class="form-control changelog-markdown" id="cl-contenuto" name="contenuto" rows="12" maxlength="20000" required aria-describedby="cl-aiuto"><%= form.contenuto %></textarea>
+                            <div class="changelog-immagine">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="cl-immagine-apri"><i class="bi bi-image" aria-hidden="true"></i> Inserisci immagine</button>
+                                <span id="cl-immagine-esito" role="status"></span>
+                            </div>
                             <p class="form-text" id="cl-aiuto"><code>### Titolo</code> per una sezione, <code>- testo</code> per un elenco, <code>**testo**</code> per il grassetto, <code>[testo](https://…)</code> per un link. Quello che scrivi sotto <code>### Solo per gli admin</code> lo vedono solo gli admin.</p>
                         </div>
                         <div class="changelog-azioni">
@@ -95,7 +99,27 @@
         </main>
     </div>
 </div>
+<dialog class="ui-dialog" id="cl-immagine" aria-labelledby="cl-immagine-titolo">
+    <form id="cl-immagine-form" novalidate>
+        <h2 id="cl-immagine-titolo">Inserisci un'immagine</h2>
+        <div class="mb-3">
+            <label class="form-label" for="cl-file">Immagine</label>
+            <input class="form-control" id="cl-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" aria-describedby="cl-file-aiuto">
+            <p class="form-text" id="cl-file-aiuto">Massimo 5 MB. Chi ha l'indirizzo può aprirla: niente dati personali.</p>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="cl-descrizione">Descrizione</label>
+            <input class="form-control" id="cl-descrizione" type="text" maxlength="150" autocomplete="off" placeholder="Per esempio: la nuova pagina delle squadre">
+        </div>
+        <p class="alert alert-danger" id="cl-immagine-errore" role="alert" hidden></p>
+        <div class="changelog-azioni">
+            <button type="submit" class="btn btn-primary">Inserisci</button>
+            <button type="button" class="btn btn-outline-secondary" id="cl-immagine-annulla">Annulla</button>
+        </div>
+    </form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/scripts/components/AdminSidebar.js"></script>
+<script src="/assets/scripts/changelog-admin.js?v=1"></script>
 </body>
 </html>

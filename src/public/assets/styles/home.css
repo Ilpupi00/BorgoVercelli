@@ -49,17 +49,49 @@
 .home-next-title { font: 700 24px/1.02 var(--ui-font-display); text-transform: uppercase; }
 .home-next-title small { display: block; margin-top: 6px; font: 500 14px/1.3 var(--ui-font-body); text-transform: none; color: rgba(255, 255, 255, .78); }
 
-/* ---------- Fascia indaco con i collegamenti rapidi ---------- */
-.home-band { background: var(--ui-club-deep); color: #fff; }
-.home-band-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.home-band a {
-  display: flex; gap: 14px; align-items: center; padding: 22px 20px; color: #fff; text-decoration: none;
-  border-left: 1px solid rgba(255, 255, 255, .12); transition: background .2s var(--ui-ease);
-}
-.home-band a:last-child { border-right: 1px solid rgba(255, 255, 255, .12); }
-.home-band a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
-.home-band b { display: block; font: 700 24px/1 var(--ui-font-display); text-transform: uppercase; }
-.home-band small { display: block; margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, .7); }
+/* ---------- Collegamenti rapidi: il pallone li attraversa con lo scroll (home-fascia.js) ----------
+   Livelli dentro .home-band: scia 0, parti dietro 1, pallone 2, parti davanti 3, testi 4.
+   .hb-arte non deve creare un contesto di impilamento, o il pallone non passa in mezzo.
+   --p va da 0 a 1 mentre il pallone attraversa la riga. */
+.home-band { position: relative; isolation: isolate; overflow: clip; background: var(--ui-club-deep); color: #fff; }
+.home-band a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px; min-height: 460px; color: #fff; text-decoration: none; }
+.home-band a:nth-child(even) .hb-testo { order: 1; }
+.hb-testo { position: relative; z-index: 4; min-width: 0; }
+.home-band b { display: block; font: 800 clamp(52px, 7vw, 96px)/.9 var(--ui-font-display); text-transform: uppercase; text-wrap: balance; transition: color .25s; }
+.home-band small { display: block; margin-top: 16px; font-size: 20px; color: rgba(255, 255, 255, .8); }
+.home-band a:hover b { color: var(--ui-citron); }
+.home-band a:focus-visible { outline: 3px solid var(--ui-citron); outline-offset: -8px; border-radius: var(--ui-r); }
+.hb-arte { position: relative; display: block; width: min(100%, 360px); aspect-ratio: 1; margin-inline: auto; }
+.hb-arte svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hb-dietro { z-index: 1; }
+.hb-davanti { z-index: 3; }
+.hb-defs { position: absolute; }
+.hb-defs .s-accento { stop-color: var(--ui-citron); }
+.hb-defs .s-chiaro { stop-color: color-mix(in srgb, var(--ui-citron) 45%, #fff); }
+.hb-defs .s-scuro { stop-color: color-mix(in srgb, var(--ui-citron) 62%, var(--ui-club-deep)); }
+.hb-defs .s-fondo { stop-color: color-mix(in srgb, var(--ui-club-deep) 70%, #000); }
+.hb-campo, .hb-maglia, .hb-foto, .hb-lembo { transform-box: view-box; transform-origin: 180px 180px; }
+.home-band text { font: 800 118px/1 var(--ui-font-display); fill: var(--ui-club-deep); }
+
+.hb-campo { transform: translateY(calc((.5 - var(--p, .5)) * 26px)) rotate(calc((var(--p, .5) - .5) * 9deg)); }
+.hb-maglia { transform: rotate(calc((var(--p, .5) - .5) * -16deg)); }
+.hb-foto { filter: drop-shadow(0 8px 14px rgb(0 0 0 / .3)); }
+.hb-foto-1 { transform: rotate(calc(var(--p, .7) * -26deg)) translateX(calc(var(--p, .7) * -46px)); }
+.hb-foto-2 { transform: rotate(calc(var(--p, .7) * 24deg)) translateX(calc(var(--p, .7) * 46px)); }
+.hb-foto-3 { transform: translateY(calc(var(--p, .7) * 26px)) rotate(calc((var(--p, .7) - .5) * -6deg)); }
+.home-band .hb-lembo { transform-origin: 180px 150px; transform: scaleY(-1); }
+.home-band .hb-lembo-chiuso { transform: scaleY(0); }
+
+.hb-palla, .hb-scia { display: none; pointer-events: none; }
+.attiva .hb-palla { display: block; position: absolute; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; will-change: transform; }
+.attiva .hb-scia { display: block; position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; }
+.hb-scia path { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 3; stroke-dasharray: 2 14; stroke-linecap: round; }
+.hb-scia path:last-child { stroke: var(--ui-citron); }
+/* Il pallone è nella busta: il lembo si abbassa */
+.attiva .hb-lembo { transition: transform .28s ease-in .22s; }
+.attiva .hb-lembo-chiuso { transition: transform .34s var(--ui-ease); }
+.chiusa .hb-lembo:not(.hb-lembo-chiuso) { transform: scaleY(0); transition-delay: 0s; }
+.chiusa .hb-lembo-chiuso { transform: scaleY(1); transition-delay: .26s; }
 
 /* ---------- Notizie: apertura grande + due laterali ---------- */
 .home-news { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 28px 32px; }
@@ -122,9 +154,6 @@
 @media (max-width: 991.98px) {
   .home-hero-in { grid-template-columns: 1fr; gap: 28px; }
   .home-next { max-width: 420px; }
-  .home-band-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-band a { border-bottom: 1px solid rgba(255, 255, 255, .12); }
-  .home-band a:nth-child(2n) { border-right: 1px solid rgba(255, 255, 255, .12); }
   .home-news { grid-template-columns: 1fr; }
   .home-news-item.is-lead { grid-row: auto; }
   .home-news-item.is-lead .home-news-media { aspect-ratio: 16 / 9; min-height: 0; }
@@ -132,8 +161,11 @@
 @media (max-width: 575.98px) {
   .home-hero { min-height: 640px; }
   .home-hero-in { padding-top: 132px; padding-bottom: 32px; }
-  .home-band-in { grid-template-columns: 1fr; padding-inline: 0; }
-  .home-band a { border-left: 0; border-right: 0 !important; padding: 16px 20px; }
+  .home-band a { min-height: 270px; gap: 16px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .home-band a:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .home-band b { font-size: clamp(34px, 11vw, 48px); }
+  .home-band small { margin-top: 10px; font-size: 16px; }
+  .attiva .hb-palla { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
   .home-news-item:not(.is-lead) { flex-direction: column; }
   .home-news-item:not(.is-lead) .home-news-media { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
   .home-news-item:not(.is-lead) .home-news-body { padding: 16px 0 0; }

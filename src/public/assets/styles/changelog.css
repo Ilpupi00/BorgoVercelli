@@ -23,6 +23,9 @@
 .changelog-editor h2, .changelog-titolo-elenco { margin: 0 0 16px; font-size: 24px; color: var(--ui-text); }
 .changelog-markdown { font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.6; resize: vertical; }
 .changelog-testo code, .changelog-editor code { color: var(--ui-text); background: var(--ui-surface-2); padding: 1px 5px; border-radius: 3px; }
+.changelog-immagine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 14px; color: var(--ui-muted); }
+#cl-immagine { width: min(480px, calc(100vw - 32px)); }
+#cl-immagine h2 { margin: 0 0 16px; font-size: 24px; color: var(--ui-text); }
 .changelog-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .changelog-elenco { list-style: none; margin: 0; padding: 0; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
