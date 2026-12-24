@@ -119,7 +119,7 @@
                                             </td>
                                             <td>
                                                 <span class="review-content" title="<%= recensione.contenuto %>">
-                                                    <%= recensione.contenuto.length > 50 ? recensione.contenuto.substring(0, 50) + '...' : recensione.contenuto %>
+                                                    <%= (recensione.contenuto || '').length > 50 ? recensione.contenuto.substring(0, 50) + '...' : (recensione.contenuto || '') %>
                                                 </span>
                                             </td>
                                             <td><%= recensione.data_recensione ? new Date(recensione.data_recensione).toLocaleDateString('it-IT') : '-' %></td>

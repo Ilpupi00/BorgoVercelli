@@ -332,7 +332,6 @@ class NewsEditor {
 document.addEventListener("DOMContentLoaded", () => {
   window.newsEditor = new NewsEditor();
   initializeImageUpload();
-  initializeImageEditor();
 });
 
 // Cleanup quando la pagina viene scaricata
