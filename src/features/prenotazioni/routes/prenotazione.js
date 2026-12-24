@@ -561,6 +561,17 @@ router.patch("/prenotazioni/:id/stato", isLoggedIn, validatePrenotazioneStato, a
       return res.status(404).json({ error: "Prenotazione non trovata" });
     }
 
+    // Solo il proprietario o chi gestisce i campi può cambiare lo stato:
+    // altrimenti un utente potrebbe annullare/riattivare la prenotazione di un altro
+    // enumerando l'id (IDOR).
+    if (String(prenotazione.utente_id) !== String(req.user.id)) {
+      let canManage = false;
+      canManageCampi(req, res, () => {
+        canManage = true;
+      });
+      if (!canManage) return; // canManageCampi ha già risposto 403
+    }
+
     // Verifica permessi per riattivazione
     if (stato === "in_attesa" || stato === "confermata") {
       if (
