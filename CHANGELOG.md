@@ -4,6 +4,22 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.4.0] - 2026-12-24
+
+### Novità
+- In homepage un pallone segue lo scroll: attraversa il campo, la maglia e le foto, poi finisce nella busta dei contatti. Per chi ha scelto meno animazioni i disegni restano fermi.
+
+![Homepage con il pallone che va dal campo alla maglia seguendo la linea tratteggiata](/assets/images/changelog/2.4.0-homepage.jpg)
+
+### Migliorato
+- Chi usa la verifica in due passaggi non resta più collegato per 7 giorni: l'accesso finisce quando chiudi il browser o dopo 24 ore senza attività. Per tutti gli altri non cambia nulla.
+- L'informativa sui cookie spiega le nuove durate dell'accesso.
+
+### Solo per gli admin
+- Pulsante "Inserisci immagine" quando scrivi una versione di questa pagina: scegli il file, scrivi una descrizione e l'immagine si aggiunge nel testo.
+
+![Finestra per inserire un'immagine nel pannello del changelog](/assets/images/changelog/2.4.0-immagine.jpg)
+
 ## [2.3.0] - 2026-12-24
 
 ### Novità
