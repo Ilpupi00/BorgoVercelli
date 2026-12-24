@@ -500,11 +500,16 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
 .ui-nav-in { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 64px; box-sizing: border-box; }
 .ui-brand { display: flex; align-items: center; gap: 10px; color: var(--ui-text); text-decoration: none; font: 700 21px/1 var(--ui-font-head); margin-right: 8px; flex-shrink: 0; white-space: nowrap; }
 .ui-brand:hover { color: var(--ui-text); }
-.ui-brand img { width: 36px; height: 36px; border-radius: 50%; background: #fff; }
-.ui-nav-links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.ui-nav-link { display: block; padding: 21px 10px; color: var(--ui-muted); font-weight: 500; font-size: 15px; line-height: 22px; text-decoration: none; white-space: nowrap; transition: color .2s; }
+.ui-brand img { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+.ui-nav-links { position: relative; display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.ui-nav-link { display: block; padding: 21px 10px; color: var(--ui-muted); font-weight: 500; font-size: 15px; line-height: 22px; text-decoration: none; white-space: nowrap; transition: color .2s; position: relative; }
 .ui-nav-link:hover { color: var(--ui-text); }
-.ui-nav-link.active, .ui-nav-link[aria-current="page"] { color: var(--ui-text); font-weight: 600; box-shadow: inset 0 -3px var(--ui-primary); }
+.ui-nav-link:focus-visible { outline-offset: -6px; border-radius: 10px; }
+.ui-nav-link.active, .ui-nav-link[aria-current="page"] { color: var(--ui-text); font-weight: 600; }
+/* Riga sotto la voce: cresce al passaggio, resta sulla pagina aperta */
+.ui-nav-link::after, .ui-nav-links::after { background: var(--ui-nav-riga, var(--ui-primary)); height: 3px; border-radius: 2px 2px 0 0; }
+.ui-nav-link::after { content: ""; position: absolute; inset: auto 10px 0; scale: 0 1; transition: scale .3s var(--ui-ease); }
+.ui-nav-link:is(:hover, :focus-visible, .active)::after { scale: 1; }
 .ui-nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 .ui-icon-btn {
   width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: var(--ui-r-sm);
@@ -512,23 +517,42 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
   font-size: 16px; text-decoration: none; transition: color .2s, background .2s; padding: 0;
 }
 .ui-icon-btn:hover { color: var(--ui-text); background: var(--ui-surface-2); }
-.ui-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ui-border); }
+/* Profilo: solo la foto rotonda, senza riquadro */
+.ui-nav-profile {
+  position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 20px; text-decoration: none;
+}
+.ui-nav-profile::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--ui-nav-riga, var(--ui-primary)); scale: .8; opacity: 0; transition: scale .3s var(--ui-ease), opacity .2s; }
+.ui-nav-profile:is(:hover, :focus-visible)::before { scale: 1; opacity: 1; }
+.ui-nav-profile:focus-visible { outline: none; }
+.ui-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ui-nav-search { position: relative; }
 .ui-nav-search input {
-  width: 170px; height: 40px; border-radius: var(--ui-r-sm); border: 1px solid var(--ui-border);
-  background: var(--ui-surface); color: var(--ui-text); padding: 0 14px 0 38px; font-size: 14px;
-  transition: width .3s var(--ui-ease), box-shadow .2s, border-color .2s;
+  width: 170px; height: 40px; border: 0; border-radius: 0; color: var(--ui-text); padding: 0 8px 0 30px; font-size: 15px;
+  /* Due righe: quella chiara sempre visibile, quella colorata si allunga quando scrivi */
+  background: linear-gradient(var(--ui-nav-riga, var(--ui-primary)) 0 0) 0 100% / 0 2px no-repeat, linear-gradient(var(--ui-border-strong) 0 0) 0 100% / 100% 1px no-repeat;
+  transition: background-size .35s var(--ui-ease);
 }
-.ui-nav-search input:focus { outline: none; width: 210px; border-color: var(--ui-primary); box-shadow: var(--ui-ring); }
-.ui-nav-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ui-subtle); pointer-events: none; }
-.ui-burger { display: none; }
+.ui-nav-search input:hover { background-size: 30px 2px, 100% 1px; }
+.ui-nav-search input:focus { outline: none; background-size: 100% 2px, 100% 1px; }
+.ui-nav-search:focus-within i { color: var(--ui-nav-riga, var(--ui-primary)); }
+.ui-nav-search i { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); color: var(--ui-subtle); pointer-events: none; }
+/* Menu del telefono: tre righe che diventano una X */
+.ui-burger { display: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ui-text); }
+.ui-burger span { grid-area: 1 / 1; width: 24px; height: 2.5px; border-radius: 2px; background: currentColor; transition: translate .25s var(--ui-ease), rotate .25s var(--ui-ease), scale .2s; }
+.ui-burger span:nth-child(1) { translate: 0 -7px; }
+.ui-burger span:nth-child(3) { translate: 0 7px; }
+.ui-burger[aria-expanded="true"] span { translate: 0; rotate: 45deg; }
+.ui-burger[aria-expanded="true"] span:nth-child(2) { rotate: 0deg; scale: 0 1; }
+.ui-burger[aria-expanded="true"] span:nth-child(3) { rotate: -45deg; }
 .ui-nav-collapse { display: contents; }
 /* Navbar trasparente sopra la foto della homepage */
-.ui-nav.is-over-hero { position: absolute; left: 0; right: 0; background: none; border-color: rgba(255, 255, 255, .2); }
+.ui-nav.is-over-hero { --ui-nav-riga: var(--ui-citron); position: absolute; left: 0; right: 0; background: none; border-color: rgba(255, 255, 255, .2); }
 .ui-nav.is-over-hero .ui-brand, .ui-nav.is-over-hero .ui-nav-link.active, .ui-nav.is-over-hero .ui-nav-link:hover { color: #fff; }
 .ui-nav.is-over-hero .ui-nav-link { color: rgba(255, 255, 255, .82); }
-.ui-nav.is-over-hero .ui-nav-link.active { box-shadow: inset 0 -3px var(--ui-citron); }
-.ui-nav.is-over-hero .ui-icon-btn, .ui-nav.is-over-hero .ui-nav-search input { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); color: #fff; }
+.ui-nav.is-over-hero :is(.ui-burger, .ui-nav-search input) { color: #fff; }
+.ui-nav.is-over-hero .ui-nav-search input { --ui-border-strong: rgba(255, 255, 255, .45); }
+.ui-nav.is-over-hero .ui-nav-profile { background: rgba(255, 255, 255, .16); color: #fff; }
 .ui-nav.is-over-hero .ui-nav-search input::placeholder, .ui-nav.is-over-hero .ui-nav-search i { color: rgba(255, 255, 255, .7); }
 .ui-nav.is-over-hero .ui-nav-login { --bs-btn-bg: #fff; --bs-btn-color: #0b1220; --bs-btn-border-color: #fff; --bs-btn-hover-bg: #fff; --bs-btn-hover-color: #0b1220; }
 
@@ -536,15 +560,46 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
   .ui-burger { display: inline-grid; }
   .ui-nav-collapse { display: none; order: 10; flex-basis: 100%; }
   .ui-nav-collapse.show, .ui-nav-collapse.collapsing { display: block; }
+  .ui-nav-collapse.show { max-height: calc(100dvh - 76px); overflow-y: auto; overscroll-behavior: contain; }
   .ui-nav-collapse .ui-nav-links { flex-direction: column; align-items: stretch; padding: 8px 4px 4px; }
-  .ui-nav-collapse .ui-nav-link { padding: 12px 14px; font-size: 16px; }
-  .ui-nav-collapse .ui-nav-link.active, .ui-nav.is-over-hero .ui-nav-link.active { box-shadow: none; }
+  .ui-nav-collapse .ui-nav-link { padding: 11px 14px; font: 700 24px/1.1 var(--ui-font-display); text-transform: uppercase; }
+  .ui-nav-link::after { inset: 10px auto 10px 0; width: 4px; height: auto; border-radius: 2px; scale: 1 0; }
   .ui-nav-in { padding-block: 12px; }
-  .ui-nav-collapse .ui-nav-search { padding: 4px; }
+  .ui-nav-collapse .ui-nav-search { margin: 4px 14px 12px; }
   .ui-nav-collapse .ui-nav-search input, .ui-nav-collapse .ui-nav-search input:focus { width: 100%; }
-  .ui-nav-collapse .ui-nav-search i { left: 18px; }
+  .ui-nav-collapse .ui-nav-search i { left: 4px; }
   .ui-nav.is-over-hero .ui-nav-collapse.show { color: #fff; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-brand img { transition: transform .9s var(--ui-ease); }
+  .ui-brand:is(:hover, :focus-visible) img { transform: perspective(300px) rotateY(360deg); }
+  .ui-nav-profile img { transition: scale .3s var(--ui-ease); }
+  .ui-nav-profile:hover img { scale: .94; }
+  @media (max-width: 1199.98px) {
+    .ui-nav-collapse:is(.show, .collapsing) :is(.ui-nav-links li, .ui-nav-search) { animation: ui-nav-voce .4s var(--ui-ease) backwards; animation-delay: calc(var(--i, 8) * 35ms); }
+  }
+}
+@keyframes ui-nav-voce { from { opacity: 0; translate: -16px 0; } }
+/* Dove il browser lo permette, una sola riga scorre da una voce all'altra */
+@supports (anchor-name: --a) and (left: anchor(left)) {
+  @media (min-width: 1200px) {
+    .ui-nav-link::after { content: none; }
+    .ui-nav-links::after { content: ""; position: absolute; bottom: 0; position-anchor: --ui-voce; left: calc(anchor(left) + 10px); right: calc(anchor(right) + 10px); }
+    .ui-nav-links:not(:has(.active, :hover, :focus-visible))::after { content: none; }
+    .ui-nav-links:not(:has(a:is(:hover, :focus-visible))) .active, .ui-nav-link:hover, .ui-nav-links:not(:has(a:hover)) .ui-nav-link:focus-visible { anchor-name: --ui-voce; }
+  }
+  @media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+    .ui-nav-links::after { transition: left .35s var(--ui-ease), right .35s var(--ui-ease); }
+  }
+}
+/* Scorrendo: ombra sotto la barra; in homepage la barra segue e da trasparente diventa piena */
+@supports (animation-timeline: scroll()) {
+  .ui-nav { animation: ui-nav-ombra linear both; animation-timeline: scroll(root); animation-range: 0 120px; }
+  .ui-nav.is-over-hero { position: fixed; top: 0; animation-name: ui-nav-piena; animation-range: 40px 320px; }
+  .home-hero:has(> .is-over-hero) { z-index: 1030; }
+}
+@keyframes ui-nav-ombra { to { box-shadow: 0 8px 24px -12px rgb(16 24 40 / .28); } }
+@keyframes ui-nav-piena { to { background-color: var(--ui-club-deep); border-color: transparent; box-shadow: 0 8px 24px -12px rgb(0 0 0 / .5); } }
 /* Telefoni stretti: nome e bottoni restano sulla stessa riga */
 @media (max-width: 420px) {
   .ui-brand { font-size: 18px; gap: 8px; margin-right: 0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
