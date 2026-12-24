@@ -2,12 +2,12 @@
 .privacy-hero, .regolamento-hero { padding: 40px 0 8px; background: none; color: var(--ui-text); }
 .privacy-hero .container, .regolamento-hero .container { max-width: 860px; }
 .privacy-hero-content, .regolamento-hero-content { display: grid; gap: 10px; justify-items: start; text-align: left; }
-.privacy-hero h1, .regolamento-hero h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; margin: 0; color: var(--ui-text); }
+.privacy-hero h1, .regolamento-hero h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: 0; line-height: 1.05; margin: 0; color: var(--ui-text); }
 .privacy-hero .subtitle, .regolamento-hero .subtitle { color: var(--ui-muted); font-size: 17px; margin: 0; }
-.privacy-hero .badge, .regolamento-hero .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--ui-success-soft); color: var(--ui-success); font-size: 13px; font-weight: 600; }
+.privacy-hero .badge, .regolamento-hero .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--ui-r-sm); background: var(--ui-success-soft); color: var(--ui-success); font-size: 13px; font-weight: 600; }
 .privacy-container, .regolamento-container { max-width: 860px; margin: 0 auto; padding: 24px 24px 72px; display: grid; gap: 16px; }
 .privacy-section, .regolamento-section { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 28px; box-shadow: none; margin: 0; }
-.privacy-section h2, .regolamento-section h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 12px; color: var(--ui-text); border: 0; padding: 0; }
+.privacy-section h2, .regolamento-section h2 { font-size: 21px; font-weight: 700; letter-spacing: 0; margin: 0 0 12px; color: var(--ui-text); border: 0; padding: 0; }
 .privacy-section h2::before, .privacy-section h2::after, .regolamento-section h2::before, .regolamento-section h2::after { content: none; }
 .privacy-section h3, .regolamento-section h3 { font-size: 16px; font-weight: 700; margin: 20px 0 8px; color: var(--ui-text); }
 .privacy-section p, .privacy-section li, .regolamento-section p, .regolamento-section li { color: var(--ui-muted); line-height: 1.7; }

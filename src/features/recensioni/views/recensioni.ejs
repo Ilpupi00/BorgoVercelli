@@ -13,22 +13,22 @@
             window.reviews = <%- JSON.stringify(reviews || []).replace(/</g, '\\u003c') %>;
         </script>
         <script src="/assets/scripts/recensioni.js" type="module" defer></script>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/recensioni-page.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/recensioni-page.css?v=4">
 </head>
 <body>
     <%- include('partials/navbar') %>
 
     <main class="ui-wrap rec-page">
-        <div class="rec-head">
-            <header class="ui-page-head">
+        <header class="ui-page-head ui-page-head-row">
+            <div>
                 <h1>Recensioni</h1>
                 <p>Cosa dicono di noi famiglie, giocatori e chi prenota i nostri campi.</p>
-            </header>
+            </div>
             <% if (isLoggedIn) { %>
-                <a href="/scrivi/recensione" class="btn btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Scrivi una recensione</a>
+                <a href="/scrivi/recensione" class="btn btn-band"><i class="bi bi-pencil" aria-hidden="true"></i> Scrivi una recensione</a>
             <% } %>
-        </div>
+        </header>
 
         <section>
             <% if (typeof error !== 'undefined' && error) { %>

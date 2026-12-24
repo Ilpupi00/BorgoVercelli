@@ -17,36 +17,30 @@
 .soc-medal { flex: 0 0 auto; width: clamp(200px, 26vw, 320px); aspect-ratio: 1; margin: 0; }
 .soc-medal img, .soc-medal canvas { display: block; width: 100% !important; height: 100% !important; }
 .soc-medal img { border-radius: 50%; }
-.soc-head .ui-eyebrow { justify-self: start; }
 .soc-head h1 { font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -.005em; line-height: .9; text-transform: uppercase; margin: 0; color: #fff; }
-.soc-head .ui-eyebrow { background: transparent; border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .85); }
 .soc-head p { color: rgba(255, 255, 255, .78); font-size: 18px; margin: 0; }
-.soc-stats { display: flex; gap: 12px; margin: 0; }
-.soc-stats > div { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--ui-r-lg); padding: 14px 20px; min-width: 132px; }
-.soc-stats dt { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .7); }
-.soc-stats dd { margin: 0; color: var(--ui-band-accent); font-family: var(--ui-font-display); font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.soc-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.soc-values h2 { font-size: 18px; font-weight: 700; margin: 14px 0 4px; }
+.soc-stats { display: flex; gap: 40px; margin: 0; }
+.soc-stats > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 8px; }
+.soc-stats dt { font-size: 16px; font-weight: 500; color: rgba(255, 255, 255, .8); }
+.soc-stats dd { margin: 0; color: var(--ui-band-accent); font-family: var(--ui-font-display); font-size: 40px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.soc-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.soc-values h2 { font-size: 34px; font-weight: 800; line-height: 1; text-transform: uppercase; margin: 0 0 8px; }
 .soc-values p { color: var(--ui-muted); margin: 0; font-size: 15px; }
-.soc-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 20px; }
-.soc-ico.is-red { background: rgba(220, 38, 38, .1); color: #dc2626; }
-.soc-ico.is-amber { background: var(--ui-warning-soft); color: var(--ui-warning); }
 .soc-group .ui-sec-head { margin: 0 0 16px; }
 .soc-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .soc-member { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); }
-.soc-avatar { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: linear-gradient(135deg, var(--ui-primary), var(--ui-accent)); color: #fff; font-weight: 700; }
+.soc-avatar { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--ui-primary); color: var(--ui-on-primary); font-weight: 700; }
 .soc-avatar[hidden] { display: none; }
-.soc-member h3 { font-size: 16px; font-weight: 700; margin: 0; }
+.soc-member h3 { font-size: 21px; line-height: 1.1; font-weight: 700; margin: 0; }
 .soc-role { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: var(--ui-primary); text-transform: capitalize; }
 .soc-team { margin: 2px 0 0; font-size: 13px; color: var(--ui-muted); }
 .soc-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px; }
-.soc-cta h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+.soc-cta h2 { font-size: 30px; font-weight: 800; letter-spacing: 0; margin: 0 0 4px; }
 .soc-cta p { margin: 0; color: var(--ui-muted); }
 .soc-cta-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 767.98px) {
   .soc-values { grid-template-columns: 1fr; }
-  .soc-stats { width: 100%; }
-  .soc-stats > div { flex: 1; }
+  .soc-stats { flex-wrap: wrap; gap: 4px 28px; }
   .soc-medal { order: -1; width: 200px; margin-inline: auto; }
   .soc-head::before { background:
     linear-gradient(0deg, var(--ui-band) 45%, color-mix(in srgb, var(--ui-band) 50%, transparent) 100%),

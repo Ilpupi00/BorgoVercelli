@@ -10,10 +10,10 @@
 .pren-stato { position: absolute; top: 16px; left: 16px; box-shadow: var(--ui-shadow-sm); }
 .pren-count { position: absolute; bottom: 16px; left: 16px; background: rgba(0, 0, 0, .5); color: #fff; border: 0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .pren-body { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
-.pren-title { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.pren-title { font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: 0; margin: 0; }
 .pren-desc { color: var(--ui-muted); margin: 0; }
 .pren-features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pren-features li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
+.pren-features li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: var(--ui-r-sm); background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
 .pren-features li i { color: var(--ui-primary); }
 .pren-features li.is-off { color: var(--ui-subtle); }
 .pren-features li.is-off i { color: var(--ui-subtle); }
@@ -35,10 +35,10 @@
 .cart-fab {
   position: fixed; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom));
   z-index: 1040; display: inline-flex; align-items: center; gap: .5rem;
-  border-radius: 999px; padding: .7rem 1.1rem; box-shadow: var(--ui-shadow-lg);
+  border-radius: var(--ui-r-sm); padding: .7rem 1.1rem; box-shadow: var(--ui-shadow-lg);
 }
 .cart-fab-count {
-  min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px;
+  min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: var(--ui-r-sm);
   display: inline-grid; place-items: center; font-size: .8rem; font-weight: 700;
   background: var(--ui-on-primary); color: var(--ui-primary);
 }

@@ -5,10 +5,9 @@
 .sq-crest img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
 .sq-head-text { display: grid; gap: 12px; min-width: 0; flex: 1; }
 .sq-head-text h1 { font-family: var(--ui-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 800; letter-spacing: -.005em; line-height: .9; text-transform: uppercase; margin: 0; color: #fff; }
-.sq-head .ui-eyebrow { background: transparent; border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .85); }
 .sq-pickers { display: flex; flex-wrap: wrap; gap: 12px; }
 .sq-pickers .form-select { width: auto; min-width: 220px; }
-.sq-sub { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.sq-sub { font-size: 28px; font-weight: 700; letter-spacing: 0; margin: 0; }
 .sq-roster { padding: 0; overflow: hidden; }
 .sq-roster-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 20px 16px; }
 .sq-search { position: relative; display: flex; align-items: center; gap: 8px; width: min(360px, 100%); }
@@ -21,7 +20,7 @@
 .sq-roster .table td { padding-top: 10px; padding-bottom: 10px; }
 .sq-roster .table td:first-child, .sq-roster .table th:first-child { padding-left: 20px; }
 .sq-roster .fa-user-circle { color: var(--ui-subtle) !important; font-size: 28px; }
-.position-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-text); }
+.position-badge { display: inline-block; padding: 3px 10px; border-radius: var(--ui-r-sm); font-size: 12px; font-weight: 600; background: var(--ui-surface-2); color: var(--ui-text); }
 .position-portiere { background: var(--ui-warning-soft); color: var(--ui-warning); }
 .position-difensore { background: var(--ui-primary-soft); color: var(--ui-primary); }
 .position-centrocampista { background: var(--ui-success-soft); color: var(--ui-success); }
@@ -31,4 +30,3 @@
   .sq-crest { width: 112px; height: 112px; }
   .sq-pickers .form-select { flex: 1 1 160px; min-width: 0; }
 }
-.sq-head-text .ui-eyebrow { justify-self: start; }

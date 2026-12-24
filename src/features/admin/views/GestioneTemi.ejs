@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- CSS Admin -->
-    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.1">
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
 
     <!-- Sistema Temi (variabili CSS + client switcher) -->
     <%- include('../../shared/views/partials/theme-includes') %>
-    <link rel="stylesheet" href="/assets/styles/ui.css?v=5">
-    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=7">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
 </head>
 <body>
     <div class="container-fluid">
@@ -26,12 +26,12 @@
             <main class="col-lg-9 col-xl-10 px-4 py-5">
 
                 <!-- Intestazione Pagina -->
-                <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <header class="admin-page-header">
                     <div>
-                        <h1 class="h3 mb-0 text-primary">
-                            <i class="bi bi-palette-fill me-2"></i>Gestione Temi
+                        <h1 class="mb-0">
+                            <i class="bi bi-palette-fill"></i>Gestione Temi
                         </h1>
-                        <p class="text-muted mb-0">Gestisci l'aspetto grafico dell'applicazione.</p>
+                        <p class="admin-page-subtitle">Gestisci l'aspetto grafico del sito.</p>
                     </div>
 
                     <div class="d-flex align-items-center gap-3 flex-wrap">

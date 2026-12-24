@@ -2,11 +2,11 @@
 .camp-page { padding-bottom: 72px; }
 .camp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .camp-select { display: grid; gap: 6px; min-width: min(320px, 100%); }
-.camp-select span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.camp-select span { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .7); }
 .camp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
 .camp-table { padding: 0; overflow: hidden; }
 .camp-table .table { --bs-table-bg: transparent; font-variant-numeric: tabular-nums; }
-.camp-table thead th { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); padding: 14px 16px; background: var(--ui-surface-2); border-bottom: 1px solid var(--ui-border); }
+.camp-table thead th { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ui-muted); padding: 14px 16px; background: var(--ui-surface-2); border-bottom: 1px solid var(--ui-border); }
 .camp-table tbody th, .camp-table tbody td { padding: 14px 16px; vertical-align: middle; border-color: var(--ui-border); }
 .camp-table tbody th { width: 64px; font-family: var(--ui-font-display); font-size: 22px; font-weight: 700; }
 .camp-table tbody td:last-child { text-align: right; font-family: var(--ui-font-display); font-size: 22px; font-weight: 700; }

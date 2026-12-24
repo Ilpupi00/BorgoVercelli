@@ -226,6 +226,10 @@ class ToastManager {
    * Mostra un toast
    */
   show(message, options = {}) {
+    // Molte pagine passano il tipo come stringa: show("...", "error")
+    if (typeof options === "string") {
+      options = { type: options === "error" ? "danger" : options };
+    }
     const {
       type = "info", // success, danger, warning, info
       duration = 3000,
@@ -236,7 +240,7 @@ class ToastManager {
     const icon = this.getIcon(type);
 
     const toastHTML = `
-            <div id="${toastId}" class="toast toast-${type}">
+            <div id="${toastId}" class="toast show toast-${type}" role="status">
                 <div class="toast-icon">
                     <i class="${icon}"></i>
                 </div>
@@ -804,8 +808,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
         
+        /* La visibilità la decide Bootstrap: solo dopo un campo .is-invalid o in .was-validated */
         .invalid-feedback {
-            display: block;
             margin-top: 0.25rem;
             font-size: 0.875rem;
             color: var(--danger);
