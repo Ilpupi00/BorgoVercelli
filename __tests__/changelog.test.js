@@ -80,6 +80,39 @@ describe("unione di file e database", () => {
   });
 });
 
+describe("sezioni solo per gli admin", () => {
+  const testo =
+    "### Novità\n- pubblica\n\n### Solo per gli admin\n- riservata\n#### Dettaglio\n- riservata due\n\n### Corretto\n- pubblica due";
+
+  it("toglie la sezione fino al titolo successivo dello stesso livello", () => {
+    const esito = dao.togliSezioniAdmin(testo);
+    expect(esito).toContain("- pubblica due");
+    expect(esito).not.toMatch(/riservata|Dettaglio|admin/);
+    expect(dao.togliSezioniAdmin("### Novità per gli admin\n- a")).toContain("- a");
+  });
+
+  it.each([
+    ["visitatore", undefined, false],
+    ["utente registrato", 0, false],
+    ["dirigente", 4, false],
+    ["gestore campo", 6, false],
+    ["admin", 1, true],
+  ])("%s: la risposta contiene il testo riservato = %s", async (_, tipo, vede) => {
+    db.query.mockResolvedValue({
+      rows: [
+        { versione: "9.1.0", data: "2027-01-02", contenuto: testo },
+        { versione: "9.2.0", data: "2027-01-03", contenuto: "### Solo per gli admin\n- riservata" },
+      ],
+    });
+    const res = await request(creaApp(tipo)).get("/changelog");
+    expect(res.text.includes("riservata")).toBe(vede);
+    expect(res.text.includes("2.3.0-calendario.jpg")).toBe(vede);
+    expect(res.text).toContain("pubblica due");
+    // Una versione con sole voci riservate non lascia un riquadro vuoto
+    expect(res.body.versioni.some((v) => v.versione === "9.2.0")).toBe(vede);
+  });
+});
+
 describe("permessi", () => {
   it("chiunque legge, senza il pulsante per scrivere", async () => {
     const res = await request(creaApp()).get("/changelog");

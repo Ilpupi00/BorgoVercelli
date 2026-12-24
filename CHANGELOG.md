@@ -2,7 +2,7 @@
 
 Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
-Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui.
+Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
 ## [2.3.0] - 2026-12-24
 
@@ -22,11 +22,6 @@ Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/c
 - Un effetto luminoso segue il mouse sulle pagine pubbliche. Si spegne da solo su telefono e per chi ha scelto meno animazioni.
 
 ### Migliorato
-- Calendario delle prenotazioni per gli admin: viste mese, settimana e giorno, un colore per ogni stato e filtri per campo e stato.
-
-![Calendario delle prenotazioni nella vista settimana, con nomi di esempio](/assets/images/changelog/2.3.0-calendario.jpg)
-
-- Report Excel delle prenotazioni: riepilogo con i totali, elenco filtrabile e orari più richiesti. I documenti d'identità ci sono solo se richiesti.
 - Se accedi con email e password mentre prenoti, torni al campo con giorno e orario già scelti.
 - Barra di navigazione più pulita e animata: foto profilo tonda, una riga che scorre tra le voci e un nuovo menu sul telefono.
 - In homepage la barra resta sempre visibile mentre scorri la pagina.
@@ -36,14 +31,21 @@ Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/c
 
 ### Corretto
 - Quando una prenotazione viene annullata, il suo orario torna subito libero.
-- Le partite già giocate compaiono come "Svolte" nel calendario, non più come scadute.
-- Il modulo per modificare una prenotazione dal pannello admin torna a funzionare e non perde più squadra e tipo di attività.
 - Lo stato di una prenotazione può cambiarlo solo chi l'ha fatta o chi gestisce i campi.
 - I pulsanti "Scrivi una recensione" e "Nuova prenotazione" non sono più coperti.
 - Il pulsante "Modifica foto" del profilo si vede in tutti i temi.
 - Le notifiche push seguono l'account connesso: un dispositivo non resta più legato a un utente vecchio o eliminato.
 - Le notifiche di annullamento e modifica non vengono più rifiutate per un identificativo troppo lungo.
 - I testi scritti dagli utenti compaiono correttamente nelle email.
+
+### Solo per gli admin
+- Calendario delle prenotazioni: viste mese, settimana e giorno, un colore per ogni stato e filtri per campo e stato.
+
+![Calendario delle prenotazioni nella vista settimana, con nomi di esempio](/assets/images/changelog/2.3.0-calendario.jpg)
+
+- Report Excel delle prenotazioni: riepilogo con i totali, elenco filtrabile e orari più richiesti. I documenti d'identità ci sono solo se richiesti.
+- Le partite già giocate compaiono come "Svolte" nel calendario, non più come scadute.
+- Il modulo per modificare una prenotazione dal pannello admin torna a funzionare e non perde più squadra e tipo di attività.
 
 ## [2.1.1] - 2026-12-17
 

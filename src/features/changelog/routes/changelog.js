@@ -52,10 +52,18 @@ async function mostraEditor(req, res, { stato = 200, ...dati } = {}) {
 
 router.get("/changelog", async (req, res) => {
   try {
+    const admin = !!req.user && req.user.tipo_utente_id === 1;
     const { versioni } = await dao.getVersioni();
     res.render("changelog", {
-      versioni: versioni.map((v) => ({ ...v, html: inHtml(v.contenuto) })),
-      puoScrivere: !!req.user && req.user.tipo_utente_id === 1,
+      versioni: versioni
+        .map(({ versione, data, contenuto }) => ({
+          versione,
+          data,
+          testo: admin ? contenuto : dao.togliSezioniAdmin(contenuto),
+        }))
+        .filter((v) => v.testo)
+        .map(({ testo, ...v }) => ({ ...v, html: inHtml(testo) })),
+      puoScrivere: admin,
     });
   } catch (err) {
     console.error("[CHANGELOG] Errore lettura:", err);

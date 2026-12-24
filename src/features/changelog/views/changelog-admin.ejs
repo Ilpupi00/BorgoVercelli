@@ -53,7 +53,7 @@
                         <div class="mb-3">
                             <label class="form-label" for="cl-contenuto">Novità, in markdown</label>
                             <textarea class="form-control changelog-markdown" id="cl-contenuto" name="contenuto" rows="12" maxlength="20000" required aria-describedby="cl-aiuto"><%= form.contenuto %></textarea>
-                            <p class="form-text" id="cl-aiuto"><code>### Titolo</code> per una sezione, <code>- testo</code> per un elenco, <code>**testo**</code> per il grassetto, <code>[testo](https://…)</code> per un link.</p>
+                            <p class="form-text" id="cl-aiuto"><code>### Titolo</code> per una sezione, <code>- testo</code> per un elenco, <code>**testo**</code> per il grassetto, <code>[testo](https://…)</code> per un link. Quello che scrivi sotto <code>### Solo per gli admin</code> lo vedono solo gli admin.</p>
                         </div>
                         <div class="changelog-azioni">
                             <button class="btn btn-primary" type="submit" name="azione" value="salva" <%= tabellaPresente ? "" : "disabled" %>>Salva versione</button>

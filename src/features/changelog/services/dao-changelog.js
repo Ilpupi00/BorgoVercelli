@@ -32,6 +32,27 @@ function leggiMarkdown(testo) {
     }));
 }
 
+const RE_TITOLO = /^ {0,3}(#{1,6})[ \t]+(.*)$/;
+const RE_SOLO_ADMIN = /^solo\s+(per\s+)?(gli\s+)?admin\b/i;
+
+/**
+ * Toglie dal testo le sezioni "### Solo per gli admin", fino al titolo successivo
+ * dello stesso livello o superiore.
+ */
+function togliSezioniAdmin(markdown) {
+  let livello = 0; // livello della sezione riservata in corso, 0 = nessuna
+  return String(markdown)
+    .split(/\r?\n/)
+    .filter((riga) => {
+      const titolo = riga.match(RE_TITOLO);
+      if (titolo && (!livello || titolo[1].length <= livello))
+        livello = RE_SOLO_ADMIN.test(titolo[2]) ? titolo[1].length : 0;
+      return !livello;
+    })
+    .join("\n")
+    .trim();
+}
+
 let versioniFile = null;
 /** Il file cambia solo con un deploy: basta leggerlo una volta */
 function getDalFile() {
@@ -102,4 +123,11 @@ async function elimina(versione) {
   return rowCount;
 }
 
-module.exports = { RE_VERSIONE, leggiMarkdown, getVersioni, salva, elimina };
+module.exports = {
+  RE_VERSIONE,
+  leggiMarkdown,
+  togliSezioniAdmin,
+  getVersioni,
+  salva,
+  elimina,
+};

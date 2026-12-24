@@ -55,7 +55,11 @@
 .pb-avviso { grid-column: 1 / -1; margin: 0; padding: 16px 18px; border-radius: var(--ui-r); background: var(--ui-surface-2); }
 .pb-avviso a { font-weight: 700; white-space: nowrap; }
 .pb-libero { margin-top: 14px; }
-.pb-link { min-height: 40px; padding: 0; border: 0; background: none; color: var(--ui-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pb-altro-orario { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding-inline: 18px; font-weight: 600; }
+.pb-altro-orario[aria-expanded="true"] { border-color: var(--ui-primary); }
+.pb-altro-orario .bi-chevron-down { font-size: 14px; transition: transform .25s var(--ui-ease); }
+.pb-altro-orario[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .pb-altro-orario .bi-chevron-down { transition: none; } }
 .pb-due:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
 .pb-passo label:not(:is(.pb-giorni, .pb-orari) label, .pb-altra) { display: block; font-size: 15px; font-weight: 600; }
 .pb-passo label[hidden] { display: none !important; }
@@ -100,6 +104,11 @@
   .pb-giorni { display: flex; overflow-x: auto; margin-inline: -28px; padding: 4px 28px 10px; scroll-padding: 28px; scrollbar-width: none; }
   .pb-giorni label { flex: 0 0 68px; }
   .pb-orari { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+  /* Come il padding di .ui-wrap su telefono */
+  .pb-giorni { margin-inline: -16px; padding-inline: 16px; scroll-padding: 16px; }
+  .pb-altro-orario { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pb-orari > * { animation: pb-entra .3s var(--ui-ease); }
