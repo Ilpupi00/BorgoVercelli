@@ -6,8 +6,8 @@
  * Zero dipendenze, massime performance.
  *
  * CONFIGURAZIONE:
- * - threshold: 0.15 → l'elemento è "visibile" quando il 15% è nel viewport
- * - rootMargin: '0px 0px -50px 0px' → trigger leggermente anticipato
+ * - threshold: 0 → basta che l'elemento entri nel viewport, anche se è più alto dello schermo
+ * - mostraRaggiunti() copre ciò che l'observer non segnala (scroll veloce, contenitori che tagliano)
  *
  * UTILIZZO:
  * 1. Includi scroll-animations.css
@@ -40,16 +40,16 @@
     visibleClass: "is-visible",
 
     // Percentuale dell'elemento che deve essere visibile (0.0 - 1.0)
-    threshold: 0.15,
+    threshold: 0,
 
     // Margine del root (viewport) - valori negativi = trigger anticipato
-    rootMargin: "0px 0px -50px 0px",
+    rootMargin: "0px",
 
     // Se true, l'animazione avviene una sola volta
     once: true,
 
     // Debug mode (logga nel console)
-    debug: true,
+    debug: false,
   };
 
   // ============================================================
@@ -94,15 +94,34 @@
     });
   }
 
+  /**
+   * Mostra tutto ciò che lo scroll ha raggiunto o superato. L'observer da solo non basta:
+   * con uno scroll veloce (telefono) un elemento entra ed esce tra due controlli, e uno
+   * spostato di 60px dentro un contenitore con overflow nascosto non risulta mai visibile.
+   */
+  function mostraRaggiunti() {
+    document
+      .querySelectorAll(`${CONFIG.selector}:not(.${CONFIG.visibleClass}):not([data-reveal-once="false"])`)
+      .forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if ((r.width || r.height) && r.top < window.innerHeight) el.classList.add(CONFIG.visibleClass);
+      });
+  }
+  let controllo = 0;
+  function pianificaControllo() {
+    if (controllo) return;
+    controllo = requestAnimationFrame(() => {
+      controllo = 0;
+      mostraRaggiunti();
+    });
+  }
+
   // ============================================================
   // AUTO-TAG HEADINGS
   // ============================================================
   function applyAnimationsToHeadings() {
-    // Seleziona tutti i titoli h1-h5
-    // include anche titoli annidati in header/hero/page-header
-    const headings = document.querySelectorAll(
-      "h1, h2, h3, h4, h5, .page-header h1, .hero-section h1, .section-title"
-    );
+    // Il titolo della pagina (h1) non si nasconde mai
+    const headings = document.querySelectorAll("h2, h3, h4, h5, .section-title");
     headings.forEach((heading) => {
       // Se l'elemento non ha già la classe reveal, aggiungila
       try {
@@ -506,6 +525,9 @@
     STATE.retries = 0;
     init();
   });
+  // capture: vale anche per lo scroll dentro i contenitori
+  window.addEventListener("scroll", pianificaControllo, { passive: true, capture: true });
+  window.addEventListener("resize", pianificaControllo, { passive: true });
 
   // Esponi API globale per controllo manuale (opzionale)
   window.ScrollReveal = {

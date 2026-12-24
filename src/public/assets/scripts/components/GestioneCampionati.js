@@ -113,7 +113,7 @@ class GestioneCampionati {
         infoEmpty: "Nessun campionato disponibile",
         infoFiltered: "(filtrati da _MAX_ totali)",
         zeroRecords: "Nessun campionato trovato",
-        emptyTable: "Nessun dato disponibile",
+        emptyTable: "Nessun campionato trovato",
         paginate: {
           first: "Primo",
           previous: "Precedente",
@@ -154,21 +154,7 @@ class GestioneCampionati {
 
     tbody.innerHTML = "";
 
-    if (this.filteredChampionships.length === 0) {
-      const emptyRow = document.createElement("tr");
-      emptyRow.innerHTML = `
-                <td colspan="6" class="text-center py-5">
-                    <i class="bi bi-inbox display-1 text-muted"></i>
-                    <p class="mt-3 text-muted">Nessun campionato trovato</p>
-                </td>
-            `;
-      tbody.appendChild(emptyRow);
-      if (this.dataTable) {
-        this.dataTable.clear().draw();
-      }
-      return;
-    }
-
+    // Senza campionati il messaggio lo mostra DataTables (emptyTable): una riga con colspan lo blocca
     this.filteredChampionships.forEach((championship) => {
       const row = this.createChampionshipRow(championship);
       tbody.appendChild(row);
