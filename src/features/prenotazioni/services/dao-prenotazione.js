@@ -22,7 +22,6 @@ exports.deletePrenotazioneById = async (id) => {
 
 const Campo = require("../../../core/models/campo.js");
 const Immagine = require("../../../core/models/immagine.js");
-const Prenotazione = require("../../../core/models/prenotazione.js");
 const campiDao = require("./dao-campi");
 
 // ==================== FACTORY FUNCTIONS ====================
@@ -48,28 +47,6 @@ const makeCampo = (row) => {
     row.updated_at,
     row.descrizione,
     row.docce,
-  );
-};
-
-/**
- * Factory: crea un'istanza di Prenotazione da una riga DB
- * @param {Object} row - Riga del DB contenente campi della prenotazione
- * @returns {Prenotazione}
- */
-const makePrenotazione = (row) => {
-  return new Prenotazione(
-    row.id,
-    row.campo_id,
-    row.utente_id,
-    row.squadra_id,
-    row.data_prenotazione,
-    row.ora_inizio,
-    row.ora_fine,
-    row.tipo_attivita,
-    row.note,
-    row.stato,
-    row.created_at,
-    row.updated_at,
   );
 };
 
@@ -169,11 +146,6 @@ exports.getDisponibilitaCampo = async (campoId, data) => {
   let orariCampo = [];
   try {
     orariCampo = await campiDao.getOrariCampo(campoId, giornoSettimana);
-    console.log(
-      "[PRENOTAZIONE] debug orariCampo rows count:",
-      Array.isArray(orariCampo) ? orariCampo.length : 0,
-    );
-    console.log("[PRENOTAZIONE] debug orariCampo rows:", orariCampo || []);
   } catch (e) {
     console.error(
       "[PRENOTAZIONE] errore recupero orariCampo dal dao-campi:",
@@ -221,11 +193,11 @@ exports.getDisponibilitaCampo = async (campoId, data) => {
 
   return new Promise((resolve, reject) => {
     // Esegui la query usando placeholder (il wrapper converte ? in $1 ecc.)
-    const prenSql = `SELECT * FROM PRENOTAZIONI WHERE campo_id = ? AND data_prenotazione = ?`;
+    // Le annullate non occupano il campo, come in checkOrarioCustom e nel vincolo del database
+    const prenSql = `SELECT ora_inizio, ora_fine FROM PRENOTAZIONI WHERE campo_id = ? AND data_prenotazione = ? AND stato NOT IN ('annullata', 'rifiutata')`;
     db.all(prenSql, [campoId, dataNorm], (err, rows) => {
       if (err) return reject(err);
-      const prenotazioni = rows.map(makePrenotazione);
-      const orariOccupati = prenotazioni.map((p) => ({
+      const orariOccupati = rows.map((p) => ({
         inizio: p.ora_inizio,
         fine: p.ora_fine,
       }));
@@ -242,12 +214,39 @@ exports.getDisponibilitaCampo = async (campoId, data) => {
           return inizioP < fineO && fineP > inizioO;
         });
       });
-      console.log("[PRENOTAZIONE] Query:", prenSql, [campoId, dataNorm]);
-      console.log("[PRENOTAZIONE] Prenotazioni trovate:", prenotazioni);
-      console.log("[PRENOTAZIONE] Orari disponibili:", disponibili);
       resolve(disponibili);
     });
   });
+};
+
+/** Data di oggi in Italia, YYYY-MM-DD. */
+exports.oggiInItalia = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+
+/**
+ * Primi giorni con orari liberi, per i riquadri dei campi.
+ * Sabato e domenica sono esclusi: si prenotano per telefono.
+ * @returns {Promise<Array<{data: string, etichetta: string, orari: Array}>>}
+ */
+exports.getPrimiLiberi = async (campoId, quanti = 2, entro = 7) => {
+  const oggi = new Date(`${exports.oggiInItalia()}T12:00:00Z`);
+  const giorni = Array.from({ length: entro }, (_, n) => {
+    const d = new Date(oggi);
+    d.setUTCDate(d.getUTCDate() + n);
+    const nome = d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    return { d, data: d.toISOString().slice(0, 10), etichetta: ["Oggi", "Domani"][n] || nome };
+  }).filter(({ d }) => ![0, 6].includes(d.getUTCDay()));
+  const liberi = await Promise.all(
+    giorni.map(async ({ data, etichetta }) => ({
+      data,
+      etichetta,
+      orari: (await exports.getDisponibilitaCampo(campoId, data)).map((o) => ({
+        inizio: o.inizio.slice(0, 5),
+        fine: o.fine.slice(0, 5),
+      })),
+    })),
+  );
+  return liberi.filter((g) => g.orari.length).slice(0, quanti);
 };
 
 /**
@@ -413,6 +412,53 @@ exports.getAllPrenotazioni = async () => {
       }
       resolve((prenotazioni || []).map(omitTokenVerifica));
     });
+  });
+};
+
+/**
+ * Prenotazioni per il calendario admin e il report Excel, con campo, utente e squadra.
+ * Nel DB "scaduta" vale sia per le prenotazioni già giocate sia per le richieste mai confermate:
+ * qui le prime diventano "svolta". Una richiesta non confermata scade con il token (24 ore),
+ * una confermata quando finisce l'orario.
+ * @param {{dataInizio?: string, dataFine?: string, campo?: string|number, stato?: string}} filtri
+ */
+exports.getPrenotazioniCalendario = async ({ dataInizio, dataFine, campo, stato } = {}) => {
+  const params = [];
+  const condizioni = [];
+  const filtra = (sql, valore) => {
+    if (!valore) return;
+    condizioni.push(sql);
+    params.push(valore);
+  };
+  filtra("data >= ?", dataInizio);
+  filtra("data <= ?", dataFine);
+  filtra("campo_id = ?", campo);
+  filtra("stato = ?", stato);
+
+  const sql = `
+    SELECT * FROM (
+      SELECT p.id, p.campo_id, p.utente_id, p.data_prenotazione AS data, p.ora_inizio, p.ora_fine,
+             p.tipo_attivita, p.note, p.telefono, p.tipo_documento, p.codice_fiscale, p.numero_documento,
+             p.annullata_da, p.created_at,
+             c.nome AS campo_nome, s.nome AS squadra_nome,
+             u.nome AS utente_nome, u.cognome AS utente_cognome, u.email AS utente_email,
+             CASE WHEN p.stato = 'scaduta'
+                   AND p.updated_at::timestamptz >= f.fine
+                   AND (p.data_scadenza_token IS NULL
+                        OR p.data_scadenza_token::timestamptz <= f.fine
+                        OR p.updated_at < p.data_scadenza_token)
+                  THEN 'svolta' ELSE p.stato END AS stato
+      FROM PRENOTAZIONI p
+      CROSS JOIN LATERAL (SELECT (p.data_prenotazione + p.ora_fine) AT TIME ZONE 'Europe/Rome' AS fine) f
+      LEFT JOIN CAMPI c ON p.campo_id = c.id
+      LEFT JOIN UTENTI u ON p.utente_id = u.id
+      LEFT JOIN SQUADRE s ON p.squadra_id = s.id
+    ) t
+    ${condizioni.length ? `WHERE ${condizioni.join(" AND ")}` : ""}
+    ORDER BY data, ora_inizio, campo_nome, id
+  `;
+  return new Promise((resolve, reject) => {
+    db.all(sql, params, (err, righe) => (err ? reject(err) : resolve(righe || [])));
   });
 };
 

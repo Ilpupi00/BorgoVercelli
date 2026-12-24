@@ -1,35 +1,113 @@
-/* Pagina Prenotazione — elenco campi */
-.pren-list { display: grid; gap: 24px; }
-.pren-card {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl);
-  overflow: hidden; box-shadow: var(--ui-shadow-sm);
-}
-.pren-media { position: relative; min-height: 320px; background: var(--ui-surface-2); }
-.pren-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pren-stato { position: absolute; top: 16px; left: 16px; box-shadow: var(--ui-shadow-sm); }
-.pren-count { position: absolute; bottom: 16px; left: 16px; background: rgba(0, 0, 0, .5); color: #fff; border: 0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.pren-body { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
-.pren-title { font-size: 38px; line-height: 1; font-weight: 800; letter-spacing: 0; margin: 0; }
+/* Prenotazione: elenco dei campi e pagina per prenotare */
+
+/* ---------- Elenco ---------- */
+.pren-list { display: grid; gap: 28px; }
+.pren-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); overflow: hidden; }
+.pren-media { position: relative; overflow: hidden; background: var(--ui-surface-2); }
+.pren-card .pren-media { min-height: 380px; }
+.pren-foto { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pren-foto img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+.pren-foto:focus-visible { outline-offset: -4px; }
+.pren-count { position: absolute; right: 14px; bottom: 14px; padding: 4px 10px; border-radius: var(--ui-r-sm); background: rgb(8 8 26 / .72); color: #fff; font-size: 13px; pointer-events: none; }
+.pren-body { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+.pren-title { font: 800 44px/.95 var(--ui-font-display); text-transform: uppercase; margin: 0; overflow-wrap: anywhere; }
 .pren-desc { color: var(--ui-muted); margin: 0; }
-.pren-features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.pren-features li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: var(--ui-r-sm); background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
-.pren-features li i { color: var(--ui-primary); }
-.pren-features li.is-off { color: var(--ui-subtle); }
-.pren-features li.is-off i { color: var(--ui-subtle); }
-.pren-orari { border: 1px solid var(--ui-border); border-radius: var(--ui-r-lg); padding: 16px; background: var(--ui-surface-2); }
-.pren-orari-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
-.pren-orari-head .form-control { width: auto; min-width: 160px; }
-.pren-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; }
-.pren-slots .badge { border: 1px solid transparent !important; padding: 8px 12px !important; font-size: 13px; font-variant-numeric: tabular-nums; }
-.pren-slots:empty::before { content: "Nessun orario libero in questa data."; color: var(--ui-muted); font-size: 14px; }
-.pren-body .btn-prenota { align-self: flex-start; margin-top: auto; }
-@media (max-width: 767.98px) {
-  .pren-card { grid-template-columns: 1fr; }
-  .pren-media { min-height: 220px; }
-  .pren-body { padding: 20px; }
-  .pren-body .btn-prenota { align-self: stretch; }
+.pren-servizi { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ui-muted); }
+.pren-servizi i { margin-right: 7px; color: var(--ui-primary); }
+.pren-liberi { border-top: 1px solid var(--ui-border); padding-top: 18px; }
+.pren-liberi h3 { font: 600 16px/1.3 var(--ui-font-body); margin: 0 0 12px; }
+.pren-giorno { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; }
+.pren-giorno + .pren-giorno { margin-top: 10px; }
+.pren-giorno > span { font-size: 14px; color: var(--ui-muted); }
+.pren-giorno ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pren-giorno a { display: grid; place-items: center; min-width: 66px; min-height: 40px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r); color: var(--ui-text); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+.pren-giorno a:hover { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
+.pren-altri { font-size: 14px; color: var(--ui-muted); }
+.pren-vai { align-self: flex-start; margin-top: auto; }
+
+/* ---------- Pagina per prenotare ---------- */
+.pb-indietro { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: -16px 0 10px; color: rgb(255 255 255 / .82); text-decoration: none; }
+.pb-indietro:hover { color: #fff; text-decoration: underline; }
+.pb:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 56px; align-items: start; padding-bottom: 72px; }
+.pb-passi { min-width: 0; }
+.pb-passo { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pb-passo + .pb-passo { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--ui-border); }
+.pb-passo > legend { float: left; width: 100%; font: 700 30px/1 var(--ui-font-display); margin: 0 0 16px; }
+.pb-passo > legend + * { clear: both; }
+.pb :is(.pb-giorni, .pb-orari) input { position: absolute; opacity: 0; pointer-events: none; }
+.pb :is(.pb-giorni, .pb-orari) label { position: relative; cursor: pointer; }
+.pb :is(.pb-giorni, .pb-orari) label > span { display: grid; justify-items: center; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r); background: var(--ui-surface); transition: background .2s, border-color .2s, color .2s; }
+.pb :is(.pb-giorni, .pb-orari) label:hover > span { border-color: var(--ui-primary); }
+.pb :is(.pb-giorni, .pb-orari) input:checked + span { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
+.pb :is(.pb-giorni, .pb-orari) input:focus-visible + span { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.pb :is(.pb-giorni, .pb-orari) small { font-size: 13px; color: var(--ui-muted); }
+.pb :is(.pb-giorni, .pb-orari) input:checked + span small { color: inherit; }
+.pb-giorni { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.pb-giorni label > span { padding: 9px 4px; line-height: 1.25; }
+.pb-giorni b { font: 700 28px/1.05 var(--ui-font-display); }
+.pb-giorni .is-weekend > span { background: var(--ui-surface-2); }
+.pb-altra { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--ui-muted); }
+.pb-altra input { width: auto; }
+.pb-orari { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; min-height: 64px; transition: opacity .2s; }
+.pb-orari[aria-busy] { opacity: .5; }
+.pb-orari label > span { padding: 9px 8px; }
+.pb-orari b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.pb-avviso { grid-column: 1 / -1; margin: 0; padding: 16px 18px; border-radius: var(--ui-r); background: var(--ui-surface-2); }
+.pb-avviso a { font-weight: 700; white-space: nowrap; }
+.pb-libero { margin-top: 14px; }
+.pb-link { min-height: 40px; padding: 0; border: 0; background: none; color: var(--ui-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pb-due:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.pb-passo label:not(:is(.pb-giorni, .pb-orari) label, .pb-altra) { display: block; font-size: 15px; font-weight: 600; }
+.pb-passo label[hidden] { display: none !important; }
+.pb-passo :is(.form-control, .form-select) { min-height: 46px; margin-top: 6px; font-weight: 400; }
+.pb-altra .form-control { margin-top: 0; }
+.pb [aria-invalid="true"] { border-color: var(--ui-danger); }
+.pb-aiuto { margin: 8px 0 20px; font-size: 14px; color: var(--ui-muted); }
+.pb-facoltativo { font-weight: 400; color: var(--ui-muted); }
+.pb-documento { margin-top: 20px; }
+.pb-documento summary { padding: 8px 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pb-documento .pb-aiuto { margin-bottom: 6px; }
+
+.pb-riepilogo { position: sticky; top: 96px; border: 1px solid var(--ui-border); border-radius: var(--ui-r-xl); background: var(--ui-surface); overflow: hidden; }
+.pb-riepilogo .pren-media { aspect-ratio: 16 / 8; }
+.pb-riepilogo-corpo { padding: 22px 24px 24px; }
+.pb-riepilogo h2 { font: 700 28px/1 var(--ui-font-display); margin: 0 0 12px; }
+.pb-riepilogo dl { margin: 0 0 18px; }
+.pb-riepilogo dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--ui-border); }
+.pb-riepilogo dt { font-weight: 400; color: var(--ui-muted); }
+.pb-riepilogo dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pb-riepilogo .btn-lg { width: 100%; }
+.pb-riepilogo .pb-aiuto { margin: 12px 0 18px; }
+#captcha { min-height: 65px; margin-bottom: 14px; }
+.pb-errore { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--ui-r); background: var(--ui-danger-soft); color: var(--ui-danger); font-size: 15px; }
+.pb-fatto { max-width: 620px; margin: 24px 0 88px; outline: 0; }
+.pb-fatto > i { font-size: 44px; color: var(--ui-primary); }
+.pb-fatto h2 { font: 800 48px/1 var(--ui-font-display); text-transform: uppercase; margin: 12px 0 16px; }
+#fattoTesto { font-size: 19px; font-weight: 600; }
+.pb-fatto div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+@media (max-width: 991.98px) {
+  .pb:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pb-riepilogo { position: static; }
+  .pb-riepilogo .pren-media { display: none; }
 }
+@media (max-width: 767.98px) {
+  .pren-card { grid-template-columns: minmax(0, 1fr); }
+  .pren-card .pren-media { min-height: 230px; }
+  .pren-body { padding: 22px 20px; }
+  .pren-vai { align-self: stretch; }
+  .pren-giorno { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .pb-giorni { display: flex; overflow-x: auto; margin-inline: -28px; padding: 4px 28px 10px; scroll-padding: 28px; scrollbar-width: none; }
+  .pb-giorni label { flex: 0 0 68px; }
+  .pb-orari { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pb-orari > * { animation: pb-entra .3s var(--ui-ease); }
+  .pb-fatto { animation: pb-entra .45s var(--ui-ease); }
+  .pren-foto img { transition: scale .6s var(--ui-ease); }
+  .pren-card:hover .pren-foto img:only-child { scale: 1.03; }
+}
+@keyframes pb-entra { from { opacity: 0; translate: 0 8px; } }
 
 /* Carrello prenotazioni (solo admin) */
 .cart-fab {
@@ -68,6 +146,5 @@ dialog.ui-dialog.cart-dialog { width: min(34rem, calc(100vw - 2rem)); }
   .cart-fab { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
   .cart-actions .btn { flex: 1; }
 }
-
-/* Stato del campo sopra la foto: sfondo pieno, leggibile su qualsiasi immagine */
-.pren-stato.ui-chip { background: var(--ui-surface) !important; box-shadow: var(--ui-shadow-sm); }
+/* Sul telefono il carrello sta sopra la barretta delle feste, non dietro */
+@media (max-width: 575.98px) { body:has(.festa-bar) .cart-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }

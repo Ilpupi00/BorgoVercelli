@@ -1,0 +1,11 @@
+<%# Foto del campo: più foto si scorrono di lato. Parametri: campo %>
+<%
+const foto = (campo.immagini || []).filter(i => i && i.url).map(i => /^\/(Sito\/Immagini|uploads)/.test(i.url) ? i.url : '/uploads/' + i.url.replace(/^\/+/, ''));
+if (!foto.length) foto.push('/assets/images/Campo.png');
+%>
+<div class="pren-media">
+    <div class="pren-foto"<% if (foto.length > 1) { %> tabindex="0" role="group" aria-label="Foto di <%= campo.nome %>, scorri di lato"<% } %>>
+        <% foto.forEach((src, n) => { %><img src="<%= src %>" alt="<%= campo.nome %><%= foto.length > 1 ? `, foto ${n + 1} di ${foto.length}` : '' %>"<% if (n) { %> loading="lazy"<% } %> onerror="this.onerror=null; this.src='/assets/images/Campo.png';"><% }) %>
+    </div>
+    <% if (foto.length > 1) { %><span class="pren-count"><i class="bi bi-images" aria-hidden="true"></i> <%= foto.length %> foto</span><% } %>
+</div>

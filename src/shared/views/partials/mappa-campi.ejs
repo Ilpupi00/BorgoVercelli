@@ -126,7 +126,7 @@ const schede = [
       <button type="button" data-vai="<%= c.id %>" aria-pressed="false">Campo a <%= c.num %></button>
       <div class="mc-info">
         <p><%= c.testo %></p>
-        <% if (c.campo) { %><a class="btn btn-primary btn-sm" href="#campo-<%= c.campo.id %>">Vedi gli orari liberi</a>
+        <% if (c.campo) { %><a class="btn btn-primary btn-sm" href="/prenotazione/campo/<%= c.campo.id %>">Vedi gli orari liberi</a>
         <% } else { %><p class="mc-nota">Non si prenota online. <a href="/contatti">Chiedi informazioni</a></p><% } %>
       </div>
     </div>

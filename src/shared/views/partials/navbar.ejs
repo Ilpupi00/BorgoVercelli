@@ -10,6 +10,8 @@
     ['/eventi', 'Eventi'],
     ['/contatti', 'Contatti'],
   ];
+  // La voce resta accesa anche nelle pagine interne (es. /prenotazione/campo/1)
+  const attiva = (href) => currentPath === href || String(currentPath).startsWith(href + '/');
 %>
 <header class="ui-nav<%= _overHero ? ' is-over-hero' : '' %>" id="site-nav">
   <div class="ui-wrap">
@@ -22,7 +24,7 @@
       <div class="collapse ui-nav-collapse" id="navbarSupportedContent">
         <ul class="ui-nav-links">
           <% _links.forEach(([href, label], i) => { %>
-            <li style="--i:<%= i %>"><a class="ui-nav-link<%= currentPath === href ? ' active' : '' %>" href="<%= href %>"<%- currentPath === href ? ' aria-current="page"' : '' %>><%= label %></a></li>
+            <li style="--i:<%= i %>"><a class="ui-nav-link<%= attiva(href) ? ' active' : '' %>" href="<%= href %>"<%- attiva(href) ? ' aria-current="page"' : '' %>><%= label %></a></li>
           <% }) %>
         </ul>
         <form class="ui-nav-search" role="search" action="/search" method="GET">

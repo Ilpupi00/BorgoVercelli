@@ -391,10 +391,24 @@ const validateDisponibilita = [
 const validateExportReport = [
   query("dataInizio")
     .notEmpty()
-    .withMessage("Data inizio e data fine sono obbligatorie"),
+    .withMessage("Data inizio e data fine sono obbligatorie")
+    .bail()
+    .isDate({ format: "YYYY-MM-DD", strictMode: true })
+    .withMessage("Data inizio non valida"),
   query("dataFine")
     .notEmpty()
-    .withMessage("Data inizio e data fine sono obbligatorie"),
+    .withMessage("Data inizio e data fine sono obbligatorie")
+    .bail()
+    .isDate({ format: "YYYY-MM-DD", strictMode: true })
+    .withMessage("Data fine non valida")
+    .bail()
+    .custom((fine, { req }) => fine >= String(req.query.dataInizio))
+    .withMessage("La data di fine deve essere uguale o successiva a quella di inizio"),
+  query("campo").optional({ values: "falsy" }).isInt({ min: 1, max: 2147483647 }).withMessage("Campo non valido"),
+  query("stato")
+    .optional({ values: "falsy" })
+    .isIn(["confermata", "in_attesa", "svolta", "annullata", "scaduta"])
+    .withMessage("Stato non valido"),
   handleValidation,
 ];
 

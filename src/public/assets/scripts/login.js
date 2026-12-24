@@ -114,7 +114,15 @@ class LoginPage {
         const data = await res.json();
 
         // Mostra richiesta notifiche push dopo login
-        const redirectUrl = data.isAdmin ? "/admin" : "/homepage";
+        let redirectUrl = data.isAdmin ? "/admin" : "/homepage";
+        try {
+          // Chi arriva dalla pagina di un campo torna lì (solo quell'indirizzo, mai altri siti)
+          const tornaA = sessionStorage.getItem("tornaA");
+          sessionStorage.removeItem("tornaA");
+          if (/^\/prenotazione\/campo\/\d+(\?[\w=&:%-]*)?$/.test(tornaA || "")) redirectUrl = tornaA;
+        } catch (e) {
+          console.warn("Impossibile accedere a sessionStorage:", e);
+        }
         if (data.showNotificationPrompt && !data.isAdmin) {
           try {
             sessionStorage.setItem("showPushPrompt", "1");

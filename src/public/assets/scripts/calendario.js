@@ -1,670 +1,320 @@
-/**
- * Calendario Prenotazioni — Mese / Settimana / Giorno
- * Teams-inspired week grid with drag-to-detail, day timeline
- */
-(function () {
+/** Calendario prenotazioni (admin): mese, settimana, giorno e report Excel. */
+(() => {
   "use strict";
 
-  // ============= CONSTANTS =============
-  const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
-  const DAYS_LONG  = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
-  const DAYS_SHORT = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
-  const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon→Sun
-  const START_HOUR = 7;
-  const END_HOUR   = 23;
+  const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+  const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+  const STATI = { in_attesa: "In attesa", confermata: "Confermate", svolta: "Svolte", annullata: "Annullate", scaduta: "Non confermate" };
+  const STATO = { in_attesa: "In attesa", confermata: "Confermata", svolta: "Svolta", annullata: "Annullata", scaduta: "Non confermata" };
+  const telefono = matchMedia("(max-width: 767.98px)");
+  const $ = (id) => document.getElementById(id);
 
-  const STATUS_LABEL = { confermata:"Confermata", in_attesa:"In Attesa", annullata:"Annullata", scaduta:"Scaduta" };
-  const STATUS_COLOR = { confermata:"#10b981", in_attesa:"#f59e0b", annullata:"#ef4444", scaduta:"#6b7280" };
+  const prenotazioni = JSON.parse($("datiPrenotazioni").textContent);
+  const stato = { vista: "mese", data: new Date(), campo: "", filtro: "" };
 
-  // ============= STATE =============
-  let state = {
-    view: "month",          // "month" | "week" | "day"
-    currentDate: new Date(),
-    prenotazioni: [],
-    campi: [],
-    filters: { campo: "", stato: "" },
+  // ---------- Date e testo ----------
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const daIso = (s) => new Date(`${s}T00:00:00`);
+  const piu = (d, giorni) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + giorni);
+  const lunedi = (d) => piu(d, -((d.getDay() + 6) % 7));
+  const nomeGiorno = (d) => GIORNI[(d.getDay() + 6) % 7];
+  const ora = (s) => String(s || "").slice(0, 5);
+  const ore = (s) => { const [h, m] = ora(s).split(":").map(Number); return h + (m || 0) / 60; };
+  const quante = (n) => `${n} prenotazion${n === 1 ? "e" : "i"}`;
+  const chi = (p) => p.squadra || p.utente || "Senza nome";
+
+  /** Crea un elemento; i figli testuali entrano come testo, mai come HTML. */
+  const el = (tag, classe, ...figli) => {
+    const nodo = document.createElement(tag);
+    if (classe) nodo.className = classe;
+    nodo.append(...figli.filter((f) => f != null && f !== ""));
+    return nodo;
+  };
+  const icona = (nome) => {
+    const i = el("i", `bi bi-${nome}`);
+    i.setAttribute("aria-hidden", "true");
+    return i;
   };
 
-  // ============= HELPERS =============
-  const isoDate = (d) => {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2,"0");
-    const dd = String(d.getDate()).padStart(2,"0");
-    return `${y}-${m}-${dd}`;
-  };
+  /** Primo e ultimo giorno del periodo che contiene `d`. */
+  function limiti(tipo, d) {
+    if (tipo === "giorno") return [d, d];
+    if (tipo === "settimana") return [lunedi(d), piu(lunedi(d), 6)];
+    if (tipo === "anno") return [new Date(d.getFullYear(), 0, 1), new Date(d.getFullYear(), 11, 31)];
+    return [new Date(d.getFullYear(), d.getMonth(), 1), new Date(d.getFullYear(), d.getMonth() + 1, 0)];
+  }
+  function sposta(tipo, d, verso) {
+    if (tipo === "giorno") return piu(d, verso);
+    if (tipo === "settimana") return piu(d, verso * 7);
+    if (tipo === "anno") return new Date(d.getFullYear() + verso, 0, 1);
+    return new Date(d.getFullYear(), d.getMonth() + verso, 1);
+  }
+  function etichetta(tipo, d) {
+    if (tipo === "giorno") return `${nomeGiorno(d)} ${d.getDate()} ${MESI[d.getMonth()].toLowerCase()} ${d.getFullYear()}`;
+    if (tipo === "anno") return String(d.getFullYear());
+    if (tipo === "mese") return `${MESI[d.getMonth()]} ${d.getFullYear()}`;
+    const [da, a] = limiti(tipo, d);
+    const mese = (x) => MESI[x.getMonth()].toLowerCase();
+    return `${da.getDate()}${da.getMonth() === a.getMonth() ? "" : ` ${mese(da)}`} – ${a.getDate()} ${mese(a)} ${a.getFullYear()}`;
+  }
 
-  const getBookings = (dateStr) =>
-    state.prenotazioni.filter(p => {
-      const pd = isoDate(new Date(p.data_prenotazione));
-      if (state.filters.campo && p.campo_id != state.filters.campo) return false;
-      if (state.filters.stato && p.stato !== state.filters.stato) return false;
-      return pd === dateStr;
+  const nelPeriodo = ([da, a]) => prenotazioni.filter((p) => p.data >= iso(da) && p.data <= iso(a) && (!stato.campo || String(p.campo_id) === stato.campo));
+  const visibili = (da, a = da) => nelPeriodo([da, a]).filter((p) => !stato.filtro || p.stato === stato.filtro);
+
+  // ---------- Vista mese ----------
+  function mese() {
+    const [primo, ultimo] = limiti("mese", stato.data);
+    const oggi = iso(new Date());
+    const griglia = el("div", "cal-mese");
+    GIORNI.forEach((g) => {
+      const nome = el("div", "cal-mese-giorno", g.slice(0, 3));
+      nome.setAttribute("aria-hidden", "true");
+      griglia.append(nome);
     });
-
-  const parseTime = (str) => {
-    if (!str) return 0;
-    const [h, m] = str.split(":").map(Number);
-    return h * 60 + (m || 0);
-  };
-
-  // ============= NAVIGATION LABEL =============
-  function updateNavLabel() {
-    const el = document.getElementById("currentPeriod");
-    if (!el) return;
-    const d = state.currentDate;
-    if (state.view === "month") {
-      el.textContent = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    } else if (state.view === "week") {
-      const mon = getMonday(d);
-      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-      el.textContent = `${mon.getDate()} – ${sun.getDate()} ${MONTHS[sun.getMonth()]} ${sun.getFullYear()}`;
-    } else {
-      el.textContent = `${DAYS_LONG[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    }
-  }
-
-  function getMonday(d) {
-    const date = new Date(d);
-    const day = date.getDay();
-    const diff = (day === 0) ? -6 : 1 - day;
-    date.setDate(date.getDate() + diff);
-    return date;
-  }
-
-  // ============= NAVIGATE =============
-  function navigate(dir) {
-    const d = state.currentDate;
-    if (state.view === "month") {
-      d.setMonth(d.getMonth() + dir);
-    } else if (state.view === "week") {
-      d.setDate(d.getDate() + dir * 7);
-    } else {
-      d.setDate(d.getDate() + dir);
-    }
-    render();
-  }
-
-  // ============= RENDER DISPATCH =============
-  function render() {
-    updateNavLabel();
-    const container = document.getElementById("calViewContainer");
-    if (!container) return;
-    container.innerHTML = "";
-    if (state.view === "month")  renderMonth(container);
-    if (state.view === "week")   renderWeek(container);
-    if (state.view === "day")    renderDay(container);
-  }
-
-  // ============= MONTH VIEW =============
-  function renderMonth(container) {
-    // Header giorni
-    const headerDays = document.createElement("div");
-    headerDays.className = "cal-month-header";
-    WEEK_ORDER.forEach(d => {
-      const h = document.createElement("div");
-      h.className = "cal-month-dayname";
-      h.textContent = DAYS_SHORT[d];
-      headerDays.appendChild(h);
-    });
-    container.appendChild(headerDays);
-
-    const grid = document.createElement("div");
-    grid.className = "cal-month-grid";
-
-    const d = state.currentDate;
-    const year  = d.getFullYear();
-    const month = d.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay  = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-
-    // Offset: Mon=0
-    let offset = firstDay.getDay() - 1;
-    if (offset < 0) offset = 6;
-
-    // Prev month padding
-    const prevLast = new Date(year, month, 0).getDate();
-    for (let i = offset - 1; i >= 0; i--) {
-      grid.appendChild(createMonthCell(prevLast - i, year, month - 1, true));
-    }
-    // Current month
-    for (let day = 1; day <= daysInMonth; day++) {
-      grid.appendChild(createMonthCell(day, year, month, false));
-    }
-    // Next month fill
-    const totalCells = grid.children.length;
-    const remaining  = (7 - (totalCells % 7)) % 7;
-    for (let day = 1; day <= remaining; day++) {
-      grid.appendChild(createMonthCell(day, year, month + 1, true));
-    }
-
-    container.appendChild(grid);
-  }
-
-  function createMonthCell(day, year, month, isOther) {
-    const cell = document.createElement("div");
-    cell.className = "cal-month-cell" + (isOther ? " other-month" : "");
-
-    const date    = new Date(year, month, day);
-    const dateStr = isoDate(date);
-    const today   = new Date();
-    if (date.toDateString() === today.toDateString()) cell.classList.add("today");
-
-    const num = document.createElement("div");
-    num.className = "cal-day-num";
-    num.textContent = day;
-    cell.appendChild(num);
-
-    if (!isOther) {
-      const bookings = getBookings(dateStr);
-      if (bookings.length > 0) {
-        cell.classList.add("has-bookings");
-        const dots = document.createElement("div");
-        dots.className = "cal-month-dots";
-        bookings.slice(0, 3).forEach(b => {
-          const dot = document.createElement("span");
-          dot.className = `cal-dot cal-dot-${b.stato}`;
-          dots.appendChild(dot);
-        });
-        if (bookings.length > 3) {
-          const more = document.createElement("span");
-          more.className = "cal-dot-more";
-          more.textContent = `+${bookings.length - 3}`;
-          dots.appendChild(more);
-        }
-        cell.appendChild(dots);
+    for (let d = lunedi(primo); d <= ultimo || d.getDay() !== 1; d = piu(d, 1)) {
+      const giorno = d;
+      if (d.getMonth() !== primo.getMonth()) {
+        griglia.append(el("div", "cal-casella is-fuori", el("span", "cal-num", String(d.getDate()))));
+        continue;
       }
-      cell.addEventListener("click", () => showDayModal(date, getBookings(dateStr)));
+      const lista = visibili(d);
+      const casella = el("button", "cal-casella", el("span", "cal-num", String(d.getDate())));
+      casella.type = "button";
+      casella.setAttribute("aria-label", `${etichetta("giorno", d)}, ${lista.length ? quante(lista.length) : "nessuna prenotazione"}`);
+      if (iso(d) === oggi) { casella.classList.add("is-oggi"); casella.setAttribute("aria-current", "date"); }
+      const mostra = lista.length > 3 ? 2 : 3;
+      const righe = el("span", "cal-righe", ...lista.slice(0, mostra).map((p) =>
+        el("span", `cal-riga st-${p.stato}`, el("b", "", ora(p.ora_inizio)), el("span", "", chi(p)))));
+      if (lista.length > mostra) righe.append(el("span", "cal-altre", `+${lista.length - mostra} altre`));
+      casella.append(righe);
+      casella.addEventListener("click", () => apriDettaglio(giorno, visibili(giorno)));
+      griglia.append(casella);
     }
-
-    return cell;
+    return griglia;
   }
 
-  // ============= WEEK VIEW (Teams-style grid) =============
-  function renderWeek(container) {
-    const mon    = getMonday(state.currentDate);
-    const today  = new Date();
-    const calStart = START_HOUR * 60;
-    const calEnd   = END_HOUR   * 60;
-    const totalMin = calEnd - calStart;
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "cal-week-wrapper";
-
-    // ---- Time axis ----
-    const timeAxis = document.createElement("div");
-    timeAxis.className = "cal-week-timeaxis";
-    for (let h = START_HOUR; h <= END_HOUR; h++) {
-      const lbl = document.createElement("div");
-      lbl.className = "cal-week-timelabel";
-      lbl.textContent = `${String(h).padStart(2,"0")}:00`;
-      timeAxis.appendChild(lbl);
-    }
-
-    // ---- Columns wrapper ----
-    const colsWrapper = document.createElement("div");
-    colsWrapper.className = "cal-week-cols";
-
-    // ---- Grid lines overlay ----
-    const gridLines = document.createElement("div");
-    gridLines.className = "cal-week-gridlines";
-    for (let h = START_HOUR; h < END_HOUR; h++) {
-      const ln = document.createElement("div");
-      ln.className = "cal-week-hourline";
-      gridLines.appendChild(ln);
-    }
-    colsWrapper.appendChild(gridLines);
-
-    // ---- Headers bar ----
-    const headersBar = document.createElement("div");
-    headersBar.className = "cal-week-headers";
-    const headerSpacer = document.createElement("div");
-    headerSpacer.className = "cal-week-header-spacer";
-    headersBar.appendChild(headerSpacer);
-
-    // ---- Day columns ----
-    for (let i = 0; i < 7; i++) {
-      const day = new Date(mon);
-      day.setDate(mon.getDate() + i);
-      const dateStr = isoDate(day);
-      const isToday  = day.toDateString() === today.toDateString();
-
-      // Header
-      const hdr = document.createElement("div");
-      hdr.className = "cal-week-col-header" + (isToday ? " today" : "");
-      hdr.innerHTML = `<span class="cal-week-dayname">${DAYS_SHORT[WEEK_ORDER[i]]}</span><span class="cal-week-daynum${isToday ? " today-num" : ""}">${day.getDate()}</span>`;
-      headersBar.appendChild(hdr);
-
-      // Column
-      const col = document.createElement("div");
-      col.className = "cal-week-col";
-      col.style.height = `${totalMin}px`;
-
-      // Bookings in column
-      getBookings(dateStr).forEach(b => {
-        const startM = parseTime(b.ora_inizio) - calStart;
-        const endM   = parseTime(b.ora_fine)   - calStart;
-        const top    = Math.max(startM, 0);
-        const height = Math.max(endM - startM, 20);
-
-        const slot = document.createElement("div");
-        slot.className = `cal-week-slot cal-slot-${b.stato}`;
-        slot.style.top    = `${top}px`;
-        slot.style.height = `${height}px`;
-        slot.innerHTML = `
-          <div class="cal-slot-title">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</div>
-          <div class="cal-slot-time">${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</div>
-          ${b.utente_nome ? `<div class="cal-slot-user">${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</div>` : ""}
-        `;
-        slot.addEventListener("click", () => showBookingModal(b));
-        col.appendChild(slot);
-      });
-
-      // Current time indicator
-      if (isToday) {
-        const now = new Date();
-        const nowMin = now.getHours() * 60 + now.getMinutes() - calStart;
-        if (nowMin >= 0 && nowMin <= totalMin) {
-          const indicator = document.createElement("div");
-          indicator.className = "cal-week-now";
-          indicator.style.top = `${nowMin}px`;
-          col.appendChild(indicator);
-        }
-      }
-
-      colsWrapper.appendChild(col);
-    }
-
-    // Assemble
-    const innerRow = document.createElement("div");
-    innerRow.className = "cal-week-inner";
-    innerRow.appendChild(timeAxis);
-    innerRow.appendChild(colsWrapper);
-
-    wrapper.appendChild(headersBar);
-    wrapper.appendChild(innerRow);
-    container.appendChild(wrapper);
-
-    // Scroll to 08:00
-    requestAnimationFrame(() => {
-      const scrollTarget = (8 - START_HOUR) * 60 - 30;
-      innerRow.scrollTop = Math.max(scrollTarget, 0);
-    });
-  }
-
-  // ============= DAY VIEW =============
-  function renderDay(container) {
-    const d      = state.currentDate;
-    const dateStr = isoDate(d);
-    const bookings = getBookings(dateStr);
-    const calStart = START_HOUR * 60;
-    const calEnd   = END_HOUR   * 60;
-    const totalMin = calEnd - calStart;
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "cal-day-wrapper";
-
-    // ---- Header del giorno ----
-    const dayHeader = document.createElement("div");
-    dayHeader.className = "cal-day-header";
-    dayHeader.innerHTML = `
-      <span class="cal-day-name">${DAYS_LONG[d.getDay()]}</span>
-      <span class="cal-day-date">${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</span>
-      <span class="cal-day-count">${bookings.length} prenotazion${bookings.length === 1 ? "e" : "i"}</span>
-    `;
-    wrapper.appendChild(dayHeader);
-
-    // ---- Timeline ----
-    const timeline = document.createElement("div");
-    timeline.className = "cal-day-timeline";
-
-    const timeAxis = document.createElement("div");
-    timeAxis.className = "cal-day-timeaxis";
-    for (let h = START_HOUR; h <= END_HOUR; h++) {
-      const lbl = document.createElement("div");
-      lbl.className = "cal-day-timelabel";
-      lbl.textContent = `${String(h).padStart(2,"0")}:00`;
-      timeAxis.appendChild(lbl);
-    }
-
-    const eventsCol = document.createElement("div");
-    eventsCol.className = "cal-day-events";
-    eventsCol.style.height = `${totalMin}px`;
-
-    // Grid lines
-    for (let h = START_HOUR; h < END_HOUR; h++) {
-      const ln = document.createElement("div");
-      ln.className = "cal-day-hourline";
-      ln.style.top = `${(h - START_HOUR) * 60}px`;
-      eventsCol.appendChild(ln);
-    }
-
-    // Current time
-    const now = new Date();
-    if (isoDate(now) === dateStr) {
-      const nowMin = now.getHours() * 60 + now.getMinutes() - calStart;
-      if (nowMin >= 0 && nowMin <= totalMin) {
-        const indicator = document.createElement("div");
-        indicator.className = "cal-day-now";
-        indicator.style.top = `${nowMin}px`;
-        eventsCol.appendChild(indicator);
-      }
-    }
-
-    if (bookings.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "cal-day-empty";
-      empty.innerHTML = `<i class="bi bi-calendar-x"></i><p>Nessuna prenotazione per oggi</p>`;
-      eventsCol.appendChild(empty);
-    } else {
-      bookings.forEach(b => {
-        const startM = parseTime(b.ora_inizio) - calStart;
-        const endM   = parseTime(b.ora_fine)   - calStart;
-        const top    = Math.max(startM, 0);
-        const height = Math.max(endM - startM, 30);
-
-        const slot = document.createElement("div");
-        slot.className = `cal-day-slot cal-slot-${b.stato}`;
-        slot.style.top    = `${top}px`;
-        slot.style.height = `${height}px`;
-        slot.innerHTML = `
-          <div class="cal-day-slot-header">
-            <span class="cal-day-slot-campo">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</span>
-            <span class="cal-day-slot-status cal-slot-${escHtml(b.stato)}">${STATUS_LABEL[b.stato] || escHtml(b.stato)}</span>
-          </div>
-          <div class="cal-day-slot-time"><i class="bi bi-clock"></i> ${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</div>
-          ${b.utente_nome ? `<div class="cal-day-slot-user"><i class="bi bi-person"></i> ${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</div>` : ""}
-          ${b.squadra_nome ? `<div class="cal-day-slot-user"><i class="bi bi-people"></i> ${escHtml(b.squadra_nome)}</div>` : ""}
-          ${b.tipo_attivita ? `<div class="cal-day-slot-user"><i class="bi bi-tag"></i> ${escHtml(b.tipo_attivita)}</div>` : ""}
-        `;
-        slot.addEventListener("click", () => showBookingModal(b));
-        eventsCol.appendChild(slot);
-      });
-    }
-
-    timeline.appendChild(timeAxis);
-    timeline.appendChild(eventsCol);
-    wrapper.appendChild(timeline);
-    container.appendChild(wrapper);
-
-    // Scroll to 08:00
-    requestAnimationFrame(() => {
-      timeline.scrollTop = Math.max((8 - START_HOUR) * 60 - 30, 0);
-    });
-  }
-
-  // ============= MODALS =============
-  function showDayModal(date, bookings) {
-    const modal = document.getElementById("dayModal");
-    const title = document.getElementById("modalTitle");
-    const body  = document.getElementById("modalBody");
-    if (!modal || !title || !body) return;
-
-    title.textContent = `${DAYS_LONG[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
-    body.innerHTML    = bookings.length === 0
-      ? `<div class="empty-state"><i class="bi bi-calendar-x"></i><p>Nessuna prenotazione per questo giorno</p></div>`
-      : bookings.map(b => buildBookingCard(b)).join("");
-
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-  }
-
-  function showBookingModal(b) {
-    const modal = document.getElementById("dayModal");
-    const title = document.getElementById("modalTitle");
-    const body  = document.getElementById("modalBody");
-    if (!modal || !title || !body) return;
-
-    title.innerHTML = `<i class="bi bi-calendar-check me-2"></i>Dettaglio Prenotazione`;
-    body.innerHTML  = buildBookingCard(b);
-
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-  }
-
-  function buildBookingCard(b) {
-    return `
-      <div class="booking-card ${escHtml(b.stato)}">
-        <div class="booking-header">
-          <div class="booking-campo">${escHtml(b.campo_nome) || "Campo " + b.campo_id}</div>
-          <span class="booking-status ${escHtml(b.stato)}">${STATUS_LABEL[b.stato] || escHtml(b.stato)}</span>
-        </div>
-        <div class="booking-details">
-          <div class="booking-detail"><i class="bi bi-clock"></i><span>${(b.ora_inizio||"").slice(0,5)} – ${(b.ora_fine||"").slice(0,5)}</span></div>
-          ${b.utente_nome ? `<div class="booking-detail"><i class="bi bi-person"></i><span>${escHtml(b.utente_nome)} ${escHtml(b.utente_cognome)||""}</span></div>` : ""}
-          ${b.squadra_nome ? `<div class="booking-detail"><i class="bi bi-people"></i><span>${escHtml(b.squadra_nome)}</span></div>` : ""}
-          ${b.tipo_attivita ? `<div class="booking-detail"><i class="bi bi-tag"></i><span>${escHtml(b.tipo_attivita)}</span></div>` : ""}
-          ${b.note ? `<div class="booking-detail"><i class="bi bi-chat-left-text"></i><span>${escHtml(b.note)}</span></div>` : ""}
-        </div>
-      </div>`;
-  }
-
-  function closeModal() {
-    const modal = document.getElementById("dayModal");
-    if (modal) { modal.style.display = "none"; document.body.style.overflow = ""; }
-  }
-
-  // ============= EXPORT =============
-
-  // Internal state for export period navigation
-  const exportState = {
-    type: "mensile",          // mensile | settimanale | giornaliero | custom
-    ref: new Date(),          // reference date
-  };
-
-  function getExportDates() {
-    const d = new Date(exportState.ref);
-    if (exportState.type === "mensile") {
-      const first = new Date(d.getFullYear(), d.getMonth(), 1);
-      const last  = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-      return { start: isoDate(first), end: isoDate(last) };
-    }
-    if (exportState.type === "settimanale") {
-      const mon = getMonday(d);
-      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-      return { start: isoDate(mon), end: isoDate(sun) };
-    }
-    if (exportState.type === "giornaliero") {
-      return { start: isoDate(d), end: isoDate(d) };
-    }
-    // custom: letti dai campi input
-    return {
-      start: document.getElementById("dataInizio")?.value || isoDate(d),
-      end:   document.getElementById("dataFine")?.value   || isoDate(d),
+  // ---------- Vista a orari (settimana e giorno) ----------
+  /** Affianca le prenotazioni che si sovrappongono nella stessa colonna. */
+  function corsie(lista) {
+    const esito = [];
+    let gruppo = [];
+    let fine = 0;
+    const chiudi = () => {
+      const quanteCorsie = Math.max(0, ...gruppo.map((g) => g.corsia + 1));
+      gruppo.forEach((g) => esito.push({ ...g, quanteCorsie }));
+      gruppo = [];
     };
-  }
-
-  function updateExportLabels() {
-    const d = new Date(exportState.ref);
-    const { start, end } = getExportDates();
-
-    // Mese label
-    const meseEl = document.getElementById("meseLabel");
-    if (meseEl) meseEl.textContent = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-
-    // Settimana label
-    const settEl = document.getElementById("settLabel");
-    if (settEl) {
-      const mon = getMonday(d);
-      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-      settEl.textContent = `${mon.getDate()} – ${sun.getDate()} ${MONTHS[sun.getMonth()]} ${sun.getFullYear()}`;
-    }
-
-    // Giorno label
-    const giornoEl = document.getElementById("giornoLabel");
-    if (giornoEl) {
-      giornoEl.textContent = `${DAYS_LONG[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    }
-
-    // Summary
-    const summaryEl = document.getElementById("exportSummaryText");
-    if (summaryEl) {
-      const labels = { mensile: "Mensile", settimanale: "Settimanale", giornaliero: "Giornaliero", custom: "Personalizzato" };
-      const fmtDate = (s) => new Date(s + "T00:00:00").toLocaleDateString("it-IT");
-      const periodStr = start === end ? fmtDate(start) : `${fmtDate(start)} → ${fmtDate(end)}`;
-      summaryEl.textContent = `${labels[exportState.type]}: ${periodStr}`;
-    }
-  }
-
-  function showExportPeriodUI() {
-    const ids = ["periodMensile","periodSettimanale","periodGiornaliero","periodCustom"];
-    const map = { mensile:"periodMensile", settimanale:"periodSettimanale", giornaliero:"periodGiornaliero", custom:"periodCustom" };
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "none";
+    [...lista].sort((a, b) => ore(a.ora_inizio) - ore(b.ora_inizio)).forEach((p) => {
+      if (ore(p.ora_inizio) >= fine) chiudi();
+      const occupate = new Set(gruppo.filter((g) => ore(g.p.ora_fine) > ore(p.ora_inizio)).map((g) => g.corsia));
+      let corsia = 0;
+      while (occupate.has(corsia)) corsia++;
+      gruppo.push({ p, corsia });
+      fine = Math.max(fine, ore(p.ora_fine));
     });
-    const active = document.getElementById(map[exportState.type]);
-    if (active) active.style.display = "block";
+    chiudi();
+    return esito;
   }
 
-  function openExportModal() {
-    // Sync ref with current calendar date
-    exportState.ref  = new Date(state.currentDate);
-    exportState.type = state.view === "day" ? "giornaliero" : state.view === "week" ? "settimanale" : "mensile";
+  function orari(colonne) {
+    const tutte = colonne.flatMap((c) => c.lista);
+    const da = Math.min(8, ...tutte.map((p) => Math.floor(ore(p.ora_inizio))));
+    const a = Math.max(23, ...tutte.map((p) => Math.ceil(ore(p.ora_fine))));
+    const griglia = el("div", "cal-orari");
+    griglia.style.setProperty("--colonne", colonne.length);
+    griglia.style.setProperty("--ore", a - da);
 
-    const exportModal = document.getElementById("exportModal");
-    if (!exportModal) return;
-
-    // Sync active button
-    document.querySelectorAll(".export-type-btn").forEach(b => {
-      b.classList.toggle("active", b.getAttribute("data-type") === exportState.type);
+    griglia.append(el("div", "cal-angolo"));
+    colonne.forEach((c) => {
+      const testa = el(c.apri ? "button" : "div", `cal-testa${c.oggi ? " is-oggi" : ""}`, el("span", "", c.nome), c.numero ? el("strong", "", c.numero) : null);
+      if (c.apri) { testa.type = "button"; testa.title = "Apri la giornata"; testa.addEventListener("click", c.apri); }
+      griglia.append(testa);
     });
+    const asse = el("div", "cal-asse");
+    for (let h = da; h < a; h++) asse.append(el("span", "", `${String(h).padStart(2, "0")}:00`));
+    griglia.append(asse);
 
-    showExportPeriodUI();
-    updateExportLabels();
-
-    exportModal.style.display = "flex";
-    document.body.style.overflow = "hidden";
+    const adesso = new Date();
+    const oraAdesso = adesso.getHours() + adesso.getMinutes() / 60;
+    colonne.forEach((c) => {
+      const colonna = el("div", `cal-colonna${c.oggi ? " is-oggi" : ""}`);
+      corsie(c.lista).forEach(({ p, corsia, quanteCorsie }) => {
+        const stretto = quanteCorsie > 1;
+        const blocco = el("button", `cal-blocco st-${p.stato}`,
+          el("b", "", stretto ? ora(p.ora_inizio) : `${ora(p.ora_inizio)} – ${ora(p.ora_fine)}`), el("span", "", chi(p)),
+          el("small", "", stretto ? c.sotto(p)?.replace(/^campo\s+/i, "") : c.sotto(p)));
+        blocco.type = "button";
+        blocco.style.setProperty("--da", ore(p.ora_inizio) - da);
+        blocco.style.setProperty("--durata", Math.max(ore(p.ora_fine) - ore(p.ora_inizio), 0.5));
+        blocco.style.left = `${(corsia / quanteCorsie) * 100}%`;
+        blocco.style.width = `${100 / quanteCorsie}%`;
+        blocco.setAttribute("aria-label", `${STATO[p.stato] || p.stato}, ${ora(p.ora_inizio)} – ${ora(p.ora_fine)}, ${chi(p)}, ${p.campo || ""}`);
+        blocco.addEventListener("click", () => apriDettaglio(daIso(p.data), [p]));
+        colonna.append(blocco);
+      });
+      if (c.oggi && oraAdesso >= da && oraAdesso <= a) {
+        const linea = el("div", "cal-adesso");
+        linea.style.setProperty("--da", oraAdesso - da);
+        colonna.append(linea);
+      }
+      griglia.append(colonna);
+    });
+    return el("div", "cal-scorri", griglia);
   }
 
-  async function handleExportSubmit(e) {
+  const vuoto = (testo) => el("p", "cal-vuoto", icona("calendar2-check"), testo);
+
+  function settimana() {
+    const inizio = lunedi(stato.data);
+    const oggi = iso(new Date());
+    const giorni = GIORNI.map((_, i) => piu(inizio, i));
+    if (telefono.matches) {
+      const agenda = giorni.filter((d) => visibili(d).length).map((d) => el("section", "cal-agenda", el("h3", "", etichetta("giorno", d)), ...visibili(d).map(scheda)));
+      return agenda.length ? el("div", "", ...agenda) : vuoto("Nessuna prenotazione in questa settimana.");
+    }
+    return orari(giorni.map((d) => ({
+      nome: nomeGiorno(d).slice(0, 3), numero: String(d.getDate()), oggi: iso(d) === oggi, lista: visibili(d), sotto: (p) => p.campo,
+      apri: () => { stato.data = d; cambiaVista("giorno"); },
+    })));
+  }
+
+  /** Giorno: una colonna per campo. */
+  function giorno() {
+    const lista = visibili(stato.data);
+    const campi = new Map([...$("filtroCampo").options].filter((o) => o.value && (!stato.campo || o.value === stato.campo)).map((o) => [o.value, o.textContent]));
+    lista.forEach((p) => campi.set(String(p.campo_id), p.campo || "Campo eliminato"));
+    if (!campi.size) return vuoto("Nessuna prenotazione in questo giorno.");
+    const oggi = iso(stato.data) === iso(new Date());
+    return orari([...campi].map(([id, nome]) => ({ nome, oggi, lista: lista.filter((p) => String(p.campo_id) === id), sotto: (p) => p.attivita || STATO[p.stato] })));
+  }
+
+  // ---------- Dettaglio ----------
+  function scheda(p) {
+    const riga = (nome, valore) => (valore ? el("li", "", icona(nome), valore) : null);
+    const tel = p.telefono ? el("a", "", p.telefono) : null;
+    if (tel) tel.href = `tel:${p.telefono.replace(/[^+\d]/g, "")}`;
+    return el("article", `cal-scheda st-${p.stato}`,
+      el("div", "cal-scheda-testa", el("strong", "", `${ora(p.ora_inizio)} – ${ora(p.ora_fine)}`), el("span", "cal-pillola", STATO[p.stato] || p.stato)),
+      el("h3", "", p.campo || "Campo eliminato"),
+      el("ul", "", riga("person", p.utente), riga("people", p.squadra), riga("tag", p.attivita), riga("telephone", tel), riga("chat-left-text", p.note)));
+  }
+
+  function apriDettaglio(d, lista) {
+    $("dettaglioTitolo").textContent = etichetta("giorno", d);
+    $("dettaglioCorpo").replaceChildren(...(lista.length ? lista.map(scheda) : [vuoto("Nessuna prenotazione.")]));
+    $("apriGiorno").hidden = stato.vista === "giorno";
+    $("apriGiorno").onclick = () => { $("dettaglio").close(); stato.data = d; cambiaVista("giorno"); };
+    $("dettaglio").showModal();
+  }
+
+  // ---------- Disegno ----------
+  function disegna(verso = 0) {
+    $("periodo").textContent = etichetta(stato.vista, stato.data);
+    const tutte = nelPeriodo(limiti(stato.vista, stato.data));
+    $("stati").replaceChildren(...["", ...Object.keys(STATI)].map((s) => {
+      const n = s ? tutte.filter((p) => p.stato === s).length : tutte.length;
+      const bottone = el("button", `cal-stato${s ? ` st-${s}` : ""}`, s ? STATI[s] : "Tutte", el("b", "", String(n)));
+      bottone.type = "button";
+      bottone.dataset.stato = s;
+      bottone.setAttribute("aria-pressed", String(stato.filtro === s));
+      return bottone;
+    }));
+    document.querySelectorAll("[data-vista]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === stato.vista)));
+    const nuova = { mese, settimana, giorno }[stato.vista]();
+    nuova.style.setProperty("--verso", verso);
+    nuova.classList.add("cal-entra");
+    $("vista").replaceChildren(nuova);
+  }
+  function cambiaVista(vista) { stato.vista = vista; disegna(); }
+  function vai(verso) { stato.data = sposta(stato.vista, stato.data, verso); disegna(verso); }
+
+  document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => cambiaVista(b.dataset.vista)));
+  document.querySelectorAll("[data-sposta]").forEach((b) => b.addEventListener("click", () => vai(Number(b.dataset.sposta))));
+  $("vaiOggi").addEventListener("click", () => { stato.data = new Date(); disegna(); });
+  $("filtroCampo").addEventListener("change", (e) => { stato.campo = e.target.value; disegna(); });
+  $("stati").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-stato]");
+    if (!b) return;
+    stato.filtro = b.dataset.stato === stato.filtro ? "" : b.dataset.stato;
+    disegna();
+    $("stati").querySelector(`[data-stato="${stato.filtro}"]`).focus();
+  });
+  telefono.addEventListener("change", () => disegna());
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]") || e.target.closest("input, select, textarea")) return;
+    if (e.key === "ArrowLeft") vai(-1);
+    if (e.key === "ArrowRight") vai(1);
+  });
+  document.querySelectorAll(".cal-dialog").forEach((dialogo) => {
+    dialogo.addEventListener("click", (e) => { if (e.target === dialogo || e.target.closest("[data-chiudi]")) dialogo.close(); });
+  });
+
+  // ---------- Report Excel ----------
+  const modulo = $("reportForm");
+  const report = { data: new Date() };
+  Object.entries(STATI).forEach(([valore, nome]) => modulo.stato.add(new Option(nome, valore)));
+
+  function periodoReport() {
+    const tipo = modulo.tipo.value;
+    return tipo === "date" ? [modulo.dataInizio.value, modulo.dataFine.value] : limiti(tipo, report.data).map(iso);
+  }
+  function aggiornaReport() {
+    const tipo = modulo.tipo.value;
+    $("reportDate").hidden = tipo !== "date";
+    $("reportScorri").hidden = tipo === "date";
+    modulo.dataInizio.required = modulo.dataFine.required = tipo === "date";
+    if (tipo !== "date") {
+      $("reportPeriodo").textContent = etichetta(tipo, report.data);
+      [modulo.dataInizio.value, modulo.dataFine.value] = periodoReport();
+    }
+    modulo.dataFine.min = modulo.dataInizio.value;
+    const [da, a] = periodoReport();
+    const n = prenotazioni.filter((p) => p.data >= da && p.data <= a && (!modulo.campo.value || String(p.campo_id) === modulo.campo.value) && (!modulo.stato.value || p.stato === modulo.stato.value)).length;
+    $("reportConteggio").textContent = quante(n);
+    $("reportErrore").hidden = true;
+  }
+
+  $("apriReport").addEventListener("click", () => {
+    report.data = new Date(stato.data);
+    modulo.tipo.value = stato.vista;
+    modulo.campo.value = stato.campo;
+    modulo.stato.value = stato.filtro;
+    modulo.documenti.checked = false;
+    aggiornaReport();
+    $("report").showModal();
+  });
+  modulo.addEventListener("change", aggiornaReport);
+  modulo.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-report-sposta]");
+    if (!b) return;
+    report.data = sposta(modulo.tipo.value, report.data, Number(b.dataset.reportSposta));
+    aggiornaReport();
+  });
+  modulo.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const { start: dataInizio, end: dataFine } = getExportDates();
-    const campo = document.getElementById("campoExport").value;
-    const stato = document.getElementById("statoExport").value;
-    if (!dataInizio || !dataFine) { alert("Periodo non valido"); return; }
-    if (new Date(dataInizio) > new Date(dataFine)) { alert("La data di inizio deve essere precedente alla data di fine"); return; }
-    const btn = document.getElementById("exportSubmitBtn");
-    const orig = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Generazione in corso...';
+    const [dataInizio, dataFine] = periodoReport();
+    const parametri = new URLSearchParams({ dataInizio, dataFine });
+    ["campo", "stato"].forEach((c) => modulo[c].value && parametri.set(c, modulo[c].value));
+    if (modulo.documenti.checked) parametri.set("documenti", "1");
+    const bottone = $("reportScarica");
+    bottone.disabled = true;
     try {
-      const params = new URLSearchParams({ dataInizio, dataFine });
-      if (campo) params.append("campo", campo);
-      if (stato) params.append("stato", stato);
-      const res = await fetch(`/prenotazione/export-report?${params}`);
-      if (!res.ok) throw new Error("Errore durante la generazione del report");
-      const blob = await res.blob();
-      const url  = window.URL.createObjectURL(blob);
-      const a    = document.createElement("a");
-      const typeSuffix = { mensile:"Mensile", settimanale:"Settimanale", giornaliero:"Giornaliero", custom:"Custom" }[exportState.type] || "";
-      a.href = url;
-      a.download = `Report_Prenotazioni_${typeSuffix}_${dataInizio}${dataInizio !== dataFine ? "_" + dataFine : ""}.xlsx`;
-      document.body.appendChild(a); a.click();
-      window.URL.revokeObjectURL(url); document.body.removeChild(a);
-      document.getElementById("exportModal").style.display = "none";
-      document.body.style.overflow = "";
-    } catch (err) {
-      alert("Errore: " + err.message);
+      const risposta = await fetch(`/prenotazione/export-report?${parametri}`, { headers: { Accept: "application/json" } });
+      if (!risposta.ok) throw new Error((await risposta.json().catch(() => ({}))).error || "Non è stato possibile creare il report. Riprova.");
+      const url = URL.createObjectURL(await risposta.blob());
+      const link = el("a");
+      link.href = url;
+      link.download = `Report_Prenotazioni_${dataInizio}${dataInizio === dataFine ? "" : `_${dataFine}`}.xlsx`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $("report").close();
+    } catch (errore) {
+      $("reportErrore").textContent = errore.message;
+      $("reportErrore").hidden = false;
     } finally {
-      btn.disabled = false; btn.innerHTML = orig;
+      bottone.disabled = false;
     }
-  }
+  });
 
-
-  // ============= INIT =============
-  function init() {
-    state.prenotazioni = window.prenotazioniData || [];
-    state.campi        = window.campiData        || [];
-
-    // View switcher buttons
-    document.querySelectorAll(".cal-view-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.view = btn.getAttribute("data-view");
-        document.querySelectorAll(".cal-view-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        render();
-      });
-    });
-
-    // Navigation
-    const prev = document.getElementById("prevPeriod");
-    const next = document.getElementById("nextPeriod");
-    if (prev) prev.addEventListener("click", () => navigate(-1));
-    if (next) next.addEventListener("click", () => navigate(+1));
-
-    // Today
-    const todayBtn = document.getElementById("todayBtn");
-    if (todayBtn) todayBtn.addEventListener("click", () => {
-      state.currentDate = new Date();
-      render();
-    });
-
-    // Filters
-    const cf = document.getElementById("campoFilter");
-    const sf = document.getElementById("statoFilter");
-    if (cf) cf.addEventListener("change", e => { state.filters.campo = e.target.value; render(); });
-    if (sf) sf.addEventListener("change", e => { state.filters.stato = e.target.value; render(); });
-
-    // Modal close
-    const closeBtn   = document.getElementById("closeModal");
-    const dayModal   = document.getElementById("dayModal");
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    if (dayModal)  dayModal.addEventListener("click", e => { if (e.target === dayModal) closeModal(); });
-
-    // Export modal — type selector buttons
-    document.querySelectorAll(".export-type-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        exportState.type = btn.getAttribute("data-type");
-        document.querySelectorAll(".export-type-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        showExportPeriodUI();
-        updateExportLabels();
-      });
-    });
-
-    // Export modal — period navigation
-    [
-      { prevId:"prevMese",   nextId:"nextMese",   step:(d,dir)=>d.setMonth(d.getMonth()+dir) },
-      { prevId:"prevSett",   nextId:"nextSett",   step:(d,dir)=>d.setDate(d.getDate()+dir*7) },
-      { prevId:"prevGiorno", nextId:"nextGiorno", step:(d,dir)=>d.setDate(d.getDate()+dir) },
-    ].forEach(({ prevId, nextId, step }) => {
-      const p = document.getElementById(prevId);
-      const n = document.getElementById(nextId);
-      if (p) p.addEventListener("click", () => { step(exportState.ref, -1); updateExportLabels(); });
-      if (n) n.addEventListener("click", () => { step(exportState.ref, +1); updateExportLabels(); });
-    });
-
-    // Custom date fields → update summary live
-    ["dataInizio","dataFine"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("change", updateExportLabels);
-    });
-
-    // Export open/close
-    const exportBtn   = document.getElementById("exportReportBtn");
-    const closeExport = document.getElementById("closeExportModal");
-    const exportModal = document.getElementById("exportModal");
-    const exportForm  = document.getElementById("exportForm");
-    if (exportBtn)   exportBtn.addEventListener("click", openExportModal);
-    if (closeExport) closeExport.addEventListener("click", () => { exportModal.style.display = "none"; document.body.style.overflow = ""; });
-    if (exportModal) exportModal.addEventListener("click", e => { if (e.target === exportModal) { exportModal.style.display = "none"; document.body.style.overflow = ""; }});
-    if (exportForm)  exportForm.addEventListener("submit", handleExportSubmit);
-
-
-    // Keyboard
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeModal();
-      if (e.key === "ArrowLeft")  navigate(-1);
-      if (e.key === "ArrowRight") navigate(+1);
-    });
-
-    render();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  disegna();
 })();

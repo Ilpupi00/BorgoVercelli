@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prenota <%= campo.nome %> - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
+    <%- include('../../shared/views/partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=4">
+    <% if (utente && !utente.admin) { %><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap" id="page">
+        <header class="ui-page-head">
+            <a class="pb-indietro" href="/prenotazione"><i class="bi bi-chevron-left" aria-hidden="true"></i>Tutti i campi</a>
+            <h1><%= campo.nome %></h1>
+            <p>Scegli quando giocare. Servono almeno 2 ore di anticipo.</p>
+        </header>
+
+        <form class="pb" id="prenota" novalidate data-campo="<%= campo.id %>" data-oggi="<%= oggi %>" data-telefono-asd="<%= asd.telefono %>">
+            <div class="pb-passi">
+                <fieldset class="pb-passo">
+                    <legend>Giorno</legend>
+                    <div class="pb-giorni" id="giorni"></div>
+                    <label class="pb-altra" for="data">Un'altra data <input type="date" class="form-control" id="data" min="<%= oggi %>"></label>
+                </fieldset>
+
+                <fieldset class="pb-passo">
+                    <legend>Orario</legend>
+                    <div id="orari" class="pb-orari" aria-live="polite"></div>
+                    <div class="pb-libero" id="libero">
+                        <button type="button" class="pb-link" id="apriLibero" aria-expanded="false" aria-controls="liberoCampi">Preferisco un altro orario</button>
+                        <div class="pb-due" id="liberoCampi" hidden>
+                            <label for="dalle">Dalle <input type="time" class="form-control" id="dalle"></label>
+                            <label for="alle">Alle <input type="time" class="form-control" id="alle"></label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <% if (utente) { %>
+                <fieldset class="pb-passo">
+                    <legend>I tuoi dati</legend>
+                    <label for="telefono">Telefono</label>
+                    <input type="tel" class="form-control" id="telefono" autocomplete="tel" inputmode="tel" value="<%= utente.telefono %>" placeholder="+39 333 1234567" aria-describedby="telefonoAiuto">
+                    <p class="pb-aiuto" id="telefonoAiuto">Lo usiamo solo per avvisarti sulla prenotazione.</p>
+                    <label for="note">Note <span class="pb-facoltativo">facoltative</span></label>
+                    <textarea class="form-control" id="note" rows="3" maxlength="500"></textarea>
+                    <details class="pb-documento">
+                        <summary>Aggiungi un documento <span class="pb-facoltativo">facoltativo</span></summary>
+                        <p class="pb-aiuto">Serve solo a identificare chi usa il campo: vedi l'<a href="/privacy" target="_blank" rel="noopener">informativa privacy</a>.</p>
+                        <div class="pb-due">
+                            <label for="tipoDocumento">Tipo
+                                <select class="form-select" id="tipoDocumento">
+                                    <option value="">Nessuno</option>
+                                    <option value="CF">Codice fiscale</option>
+                                    <option value="ID">Carta d'identità, patente o passaporto</option>
+                                </select>
+                            </label>
+                            <label for="documento" id="documentoCampo" hidden>Numero <input type="text" class="form-control text-uppercase" id="documento" maxlength="50" autocomplete="off"></label>
+                        </div>
+                    </details>
+                </fieldset>
+                <% } %>
+            </div>
+
+            <aside class="pb-riepilogo" aria-labelledby="riepilogoTitolo">
+                <%- include('partials/campo-foto', { campo }) %>
+                <div class="pb-riepilogo-corpo">
+                    <h2 id="riepilogoTitolo">La tua prenotazione</h2>
+                    <dl>
+                        <div><dt>Campo</dt><dd><%= campo.nome %></dd></div>
+                        <div><dt>Giorno</dt><dd id="rGiorno">Da scegliere</dd></div>
+                        <div><dt>Orario</dt><dd id="rOrario">Da scegliere</dd></div>
+                    </dl>
+                    <% if (utente) { %>
+                        <% if (!utente.admin) { %><div id="captcha" data-sitekey="<%= turnstileSiteKey %>"></div><% } %>
+                        <p class="pb-errore" id="errore" role="alert" hidden></p>
+                        <button type="submit" class="btn btn-primary btn-lg" id="conferma"><%= utente.admin ? 'Aggiungi al carrello' : 'Prenota' %></button>
+                        <p class="pb-aiuto"><%= utente.admin ? 'Nel carrello puoi metterne più di una e confermarle insieme.' : 'Ti mandiamo un\'email: la prenotazione vale quando la confermi da lì.' %></p>
+                    <% } else { %>
+                        <a class="btn btn-primary btn-lg" id="accedi" href="/login">Accedi per prenotare</a>
+                        <p class="pb-aiuto">Dopo l'accesso torni qui. Non hai un account? <a href="/registrazione">Registrati</a></p>
+                    <% } %>
+                    <%- include('partials/campo-servizi', { campo }) %>
+                </div>
+            </aside>
+        </form>
+
+        <section class="pb-fatto" id="fatto" tabindex="-1" hidden>
+            <i class="bi bi-envelope-check" aria-hidden="true"></i>
+            <h2>Controlla la tua email</h2>
+            <p id="fattoTesto"></p>
+            <p>Apri il link che ti abbiamo mandato entro 24 ore per confermare. Se non lo vedi, guarda nello spam.</p>
+            <div>
+                <a class="btn btn-primary" href="/users/mie-prenotazioni">Le mie prenotazioni</a>
+                <a class="btn btn-outline-secondary" href="/prenotazione">Prenota ancora</a>
+            </div>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+    <script type="application/json" id="nomiCampi"><%- JSON.stringify(utente && utente.admin ? nomiCampi : null).replace(/</g, '\\u003c') %></script>
+    <script type="module" src="/assets/scripts/prenota.js?v=1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
+</body>
+</html>

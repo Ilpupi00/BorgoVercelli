@@ -51,6 +51,24 @@ describe("DAO: Prenotazioni (dao-prenotazione.js)", () => {
         });
     });
 
+    it("getDisponibilitaCampo non considera occupate le prenotazioni annullate", async () => {
+        db.all.mockImplementation((sql, params, cb) => cb(null, []));
+        const domani = new Date();
+        domani.setDate(domani.getDate() + 1);
+        await daoPrenotazione.getDisponibilitaCampo(1, domani);
+        expect(db.all.mock.calls.at(-1)[0]).toMatch(/stato NOT IN .*annullata/);
+    });
+
+    it("getPrimiLiberi salta il weekend e si ferma ai primi due giorni", async () => {
+        db.all.mockImplementation((sql, params, cb) => cb(null, []));
+        const giorni = await daoPrenotazione.getPrimiLiberi(1);
+        expect(giorni).toHaveLength(2);
+        giorni.forEach((g) => {
+            expect([0, 6]).not.toContain(new Date(`${g.data}T12:00:00Z`).getUTCDay());
+            expect(g.orari[0].inizio).toMatch(/^\d{2}:\d{2}$/);
+        });
+    });
+
     describe("prenotaCampo", () => {
         it("detects exact duplicate via db.get block before inserting", async () => {
             // Mock db.get to return a valid row -> Means exact conflict exists
