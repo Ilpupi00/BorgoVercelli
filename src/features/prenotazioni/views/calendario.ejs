@@ -3,293 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario Prenotazioni - A.S.D. BorgoVercelli 2022</title>
+    <title>Calendario prenotazioni - A.S.D. BorgoVercelli 2022</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <%- include('../../shared/views/partials/theme-includes') %>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
-    <link rel="stylesheet" href="/assets/styles/calendario.css">
+    <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/calendario.css?v=2">
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <div class="calendario-wrapper">
-
-        <!-- Header -->
-        <header class="calendario-header reveal reveal--fade-up">
-            <div class="header-content">
-                <div class="header-left">
-                    <a href="/admin/prenotazioni" class="btn-back" title="Torna indietro">
-                        <i class="bi bi-arrow-left"></i>
-                    </a>
-                    <div class="header-title">
-                        <h1><i class="bi bi-calendar3-event me-2"></i>Calendario Prenotazioni</h1>
-                        <p class="subtitle">Visualizza e gestisci le prenotazioni dei campi</p>
-                    </div>
+    <main class="ui-wrap cal">
+        <header class="ui-page-head">
+            <div class="ui-page-head-row">
+                <div>
+                    <h1>Calendario prenotazioni</h1>
+                    <p>Chi gioca, su quale campo e a che ora.</p>
                 </div>
-                <div class="header-actions">
-                    <button id="exportReportBtn" class="btn btn-export">
-                        <i class="bi bi-file-earmark-excel me-1"></i><span class="d-none d-md-inline">Esporta</span>
-                    </button>
-                    <button id="todayBtn" class="btn btn-today">
-                        <i class="bi bi-calendar-day me-1"></i><span class="d-none d-sm-inline">Oggi</span>
-                    </button>
-                    <button id="theme-toggle" class="btn btn-icon" title="Cambia tema">
-                        <i class="bi bi-circle-half"></i>
-                    </button>
+                <div class="cal-azioni">
+                    <a href="/admin/prenotazioni" class="btn btn-outline-light">Elenco prenotazioni</a>
+                    <button type="button" class="btn btn-band" id="apriReport"><i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>Esporta in Excel</button>
                 </div>
             </div>
         </header>
 
-        <!-- Controls: Vista + Navigazione + Filtri -->
-        <section class="calendario-controls reveal reveal--fade-up reveal--delay-1">
-            <div class="controls-wrapper">
+        <div class="cal-barra">
+            <div class="cal-periodo">
+                <button type="button" class="cal-freccia" data-sposta="-1" aria-label="Periodo precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                <button type="button" class="cal-freccia" data-sposta="1" aria-label="Periodo successivo"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                <h2 id="periodo" aria-live="polite"></h2>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="vaiOggi">Oggi</button>
+            </div>
+            <div class="cal-viste" role="group" aria-label="Vista">
+                <button type="button" data-vista="mese" aria-pressed="true">Mese</button>
+                <button type="button" data-vista="settimana" aria-pressed="false">Settimana</button>
+                <button type="button" data-vista="giorno" aria-pressed="false">Giorno</button>
+            </div>
+        </div>
 
-                <!-- View switcher -->
-                <div class="cal-view-switcher">
-                    <button class="cal-view-btn active" data-view="month">
-                        <i class="bi bi-calendar3 me-1"></i>Mese
-                    </button>
-                    <button class="cal-view-btn" data-view="week">
-                        <i class="bi bi-calendar-week me-1"></i>Settimana
-                    </button>
-                    <button class="cal-view-btn" data-view="day">
-                        <i class="bi bi-calendar-day me-1"></i>Giorno
-                    </button>
-                </div>
+        <div class="cal-filtri">
+            <div class="cal-stati" id="stati" role="group" aria-label="Filtra per stato"></div>
+            <label class="cal-campo"><span>Campo</span>
+                <select id="filtroCampo" class="form-select form-select-sm">
+                    <option value="">Tutti</option>
+                    <% campi.forEach(campo => { %><option value="<%= campo.id %>"><%= campo.nome %></option><% }) %>
+                </select>
+            </label>
+        </div>
 
-                <!-- Period Navigation -->
-                <div class="cal-navigation">
-                    <button id="prevPeriod" class="btn-nav" title="Precedente">
-                        <i class="bi bi-chevron-left"></i>
-                    </button>
-                    <h2 id="currentPeriod" class="month-title">Caricamento...</h2>
-                    <button id="nextPeriod" class="btn-nav" title="Successivo">
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
-                </div>
+        <section id="vista" class="cal-vista" aria-label="Calendario"></section>
+    </main>
 
-                <!-- Filters -->
-                <div class="filters">
-                    <div class="filter-group">
-                        <label for="campoFilter" class="filter-label">
-                            <i class="bi bi-geo-alt me-1"></i>Campo
-                        </label>
-                        <select id="campoFilter" class="filter-select">
+    <dialog class="cal-dialog" id="dettaglio" aria-labelledby="dettaglioTitolo">
+        <header><h2 id="dettaglioTitolo"></h2><button type="button" class="cal-chiudi" data-chiudi aria-label="Chiudi"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+        <div class="cal-dialog-corpo" id="dettaglioCorpo"></div>
+        <div class="cal-piede">
+            <a href="/admin/prenotazioni" class="btn btn-outline-secondary">Gestisci prenotazioni</a>
+            <button type="button" class="btn btn-primary" id="apriGiorno">Apri la giornata</button>
+        </div>
+    </dialog>
+
+    <dialog class="cal-dialog" id="report" aria-labelledby="reportTitolo">
+        <form id="reportForm">
+            <header><h2 id="reportTitolo">Report in Excel</h2><button type="button" class="cal-chiudi" data-chiudi aria-label="Chiudi"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+            <div class="cal-dialog-corpo">
+                <fieldset>
+                    <legend>Periodo</legend>
+                    <div class="cal-tipi">
+                        <label><input type="radio" name="tipo" value="giorno"><span>Giorno</span></label>
+                        <label><input type="radio" name="tipo" value="settimana"><span>Settimana</span></label>
+                        <label><input type="radio" name="tipo" value="mese" checked><span>Mese</span></label>
+                        <label><input type="radio" name="tipo" value="anno"><span>Anno</span></label>
+                        <label><input type="radio" name="tipo" value="date"><span>Date</span></label>
+                    </div>
+                    <div class="cal-report-periodo" id="reportScorri">
+                        <button type="button" class="cal-freccia" data-report-sposta="-1" aria-label="Periodo precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                        <strong id="reportPeriodo" aria-live="polite"></strong>
+                        <button type="button" class="cal-freccia" data-report-sposta="1" aria-label="Periodo successivo"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="cal-due" id="reportDate" hidden>
+                        <label>Dal <input type="date" class="form-control" name="dataInizio"></label>
+                        <label>Al <input type="date" class="form-control" name="dataFine"></label>
+                    </div>
+                </fieldset>
+                <div class="cal-due">
+                    <label>Campo
+                        <select name="campo" class="form-select">
                             <option value="">Tutti i campi</option>
-                            <% if (campi && campi.length > 0) { %>
-                                <% campi.forEach(campo => { %>
-                                    <option value="<%= campo.id %>"><%= campo.nome %></option>
-                                <% }); %>
-                            <% } %>
+                            <% campi.forEach(campo => { %><option value="<%= campo.id %>"><%= campo.nome %></option><% }) %>
                         </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="statoFilter" class="filter-label">
-                            <i class="bi bi-filter me-1"></i>Stato
-                        </label>
-                        <select id="statoFilter" class="filter-select">
-                            <option value="">Tutti gli stati</option>
-                            <option value="confermata">Confermata</option>
-                            <option value="in_attesa">In Attesa</option>
-                            <option value="annullata">Annullata</option>
-                        </select>
-                    </div>
+                    </label>
+                    <label>Stato <select name="stato" class="form-select"><option value="">Tutti gli stati</option></select></label>
                 </div>
+                <label class="cal-spunta"><input type="checkbox" class="form-check-input" name="documenti" value="1">
+                    <span>Aggiungi un foglio con i documenti d'identità<small>Contiene dati personali: spuntalo solo se ti serve.</small></span>
+                </label>
+                <p class="cal-errore" id="reportErrore" role="alert" hidden></p>
             </div>
-        </section>
-
-        <!-- Calendar View Container -->
-        <section class="calendario-grid-section">
-            <div id="calViewContainer">
-                <!-- Populated by JavaScript per-view -->
+            <div class="cal-piede">
+                <span class="cal-conteggio" id="reportConteggio"></span>
+                <button type="submit" class="btn btn-primary" id="reportScarica"><i class="bi bi-download me-2" aria-hidden="true"></i>Scarica Excel</button>
             </div>
-
-            <!-- Legend -->
-            <div class="calendar-legend" id="calLegend">
-                <h3 class="legend-title">Legenda</h3>
-                <div class="legend-items">
-                    <div class="legend-item" data-status="confermata">
-                        <span class="badge badge-confermata"></span>
-                        <div class="legend-text">
-                            <div class="legend-label">Confermata</div>
-                            <div class="legend-desc">Prenotazione confermata — campo occupato</div>
-                        </div>
-                    </div>
-                    <div class="legend-item" data-status="in_attesa">
-                        <span class="badge badge-in-attesa"></span>
-                        <div class="legend-text">
-                            <div class="legend-label">In Attesa</div>
-                            <div class="legend-desc">Richiesta non ancora confermata dall'admin</div>
-                        </div>
-                    </div>
-                    <div class="legend-item" data-status="annullata">
-                        <span class="badge badge-annullata"></span>
-                        <div class="legend-text">
-                            <div class="legend-label">Annullata</div>
-                            <div class="legend-desc">Prenotazione annullata — slot libero</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Day/Booking Detail Modal -->
-        <div id="dayModal" class="modal-overlay" style="display: none;">
-            <div class="modal-container">
-                <div class="modal-header">
-                    <h3 id="modalTitle" class="modal-title">Prenotazioni del giorno</h3>
-                    <button id="closeModal" class="btn-close-modal" title="Chiudi">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                </div>
-                <div class="modal-body" id="modalBody">
-                    <!-- Populated by JavaScript -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Export Report Modal -->
-        <div id="exportModal" class="modal-overlay" style="display: none;">
-            <div class="modal-container" style="max-width:540px;">
-                <div class="modal-header">
-                    <h3 class="modal-title">
-                        <i class="bi bi-file-earmark-excel me-2"></i>Esporta Report Excel
-                    </h3>
-                    <button id="closeExportModal" class="btn-close-modal" title="Chiudi">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <form id="exportForm" class="export-form">
-
-                        <!-- STEP 1: Tipo report -->
-                        <div class="export-step" id="exportStep1">
-                            <p class="export-step-title"><i class="bi bi-layout-three-columns me-2"></i>Che tipo di report vuoi?</p>
-                            <div class="export-type-grid">
-                                <button type="button" class="export-type-btn active" data-type="mensile">
-                                    <i class="bi bi-calendar3"></i>
-                                    <span>Mensile</span>
-                                    <small>Tutto il mese</small>
-                                </button>
-                                <button type="button" class="export-type-btn" data-type="settimanale">
-                                    <i class="bi bi-calendar-week"></i>
-                                    <span>Settimanale</span>
-                                    <small>Una settimana</small>
-                                </button>
-                                <button type="button" class="export-type-btn" data-type="giornaliero">
-                                    <i class="bi bi-calendar-day"></i>
-                                    <span>Giornaliero</span>
-                                    <small>Un singolo giorno</small>
-                                </button>
-                                <button type="button" class="export-type-btn" data-type="custom">
-                                    <i class="bi bi-sliders"></i>
-                                    <span>Personalizzato</span>
-                                    <small>Scegli le date</small>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- STEP 2: Date (cambiano in base al tipo) -->
-                        <div class="export-step mt-3" id="exportStep2">
-                            <p class="export-step-title"><i class="bi bi-calendar-range me-2"></i>Periodo di riferimento</p>
-
-                            <!-- Mensile: selezione mese -->
-                            <div id="periodMensile">
-                                <div class="period-nav mb-2">
-                                    <button type="button" id="prevMese" class="btn-nav-sm"><i class="bi bi-chevron-left"></i></button>
-                                    <span id="meseLabel" class="period-label">Aprile 2026</span>
-                                    <button type="button" id="nextMese" class="btn-nav-sm"><i class="bi bi-chevron-right"></i></button>
-                                </div>
-                            </div>
-
-                            <!-- Settimanale: selezione settimana -->
-                            <div id="periodSettimanale" style="display:none;">
-                                <div class="period-nav mb-2">
-                                    <button type="button" id="prevSett" class="btn-nav-sm"><i class="bi bi-chevron-left"></i></button>
-                                    <span id="settLabel" class="period-label">14 – 20 Apr 2026</span>
-                                    <button type="button" id="nextSett" class="btn-nav-sm"><i class="bi bi-chevron-right"></i></button>
-                                </div>
-                            </div>
-
-                            <!-- Giornaliero: selezione giorno -->
-                            <div id="periodGiornaliero" style="display:none;">
-                                <div class="period-nav mb-2">
-                                    <button type="button" id="prevGiorno" class="btn-nav-sm"><i class="bi bi-chevron-left"></i></button>
-                                    <span id="giornoLabel" class="period-label">Mercoledì 16 Aprile 2026</span>
-                                    <button type="button" id="nextGiorno" class="btn-nav-sm"><i class="bi bi-chevron-right"></i></button>
-                                </div>
-                            </div>
-
-                            <!-- Custom: date libere -->
-                            <div id="periodCustom" style="display:none;">
-                                <div class="row g-2">
-                                    <div class="col-6">
-                                        <label for="dataInizio" class="form-label"><i class="bi bi-calendar-event me-1"></i>Dal</label>
-                                        <input type="date" class="form-control" id="dataInizio">
-                                    </div>
-                                    <div class="col-6">
-                                        <label for="dataFine" class="form-label"><i class="bi bi-calendar-event-fill me-1"></i>Al</label>
-                                        <input type="date" class="form-control" id="dataFine">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- STEP 3: Filtri opzionali -->
-                        <div class="export-step mt-3" id="exportStep3">
-                            <p class="export-step-title"><i class="bi bi-funnel me-2"></i>Filtri opzionali</p>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label for="campoExport" class="form-label"><i class="bi bi-geo-alt me-1"></i>Campo</label>
-                                    <select id="campoExport" class="form-select">
-                                        <option value="">Tutti i campi</option>
-                                        <% if (campi && campi.length > 0) { %>
-                                            <% campi.forEach(campo => { %>
-                                                <option value="<%= campo.id %>"><%= campo.nome %></option>
-                                            <% }); %>
-                                        <% } %>
-                                    </select>
-                                </div>
-                                <div class="col-6">
-                                    <label for="statoExport" class="form-label"><i class="bi bi-filter me-1"></i>Stato</label>
-                                    <select id="statoExport" class="form-select">
-                                        <option value="">Tutti gli stati</option>
-                                        <option value="confermata">Confermate</option>
-                                        <option value="in_attesa">In Attesa</option>
-                                        <option value="annullata">Annullate</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Riepilogo periodo selezionato -->
-                        <div class="export-summary mt-3" id="exportSummary">
-                            <i class="bi bi-info-circle me-1"></i>
-                            <span id="exportSummaryText">Periodo: tutto il mese corrente</span>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-3">
-                            <button type="submit" class="btn btn-primary btn-lg" id="exportSubmitBtn">
-                                <i class="bi bi-download me-2"></i>Scarica Report Excel
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+        </form>
+    </dialog>
 
     <%- include('partials/footer') %>
 
-    <!-- Pass data to JavaScript -->
-    <script>
-        window.prenotazioniData = <%- JSON.stringify(prenotazioni || []).replace(/</g, '\\u003c') %>;
-        window.campiData = <%- JSON.stringify(campi || []).replace(/</g, '\\u003c') %>;
-    </script>
+    <script type="application/json" id="datiPrenotazioni"><%- JSON.stringify(prenotazioni).replace(/</g, '\\u003c') %></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/scripts/scroll-reveal.js"></script>
-    <script src="/assets/scripts/calendario.js"></script>
+    <script src="/assets/scripts/calendario.js?v=2"></script>
 </body>
 </html>

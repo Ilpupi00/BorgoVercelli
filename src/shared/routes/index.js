@@ -282,27 +282,12 @@ router.get("/prenotazione", async (req, res) => {
   try {
     const daoPrenotazione = require("../../features/prenotazioni/services/dao-prenotazione");
     const campi = (await daoPrenotazione.getCampiAttivi()) || [];
-    const oggi = new Date().toISOString().slice(0, 10);
-    const orariDisponibili = {};
-    for (const campo of campi) {
-      try {
-        const orari = await daoPrenotazione.getDisponibilitaCampo(
-          campo.id,
-          oggi
-        );
-        orariDisponibili[campo.id] = orari || [];
-      } catch (e) {
-        orariDisponibili[campo.id] = [];
-      }
-    }
-    const isLoggedIn = req.isAuthenticated();
-    res.render("prenotazione", {
-      campi: campi,
-      orariDisponibili: orariDisponibili,
-      oggi: oggi,
-      isLoggedIn: isLoggedIn,
-      turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-    });
+    await Promise.all(
+      campi.map(async (campo) => {
+        campo.primiLiberi = await daoPrenotazione.getPrimiLiberi(campo.id).catch(() => []);
+      })
+    );
+    res.render("prenotazione", { campi, isLoggedIn: req.isAuthenticated() });
   } catch (error) {
     console.error("Errore nel caricamento della prenotazione:", error);
     res.status(500).send("Internal Server Error");

@@ -92,7 +92,7 @@ export default class CarrelloPrenotazioni {
     this.fab.addEventListener("click", () => this.apri());
 
     this.lista = el("ul", { class: "cart-list" });
-    this.vuoto = el("p", { class: "cart-empty", text: "Il carrello è vuoto: scegli un campo e premi “Prenota questo campo”." });
+    this.vuoto = el("p", { class: "cart-empty", text: "Il carrello è vuoto: scegli campo, giorno e orario, poi premi “Aggiungi al carrello”." });
     this.errore = el("p", { class: "cart-error", role: "alert" });
     this.conferma = el("button", { type: "button", class: "btn btn-primary" }, icona("bi-check2-circle"), " Conferma tutte");
     this.conferma.addEventListener("click", () => this.invia());

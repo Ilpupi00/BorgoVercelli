@@ -1809,9 +1809,22 @@ router.get(
   isAdmin,
   async (req, res) => {
     try {
-      // Recupera tutte le prenotazioni con dati correlati
       const daoPrenotazione = require("../../prenotazioni/services/dao-prenotazione");
-      const prenotazioni = await daoPrenotazione.getAllPrenotazioni();
+      // Alla pagina vanno solo i dati che mostra: niente documenti d'identità né email.
+      const prenotazioni = (await daoPrenotazione.getPrenotazioniCalendario()).map((p) => ({
+        id: p.id,
+        campo_id: p.campo_id,
+        campo: p.campo_nome,
+        data: p.data,
+        ora_inizio: p.ora_inizio,
+        ora_fine: p.ora_fine,
+        stato: p.stato,
+        utente: [p.utente_nome, p.utente_cognome].filter(Boolean).join(" "),
+        squadra: p.squadra_nome,
+        attivita: p.tipo_attivita,
+        telefono: p.telefono,
+        note: p.note,
+      }));
 
       // Recupera tutti i campi attivi per i filtri
       const daoCampi = require("../../prenotazioni/services/dao-campi");

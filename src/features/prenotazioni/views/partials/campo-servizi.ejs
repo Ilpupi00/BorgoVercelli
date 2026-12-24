@@ -1,0 +1,9 @@
+<%# Superficie e servizi presenti. Parametri: campo %>
+<ul class="pren-servizi">
+    <li><i class="bi bi-grid-3x3" aria-hidden="true"></i><%= campo.tipo_superficie || 'Erba sintetica' %></li>
+    <% if (campo.coperto) { %><li><i class="bi bi-house" aria-hidden="true"></i>Coperto</li><% } %>
+    <% if (campo.illuminazione) { %><li><i class="bi bi-lightbulb" aria-hidden="true"></i>Illuminazione</li><% } %>
+    <% if (campo.spogliatoi) { %><li><i class="bi bi-door-open" aria-hidden="true"></i>Spogliatoi</li><% } %>
+    <% if (campo.docce) { %><li><i class="bi bi-droplet" aria-hidden="true"></i>Docce</li><% } %>
+    <li><i class="bi bi-p-circle" aria-hidden="true"></i>Parcheggio</li>
+</ul>
