@@ -363,4 +363,46 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
             expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("5", "in_attesa", null);
         });
     });
+
+    describe("PATCH /prenotazione/prenotazioni/:id/stato (solo proprietario o gestore)", () => {
+        beforeEach(() => {
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({
+                id: 42, utente_id: 999, stato: "confermata", campo_id: 1,
+                data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00",
+            });
+            daoPrenotazione.updateStatoPrenotazione.mockResolvedValue({ success: true });
+        });
+
+        it("un altro utente non può cambiare lo stato (IDOR) → 403 e DAO non chiamato", async () => {
+            mockUser = { id: 3, tipo_utente_id: 0, isBannato: () => false };
+            const res = await request(app)
+                .patch("/prenotazione/prenotazioni/42/stato")
+                .set("Accept", "application/json")
+                .send({ stato: "annullata" });
+            expect(res.status).toBe(403);
+            expect(daoPrenotazione.updateStatoPrenotazione).not.toHaveBeenCalled();
+        });
+
+        it("il proprietario può annullare la propria prenotazione → 200", async () => {
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({
+                id: 42, utente_id: 7, stato: "confermata", campo_id: 1,
+                data_prenotazione: "2030-05-05", ora_inizio: "10:00", ora_fine: "11:00",
+            });
+            mockUser = { id: 7, tipo_utente_id: 3, isBannato: () => false };
+            const res = await request(app)
+                .patch("/prenotazione/prenotazioni/42/stato")
+                .send({ stato: "annullata" });
+            expect(res.status).toBe(200);
+            expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("42", "annullata", "user");
+        });
+
+        it("l'admin può cambiare lo stato della prenotazione di un altro utente → 200", async () => {
+            mockUser = { id: 1, tipo_utente_id: 1, isBannato: () => false };
+            const res = await request(app)
+                .patch("/prenotazione/prenotazioni/42/stato")
+                .send({ stato: "annullata" });
+            expect(res.status).toBe(200);
+            expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("42", "annullata", "admin");
+        });
+    });
 });
