@@ -52,8 +52,8 @@
       </div>
     </div>
     <div class="ui-footer-bottom">
-      <span>&copy; <%= new Date().getFullYear() %> <%= asd.denominazione %> · <%= asd.sede %> · C.F. <% if (asd.codiceFiscale) { %><%= asd.codiceFiscale %><% } else { %><em>da completare</em><% } %><% if (asd.partitaIva) { %> · P.IVA <%= asd.partitaIva %><% } %></span>
-      <span><a href="/privacy">Privacy</a><a href="/regolamento">Regolamento</a><a href="/contatti">Contatti</a></span>
+      <span>&copy; <%= new Date().getFullYear() %> <%= asd.denominazione %>, <%= asd.sede %>. C.F. <% if (asd.codiceFiscale) { %><%= asd.codiceFiscale %><% } else { %><em>da completare</em><% } %><% if (asd.partitaIva) { %>, P.IVA <%= asd.partitaIva %><% } %></span>
+      <span><a href="/privacy">Privacy</a><a href="/regolamento">Regolamento</a><a href="/changelog">Novità</a><a href="/contatti">Contatti</a></span>
     </div>
   </div>
 </footer>
@@ -64,6 +64,14 @@
   <script src="/assets/scripts/scroll-reveal.js" defer></script>
   <% if (isLogged && user) { %>
   <script>
+    // Una volta per utente e scheda: lega questo dispositivo all'account connesso
+    (async function() {
+      const utente = '<%= user.id %>';
+      try {
+        if (sessionStorage.getItem('pushSync') === utente) return;
+        if (await window.syncPushSubscription()) sessionStorage.setItem('pushSync', utente);
+      } catch (e) { /* sessionStorage non disponibile */ }
+    })();
     // Se è stata impostata la flag dopo il login, mostra un modal che chiede
     // all'utente di abilitare le notifiche. La richiesta di permesso deve
     // avvenire in risposta a un gesto utente per funzionare correttamente.

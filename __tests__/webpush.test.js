@@ -77,10 +77,39 @@ describe("Service: WebPush", () => {
       expect(sql).toMatch(/COALESCE\(u\.stato, 'attivo'\) = 'attivo'/);
     });
 
+    it("ricava isAdmin dal ruolo attuale dell'utente, non dalla copia salvata", async () => {
+      db.query.mockResolvedValue({ rows: [] });
+      await webpushService.loadSubscriptions();
+      const sql = db.query.mock.calls[0][0];
+      expect(sql).toMatch(/u\.tipo_utente_id = 1/);
+      expect(sql).not.toMatch(/ps\.is_admin/);
+    });
+
     it("should return empty array on failure", async () => {
       db.query.mockRejectedValue(new Error("DB Down"));
       const subs = await webpushService.loadSubscriptions();
       expect(subs).toEqual([]);
+    });
+  });
+
+  describe("header Topic (RFC 8030: max 32 caratteri base64url)", () => {
+    const sub = [{ userId: 1, isAdmin: true, endpoint: "https://push.test/1", keys: { p256dh: "a", auth: "b" } }];
+    const topic = () => webpush.sendNotification.mock.calls.at(-1)[2].headers.Topic;
+
+    it.each([
+      ["sendNotificationToUsers", (p) => webpushService.sendNotificationToUsers([1], p, sub)],
+      ["sendNotificationToAdmins", (p) => webpushService.sendNotificationToAdmins(p, sub)],
+      ["sendNotificationToAll", (p) => webpushService.sendNotificationToAll(p, sub)],
+    ])("%s: un tag lungo diventa un topic valido e stabile", async (_nome, invia) => {
+      webpush.sendNotification.mockResolvedValue(true);
+      db.query.mockResolvedValue({ rows: [] });
+      await invia({ title: "t", tag: "prenotazione-12345-annullata-user-confirm" });
+      const primo = topic();
+      expect(primo).toMatch(/^[A-Za-z0-9_-]{1,32}$/);
+      await invia({ title: "t", tag: "prenotazione-12345-annullata-user-confirm" });
+      expect(topic()).toBe(primo);
+      await invia({ title: "t", tag: "prenotazione-12346-annullata-user-confirm" });
+      expect(topic()).not.toBe(primo);
     });
   });
 

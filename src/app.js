@@ -57,6 +57,7 @@ const routesPrenotazione = require("./features/prenotazioni/routes/prenotazione"
 const routesAdmin = require("./features/admin/routes/admin");
 const routesCampionati = require("./features/campionati/routes/campionati");
 const routesUsers = require("./features/users/routes/users");
+const routesChangelog = require("./features/changelog/routes/changelog");
 
 // Route temi
 const routesAdminTema = require("./features/admin/routes/admin-tema");
@@ -101,6 +102,8 @@ passport.deserializeUser(function (id, done) {
       done(null, user);
     })
     .catch((err) => {
+      // Utente eliminato con sessione ancora aperta: torna anonimo invece di dare 500
+      if (err && err.error === "User not found") return done(null, false);
       console.error("[PASSPORT] Errore deserializeUser:", err);
       done(err, null);
     });
@@ -573,6 +576,7 @@ app.use("/", routesSquadre); // Gestione squadre
 app.use("/", routesGalleria); // Galleria immagini
 app.use("/prenotazione", routesPrenotazione); // Sistema prenotazioni
 app.use("/", routesAdmin); // Pannello amministrazione
+app.use("/", routesChangelog); // Changelog (lettura pubblica, scrittura admin)
 app.use("/admin", routesAdminTema); // Gestione temi admin
 app.use("/api", routesApiTemaUser); // API temi user
 app.use("/campionato", routesCampionati); // Gestione campionati
@@ -625,6 +629,7 @@ app.set("views", [
   path.join(__dirname, "features/prenotazioni/views"), // Prenotazioni
   path.join(__dirname, "features/recensioni/views"), // Recensioni
   path.join(__dirname, "features/squadre/views"), // Squadre
+  path.join(__dirname, "features/changelog/views"), // Changelog
 ]);
 
 // ==================== HELPER DATE (Europe/Rome, ora legale auto) ====================
