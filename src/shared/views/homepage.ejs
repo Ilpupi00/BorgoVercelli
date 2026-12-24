@@ -15,7 +15,7 @@
     <meta name="google-site-verification" content="oZZ_V_pg43nZ8dg1O608dc8OuoPxQalGeO1HZ2RRYe0" />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/home.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/home.css?v=9">
 </head>
 <body>
     <%
@@ -55,22 +55,73 @@
     </section>
 
     <nav class="home-band" aria-label="Collegamenti rapidi">
-        <div class="ui-wrap home-band-in">
+        <!-- Colori e pezzi condivisi dai disegni -->
+        <svg class="hb-defs" aria-hidden="true" width="0" height="0">
+            <defs>
+                <linearGradient id="hb-stoffa" x1="0" y1="0" x2=".7" y2="1"><stop class="s-chiaro"/><stop offset=".55" class="s-accento"/><stop offset="1" class="s-scuro"/></linearGradient>
+                <linearGradient id="hb-lembo" x1="0" y1="0" x2="0" y2="1"><stop class="s-accento"/><stop offset="1" class="s-chiaro"/></linearGradient>
+                <linearGradient id="hb-dentro" x1="0" y1="0" x2="0" y2="1"><stop class="s-fondo"/><stop offset="1" class="s-scuro"/></linearGradient>
+                <linearGradient id="hb-prato" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5fc06e"/><stop offset="1" stop-color="#1f7a43"/></linearGradient>
+                <linearGradient id="hb-bordo"><stop stop-color="#145530"/><stop offset=".64" stop-color="#0f4426"/><stop offset=".65" stop-color="#1b6a3b"/><stop offset="1" stop-color="#145530"/></linearGradient>
+                <radialGradient id="hb-luce" cx=".34" cy=".28" r=".8"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#05051c" stop-opacity=".5"/></radialGradient>
+            </defs>
+        </svg>
+        <svg class="hb-scia" aria-hidden="true" preserveAspectRatio="none">
+            <clipPath id="hb-taglio"><rect x="0" y="0"/></clipPath>
+            <path/><path clip-path="url(#hb-taglio)"/>
+        </svg>
+        <svg class="hb-palla" viewBox="-50 -50 100 100" aria-hidden="true">
+            <circle r="48" fill="#fff"/>
+            <g fill="#14143a" stroke="#14143a" stroke-width="3" stroke-linejoin="round">
+                <path d="M0-17L16-5L10 14H-10L-16-5Z"/>
+                <path d="M0-17V-34M16-5L32-11M10 14L20 28M-10 14L-20 28M-16-5L-32-11" fill="none"/>
+                <path d="M-13-46Q0-50 13-46L9-35L0-31L-9-35ZM40-26Q47-14 48-2L37-1L30-10L33-21ZM35 33Q26 42 15 46L13 35L20 27L31 26ZM-35 33Q-26 42-15 46L-13 35L-20 27L-31 26ZM-40-26Q-47-14-48-2L-37-1L-30-10L-33-21Z"/>
+            </g>
+            <circle r="48" fill="url(#hb-luce)"/>
+        </svg>
+        <div class="ui-wrap">
             <a href="/prenotazione">
-                <span class="home-band-testo"><b><span>Prenota un campo</span></b><small>Scegli giorno e orario</small></span>
-                <svg class="is-campo" viewBox="0 0 96 64" aria-hidden="true"><path pathLength="1" d="M4 6h88v52H4z"/><path pathLength="1" d="M48 6v52"/><path pathLength="1" d="M48 21a11 11 0 1 1 0 22a11 11 0 1 1 0-22"/><path pathLength="1" d="M4 18h15v28H4"/><path pathLength="1" d="M92 18H77v28h15"/></svg>
+                <span class="hb-testo"><b>Prenota un campo</b><small>Scegli giorno e orario</small></span>
+                <span class="hb-arte" aria-hidden="true">
+                    <svg class="hb-dietro" viewBox="0 0 360 360">
+                        <g class="hb-campo">
+                            <path d="M10 170L230 280L350 200V232L230 312L10 202Z" fill="url(#hb-bordo)"/>
+                            <path d="M130 90L350 200L230 280L10 170Z" fill="url(#hb-prato)"/>
+                            <g transform="matrix(2.2 1.1 -1.2 .8 130 90)" fill="none" stroke="#fff" stroke-width="1.6">
+                                <path d="M5 6H95V94H5ZM50 6V94M5 28H20V72H5M95 28H80V72H95" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>
+                                <circle cx="50" cy="50" r="14" vector-effect="non-scaling-stroke" style="stroke-width:3px"/>
+                            </g>
+                            <path d="M130 90V40l34 14l-34 14M350 200V150l-34 14l34 14" fill="var(--ui-citron)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+                        </g>
+                    </svg>
+                    <svg class="hb-davanti" viewBox="0 0 360 360"></svg>
+                </span>
             </a>
             <a href="/squadre">
-                <span class="home-band-testo"><b><span>Squadre</span></b><small>Rose e allenatori</small></span>
-                <svg class="is-maglia" viewBox="0 0 96 64" aria-hidden="true"><path pathLength="1" d="M36 5L18 12L7 28l12 8l6-6v29h46V30l6 6l12-8L78 12L60 5"/><path pathLength="1" d="M36 5c2 9 22 9 24 0"/><path pathLength="1" d="M43 28l7-5v24"/></svg>
+                <span class="hb-testo"><b>Squadre</b><small>Rose e allenatori</small></span>
+                <span class="hb-arte" aria-hidden="true">
+                    <svg class="hb-dietro" viewBox="0 0 360 360"><g class="hb-maglia"><ellipse cx="180" cy="62" rx="52" ry="20" fill="url(#hb-dentro)"/><path d="M96 318H264V330Q180 346 96 330Z" fill="url(#hb-dentro)"/></g></svg>
+                    <svg class="hb-davanti" viewBox="0 0 360 360"><g class="hb-maglia">
+                        <path d="M128 60Q132 92 180 92T232 60L286 82Q302 90 312 108L350 176L298 204L268 172V318Q180 338 92 318V172L62 204L10 176L48 108Q58 90 74 82Z" fill="url(#hb-stoffa)"/>
+                        <path d="M128 60Q132 92 180 92T232 60" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M19 160L71 188M341 160L289 188" stroke="#fff" stroke-width="9"/>
+                        <text x="180" y="248" text-anchor="middle">22</text>
+                    </g></svg>
+                </span>
             </a>
             <a href="/galleria">
-                <span class="home-band-testo"><b><span>Galleria</span></b><small>Foto della società</small></span>
-                <svg class="is-foto" viewBox="0 0 96 64" aria-hidden="true"><path pathLength="1" class="dietro" d="M24 14V5h66v42H76"/><path pathLength="1" d="M6 14h70v45H6z"/><path pathLength="1" d="M6 50l20-19l15 14l11-9l24 19"/><path pathLength="1" d="M58 22a5 5 0 1 1 0 10a5 5 0 1 1 0-10"/></svg>
+                <span class="hb-testo"><b>Galleria</b><small>Foto della società</small></span>
+                <span class="hb-arte" aria-hidden="true">
+                    <svg class="hb-dietro" viewBox="0 0 360 360"><g class="hb-foto hb-foto-1"><rect x="70" y="86" width="220" height="188" rx="8" fill="#fff"/><image href="/assets/images/Campo.png" x="82" y="98" width="196" height="140" preserveAspectRatio="xMidYMid slice"/></g><g class="hb-foto hb-foto-2"><rect x="70" y="86" width="220" height="188" rx="8" fill="#fff"/><image href="/assets/images/Campo.png" x="82" y="98" width="196" height="140" preserveAspectRatio="xMidYMid slice"/></g></svg>
+                    <svg class="hb-davanti" viewBox="0 0 360 360"><g class="hb-foto hb-foto-3"><rect x="70" y="86" width="220" height="188" rx="8" fill="#fff"/><image href="/assets/images/Campo.png" x="82" y="98" width="196" height="140" preserveAspectRatio="xMidYMid slice"/></g></svg>
+                </span>
             </a>
             <a href="/contatti">
-                <span class="home-band-testo"><b><span>Contatti</span></b><small>Scrivici</small></span>
-                <svg class="is-busta" viewBox="0 0 96 64" aria-hidden="true"><path pathLength="1" d="M10 8h76v49H10z"/><path pathLength="1" class="lembo" d="M10 9l38 28L86 9"/><path pathLength="1" d="M10 57l26-28"/><path pathLength="1" d="M86 57L60 29"/></svg>
+                <span class="hb-testo"><b>Contatti</b><small>Scrivici</small></span>
+                <span class="hb-arte" aria-hidden="true">
+                    <svg class="hb-dietro" viewBox="0 0 360 360"><path d="M40 150H320V306H40Z" fill="url(#hb-dentro)"/><path class="hb-lembo" d="M40 150H320L190 252Q180 260 170 252Z" fill="url(#hb-lembo)"/></svg>
+                    <svg class="hb-davanti" viewBox="0 0 360 360"><path d="M40 150L168 250Q180 259 192 250L320 150V296Q320 308 308 308H52Q40 308 40 296Z" fill="url(#hb-stoffa)"/><path d="M46 304L150 236M314 304L210 236" stroke="var(--ui-club-deep)" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><path class="hb-lembo hb-lembo-chiuso" d="M40 150H320L190 252Q180 260 170 252Z" fill="url(#hb-lembo)"/></svg>
+                </span>
             </a>
         </div>
     </nav>
@@ -184,21 +235,7 @@
     <script src="/assets/scripts/modalFeste.js"></script>
     <script src="/assets/scripts/pops.js"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
-    <script>
-        // Fascia dei collegamenti: si anima quando entra nello schermo. Senza script resta visibile.
-        (() => {
-            const fascia = document.querySelector('.home-band');
-            if (!fascia || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            fascia.classList.add('in-attesa');
-            const osserva = new IntersectionObserver((voci) => {
-                voci.filter((v) => v.isIntersecting).forEach((v) => {
-                    v.target.classList.add('si-vede');
-                    osserva.unobserve(v.target);
-                });
-            }, { threshold: 0.35 });
-            fascia.querySelectorAll('a').forEach((a) => osserva.observe(a));
-        })();
-    </script>
+    <script src="/assets/scripts/home-fascia.js?v=1"></script>
     <script type="module">
         import Homepage from '/assets/scripts/components/Homepage.js';
         
