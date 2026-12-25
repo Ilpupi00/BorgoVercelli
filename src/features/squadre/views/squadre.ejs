@@ -1,100 +1,150 @@
+<%
+  const attiva = typeof squadra !== 'undefined' ? squadra : null;
+  const rosa = typeof giocatori !== 'undefined' ? giocatori : [];
+  const RUOLI = [['Portiere', 'Portieri'], ['Difensore', 'Difensori'], ['Centrocampista', 'Centrocampisti'], ['Attaccante', 'Attaccanti']];
+  const perNumero = (a, b) => (a.numero_maglia || 999) - (b.numero_maglia || 999) || String(a.cognome).localeCompare(String(b.cognome));
+  const diRuolo = (r) => rosa.filter((g) => String(g.ruolo || '').toLowerCase() === r.toLowerCase()).sort(perNumero);
+  const gruppi = RUOLI.map(([r, titolo]) => ({ titolo, giocatori: diRuolo(r) }));
+  gruppi.push({ titolo: 'Altri giocatori', giocatori: rosa.filter((g) => !RUOLI.some(([r]) => r.toLowerCase() === String(g.ruolo || '').toLowerCase())).sort(perNumero) });
+  const eta = (v) => {
+    if (!v) return null;
+    const n = new Date(v), o = new Date();
+    const anni = o.getFullYear() - n.getFullYear() - (o.getMonth() < n.getMonth() || (o.getMonth() === n.getMonth() && o.getDate() < n.getDate()) ? 1 : 0);
+    return anni > 0 && anni < 100 ? anni : null;
+  };
+  const categoria = categoriaDi(attiva);
+  const quanti = categoria ? categoria.inCampo : 11;
+  const { campo, panchina } = formazione(rosa, quanti);
+  const conMaglie = campo.length >= 5;
+  const ordinate = perCategoria(squadre);
+  // Le categorie della società: quelle con una squadra e i gradini della scuola calcio
+  const gradini = CATEGORIE.map((c) => ({ ...c, squadre: ordinate.filter((s) => (categoriaDi(s) || {}).nome === c.nome) }))
+    .filter((c) => c.squadre.length || c.gruppo !== 'Settore giovanile');
+  const staff = attiva ? (attiva.dirigenti || []) : [];
+  const indirizzo = (u) => (u ? (/^(https?:)?\//.test(u) ? u : '/' + u) : '');
+%>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Squadre - A.S.D. BorgoVercelli 2022</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
+    <title><%= attiva ? attiva.nome + ' - ' : '' %>Squadre - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <%- include('../../shared/views/partials/theme-includes') %>
-    <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/squadre-page.css?v=4">
-    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/scene.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/squadre-page.css?v=6">
+    <script src="/assets/scripts/cambi.js?v=1" defer></script>
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <% if (errorMessage) { %>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-2"></i>
-            <%= errorMessage %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <% } %>
-
-    <main id="page" class="ui-wrap sq-page">
-        <header class="sq-head">
-            <div class="sq-crest img-container">
-                <img src="<%= squadre.length > 0 && squadre[0].id_immagine ? squadre[0].id_immagine : '/assets/images/Logo.png' %>" alt="<%= squadre.length > 0 ? squadre[0].nome : 'Logo' %>" onerror="this.onerror=null; this.src='/assets/images/Logo.png';">
-            </div>
-            <div class="sq-head-text">
-                <h1 id="SquadraTitle"><%= squadre.length > 0 ? (squadre[0].nome || squadre[0].nome_squadra || 'Nessuna squadra selezionata') : 'Nessuna squadra selezionata' %></h1>
-                <div class="sq-pickers">
-                    <label class="visually-hidden" for="squadreSelect">Squadra</label>
-                    <select class="form-select" id="squadreSelect">
-                        <option value="" disabled selected>Seleziona la squadra…</option>
-                        <% squadre.forEach(squadra => { %>
-                            <option value="<%= squadra.id %>"><%= squadra.nome || squadra.nome_squadra || '' %></option>
-                        <% }); %>
-                    </select>
-                    <label class="visually-hidden" for="annoSelect">Stagione</label>
-                    <select class="form-select" id="annoSelect">
-                        <option value="" disabled selected>Seleziona l'anno…</option>
-                        <% const anni = [...new Set(squadre.map(s => s.Anno))]; %>
-                        <% anni.forEach(anno => { %>
-                            <option value="<%= anno %>"><%= anno %></option>
-                        <% }); %>
-                    </select>
+    <main class="sq-page">
+        <% if (errorMessage) { %><p class="ui-wrap sq-errore" role="alert"><%= errorMessage %></p><% } %>
+        <section class="sq-scena<%= conMaglie ? ' con-maglie' : '' %>">
+            <div class="sq-schermo ui-wrap<%= conMaglie ? '' : ' senza-prato' %>">
+                <header class="sq-testa">
+                    <img class="sq-stemma" src="<%= indirizzo(attiva && attiva.id_immagine) || '/assets/images/Logo.png' %>" alt="" onerror="this.onerror=null; this.src='/assets/images/Logo.png';">
+                    <h1><%= attiva ? attiva.nome : 'Squadre' %></h1>
+                    <% if (attiva) { %><p><% if (categoria) { %><span><%= categoria.nome.toLowerCase() === attiva.nome.trim().toLowerCase() ? '' : categoria.nome + ', ' %><%= categoria.inCampo %> in campo</span><% } %><% if (attiva.Anno) { %><span>Stagione <%= attiva.Anno %></span><% } %><% if (rosa.length) { %><span><%= rosa.length %> <%= rosa.length === 1 ? 'giocatore' : 'giocatori' %></span><% } %></p><% } else { %><p>Non ci sono ancora squadre.</p><% } %>
+                    <% if (squadre.length > 1) { %>
+                    <nav class="sq-scelta" aria-label="Scegli la squadra">
+                        <% ordinate.forEach((s) => { const doppia = squadre.filter((x) => x.nome === s.nome).length > 1; %>
+                        <a href="/squadre?squadra=<%= s.id %>" <%= attiva && s.id === attiva.id ? 'aria-current="page"' : '' %>><%= s.nome %><%= doppia && s.Anno ? ' ' + s.Anno : '' %></a>
+                        <% }) %>
+                    </nav>
+                    <% } %>
+                </header>
+                <% if (conMaglie) { %>
+                <div class="sq-prato" aria-hidden="true">
+                    <svg viewBox="0 0 400 380" preserveAspectRatio="none">
+                        <rect width="400" height="380" rx="4" fill="#1f7a43"/>
+                        <path d="M0 0h400v47H0zM0 95h400v48H0zM0 190h400v48H0zM0 285h400v48H0z" fill="#278a4e"/>
+                        <g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"><path d="M14 14H386V366H14ZM14 190H386M110 14V72H290V14M110 366V308H290V366M160 14V36H240V14M160 366V344H240V366"/><circle cx="200" cy="190" r="42"/></g>
+                    </svg>
+                    <ul class="sq-maglie in-<%= quanti %>" data-panchina="<%= JSON.stringify(panchina.map(({ g, ruolo }) => ({ n: g.numero_maglia || '', c: g.cognome || g.nome, r: ruolo }))) %>">
+                        <% campo.forEach(({ g, ruolo, x, y }, i) => { %>
+                        <li data-ruolo="<%= ruolo %>" style="--x: <%= x.toFixed(1) %>; --y: <%= y %>; --i: <%= i %>"><%- include('partials/maglia', { numero: g.numero_maglia }) %><span><%= g.cognome || g.nome %></span></li>
+                        <% }) %>
+                    </ul>
                 </div>
-            </div>
-        </header>
-
-        <div class="mb-4" id="teamManagersContainer" style="display:none;">
-            <h2 class="sq-sub">Dirigenti</h2>
-            <div id="teamManagersList" class="row g-3"></div>
-        </div>
-
-        <section class="ui-panel sq-roster">
-            <div class="sq-roster-head">
-                <h2 class="sq-sub" id="rosterTitle">Roster</h2>
-                <div class="sq-search">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <label class="visually-hidden" for="searchPlayer">Cerca giocatore</label>
-                    <input type="search" class="form-control" placeholder="Cerca giocatore…" id="searchPlayer" autocomplete="off">
-                    <button class="btn btn-primary btn-sm" type="button" id="searchButton" aria-label="Cerca"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                </div>
-            </div>
-            <div id="resultsContainer"></div>
-            <div class="table-responsive">
-                <table class="table table-soccer align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Foto</th>
-                            <th scope="col">Nome</th>
-                            <th scope="col">Cognome</th>
-                            <th scope="col">Numero</th>
-                            <th scope="col">Ruolo</th>
-                            <th scope="col">Età</th>
-                            <th scope="col">Piede</th>
-                            <th scope="col">Nazionalità</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rosterTable"></tbody>
-                </table>
+                <% if (panchina.length) { %><button type="button" class="sq-cambi" data-cambi hidden>Ferma i cambi</button><% } %>
+                <% } %>
             </div>
         </section>
+
+        <% if (squadre.length) { %>
+        <section class="sq-categorie ui-wrap" aria-labelledby="categorieTitolo">
+            <h2 id="categorieTitolo">Dalla scuola calcio alla prima squadra</h2>
+            <ol>
+                <% gradini.forEach((c) => { %>
+                <li<%= categoria && c.nome === categoria.nome ? ' class="is-attiva"' : '' %>>
+                    <b><%= c.inCampo %></b>
+                    <h3><%= c.nome %></h3>
+                    <p>in campo, portiere compreso</p>
+                    <% c.squadre.forEach((s) => { %><a href="/squadre?squadra=<%= s.id %>"><%= s.nome %></a><% }) %>
+                </li>
+                <% }) %>
+            </ol>
+        </section>
+        <% } %>
+
+        <% if (attiva) { %>
+        <div class="ui-wrap">
+            <% if (!rosa.length) { %>
+            <p class="ui-empty">La rosa di questa squadra non è ancora stata inserita.</p>
+            <% } else { %>
+            <div class="sq-barra">
+                <h2>La rosa</h2>
+                <% if (rosa.length > 8) { %><input type="search" class="form-control" placeholder="Cerca un giocatore" aria-label="Cerca un giocatore" data-cerca><% } %>
+            </div>
+            <% gruppi.filter((x) => x.giocatori.length).forEach((x) => { %>
+            <section class="sq-ruolo">
+                <h3><%= x.titolo %></h3>
+                <ul>
+                    <% x.giocatori.forEach((g) => { const foto = indirizzo(g.id_immagine); const anni = eta(g.data_nascita); %>
+                    <li class="sq-carta" data-testo="<%= `${g.nome || ''} ${g.cognome || ''} ${g.numero_maglia || ''}`.toLowerCase() %>">
+                        <div class="sq-figura">
+                            <% if (g.numero_maglia) { %><b><%= g.numero_maglia %></b><% } %>
+                            <%- include('partials/maglia', { numero: g.numero_maglia }) %>
+                            <% if (foto) { %><img src="<%= foto %>" alt="" loading="lazy" onerror="this.remove()"><% } %>
+                        </div>
+                        <h4><span><%= g.nome %></span> <%= g.cognome %></h4>
+                        <p><%= [anni ? anni + ' anni' : '', g.piede_preferito ? 'piede ' + String(g.piede_preferito).toLowerCase() : '', g.nazionalita].filter(Boolean).join(', ') %></p>
+                    </li>
+                    <% }) %>
+                </ul>
+            </section>
+            <% }) %>
+            <p class="ui-empty" data-vuoto hidden>Nessun giocatore con questo nome.</p>
+            <% } %>
+
+            <% if (staff.length) { %>
+            <section class="sq-staff">
+                <h2>Lo staff</h2>
+                <ul>
+                    <% staff.forEach((d) => { const foto = indirizzo(d.immagine); %>
+                    <li><span class="sq-faccia" aria-hidden="true"><%= (String(d.nome || '').charAt(0) + String(d.cognome || '').charAt(0)).toUpperCase() %><% if (foto) { %><img src="<%= foto %>" alt="" loading="lazy" onerror="this.remove()"><% } %></span>
+                        <div><b><%= d.nome %> <%= d.cognome %></b><small><%= d.ruolo || 'Dirigente' %></small></div></li>
+                    <% }) %>
+                </ul>
+            </section>
+            <% } %>
+        </div>
+        <% } %>
     </main>
+
     <%- include('partials/footer') %>
-    <script src="/assets/scripts/scroll-reveal.js"></script>
-    <script type="module">
-        import Squadra from '/assets/scripts/components/Squadre.js';
-        
-        new Squadra(document.getElementById('page'));
+    <script>
+      document.querySelector("[data-cerca]")?.addEventListener("input", (e) => {
+        const parole = e.target.value.toLowerCase().trim().split(/\s+/);
+        document.querySelectorAll(".sq-carta").forEach((c) => (c.hidden = !parole.every((p) => c.dataset.testo.includes(p))));
+        document.querySelectorAll(".sq-ruolo").forEach((r) => (r.hidden = !r.querySelector(".sq-carta:not([hidden])")));
+        document.querySelector("[data-vuoto]").hidden = Boolean(document.querySelector(".sq-ruolo:not([hidden])"));
+      });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
-    
 </body>
 </html>

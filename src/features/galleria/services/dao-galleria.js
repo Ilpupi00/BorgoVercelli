@@ -78,8 +78,7 @@ exports.getImmaginiPubbliche = function () {
     LEFT JOIN SQUADRE s ON i.entita_riferimento = 'squadra' AND s.id = i.entita_id
     WHERE i.tipo = 'upload della Galleria' OR n.id IS NOT NULL OR e.id IS NOT NULL OR s.id IS NOT NULL
     ORDER BY i.created_at DESC NULLS LAST, i.id DESC;`;
-  // La pagina squadre non apre una squadra dall'URL: il link porta all'elenco.
-  const link = { notizie: (id) => "/notizia/" + id, eventi: (id) => "/evento/" + id, squadre: () => "/squadre" };
+  const link = { notizie: (id) => "/notizia/" + id, eventi: (id) => "/evento/" + id, squadre: (id) => "/squadre?squadra=" + id };
   return new Promise((resolve, reject) => {
     db.all(sql, (err, rows) => {
       if (err) {

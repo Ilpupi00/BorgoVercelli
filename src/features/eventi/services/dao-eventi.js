@@ -213,7 +213,7 @@ exports.createEvento = function (eventoData) {
 exports.updateEvento = function (id, eventoData) {
   const sql = `UPDATE EVENTI SET
         titolo = ?, descrizione = ?, data_inizio = ?, data_fine = ?,
-        luogo = ?, tipo_evento = ?, autore_id = ?, squadra_id = ?, campo_id = ?,
+        luogo = ?, tipo_evento = ?, autore_id = COALESCE(autore_id, ?), squadra_id = ?, campo_id = ?,
         max_partecipanti = ?, pubblicato = ?, updated_at = NOW()
         WHERE id = ?`;
 

@@ -11,7 +11,9 @@ const {
   canEditNotizia,
   isStaffOrAdmin,
 } = require("../../../core/middlewares/auth");
+const daoAllegati = require("../../allegati/services/dao-allegati");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
+const { puoVedereBozza } = require("../../../shared/utils/bozze");
 const multer = require("multer");
 const { upload } = require("../../../core/config/multer");
 const {
@@ -28,7 +30,7 @@ function parseIdParam(param) {
 // HTML: render list of news
 router.get("/notizie/all", async (req, res) => {
   try {
-    const rows = await dao.getNotiziePaginated(0, 6);
+    const rows = await dao.getNotizieFiltered({}, 0, 1000);
     const notizie = rows || [];
     res.render("notizie", { user: req.user, notizie });
   } catch (error) {
@@ -85,7 +87,8 @@ router.get("/notizia/:id", async (req, res) => {
         });
 
     const notizia = await dao.getNotiziaById(id);
-    if (!notizia) {
+    // Una bozza non deve essere leggibile da chi ne indovina l'indirizzo
+    if (!notizia || (!notizia.pubblicata && !puoVedereBozza(req, notizia.autore_id))) {
       return res
         .status(404)
         .render("error", {
@@ -96,13 +99,14 @@ router.get("/notizia/:id", async (req, res) => {
 
     // Incrementa il contatore delle visualizzazioni
     try {
-      await dao.incrementVisualizzazioni(id);
+      if (notizia.pubblicata) await dao.incrementVisualizzazioni(id);
     } catch (viewError) {
       // Non bloccare il rendering se l'incremento fallisce
       console.warn("Errore incremento visualizzazioni notizia:", viewError);
     }
 
-    res.render("visualizza_notizia", { notizia });
+    const allegati = await daoAllegati.elenco("notizia", id);
+    res.render("visualizza_notizia", { notizia, allegati });
   } catch (error) {
     console.error("Errore nel caricamento della notizia:", error);
     res
@@ -121,7 +125,8 @@ router.get("/api/notizia/:id", async (req, res) => {
     if (!id) return res.status(400).json({ error: "ID notizia non valido" });
 
     const notizia = await dao.getNotiziaById(id);
-    if (!notizia) return res.status(404).json({ error: "Notizia non trovata" });
+    if (!notizia || (!notizia.pubblicata && !puoVedereBozza(req, notizia.autore_id)))
+      return res.status(404).json({ error: "Notizia non trovata" });
     res.json(notizia);
   } catch (error) {
     console.error("Errore nel recupero della notizia:", error);
@@ -148,7 +153,8 @@ router.get("/crea-notizie", isAdminOrDirigente, async (req, res) => {
     const id = req.query.id;
     let notizia = null;
     if (id) notizia = await dao.getNotiziaById(id);
-    res.render("notizia", { user: req.user, notizia, error: null });
+    const allegati = notizia ? await daoAllegati.elenco("notizia", notizia.id) : [];
+    res.render("notizia", { user: req.user, notizia, allegati, error: null });
   } catch (error) {
     console.error("Errore nel caricamento del form notizia:", error);
     res.render("notizia", {
@@ -201,6 +207,9 @@ router.post(
       if (req.file && immagineId) {
         await daoGalleria.updateImmagineEntitaId(immagineId, result.id);
       }
+
+      const vuoleJson = req.headers.accept && req.headers.accept.includes("application/json");
+      if (vuoleJson) return res.json({ success: true, notiziaId: result.id });
 
       if (req.user.tipo_utente_id === 1) {
         res.redirect("/admin/notizie");
@@ -343,6 +352,7 @@ router.delete("/notizia/:id", isLoggedIn, isAdmin, async (req, res) => {
         .status(404)
         .json({ success: false, error: "Notizia non trovata" });
     }
+    await daoAllegati.eliminaTutti("notizia", id);
     res.json({ success: true });
   } catch (error) {
     console.error("Errore nell'eliminazione della notizia:", error);
@@ -352,7 +362,24 @@ router.delete("/notizia/:id", isLoggedIn, isAdmin, async (req, res) => {
   }
 });
 
-// Edit news - redirect to create form with id
+// Copia una notizia in una nuova bozza (senza foto e documenti)
+router.post("/notizia/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, res) => {
+  try {
+    const id = parseIdParam(req.params.id);
+    const notizia = id ? await dao.getNotiziaById(id) : null;
+    if (!notizia) return res.status(404).json({ error: "Notizia non trovata" });
+    const copia = await dao.createNotizia({
+      titolo: `${notizia.titolo} (copia)`.slice(0, 255), sottotitolo: notizia.sottotitolo, contenuto: notizia.contenuto,
+      immagine_principale_id: null, autore_id: req.user.id, pubblicata: false,
+    });
+    res.status(201).json({ success: true, url: `/notizie/edit/${copia.id}` });
+  } catch (error) {
+    console.error("Errore nella copia della notizia:", error);
+    res.status(500).json({ error: "Copia non riuscita, riprova." });
+  }
+});
+
+// Edit news
 router.get("/notizie/edit/:id", canEditNotizia, async (req, res) => {
   const id = parseIdParam(req.params.id);
   if (!id)
@@ -362,14 +389,24 @@ router.get("/notizie/edit/:id", canEditNotizia, async (req, res) => {
         message: "ID notizia non valido",
         error: { status: 400 },
       });
-  res.redirect(`/crea-notizie?id=${id}`);
+  // Si apre qui: /crea-notizie è chiusa a chi può modificare solo le proprie notizie
+  try {
+    const notizia = await dao.getNotiziaById(id);
+    if (!notizia)
+      return res.status(404).render("error", { message: "Notizia non trovata", error: { status: 404 } });
+    const allegati = await daoAllegati.elenco("notizia", id);
+    res.render("notizia", { user: req.user, notizia, allegati, error: null });
+  } catch (error) {
+    console.error("Errore nel caricamento della notizia da modificare:", error);
+    res.status(500).render("error", { message: "Errore nel caricamento della notizia", error: { status: 500 } });
+  }
 });
 
 // Upload immagine per notizia
 router.post(
   "/notizia/:id/upload-immagine",
   isLoggedIn,
-  isAdminOrDirigente,
+  canEditNotizia,
   (req, res, next) => {
     upload.single("immagine")(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -484,7 +521,7 @@ router.post(
 router.delete(
   "/notizia/:id/immagine",
   isLoggedIn,
-  isAdminOrDirigente,
+  canEditNotizia,
   async (req, res) => {
     try {
       const notiziaId = parseIdParam(req.params.id);

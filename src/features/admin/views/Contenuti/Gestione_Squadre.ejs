@@ -69,6 +69,7 @@
                                         <tr>
                                             <th>ID</th>
                                             <th>Nome Squadra</th>
+                                            <th>Categoria</th>
                                             <th>Anno Fondazione</th>
                                             <th>Dirigenti</th>
                                             <th class="text-center">Giocatori</th>
@@ -83,6 +84,7 @@
                                                     <td>
                                                         <div class="fw-semibold"><%= squadra.nome %></div>
                                                     </td>
+                                                    <td><%= (categoriaDi(squadra) || {}).nome || 'Da scegliere' %></td>
                                                     <td><%= squadra.Anno %></td>
                                                     <td>
                                                         <% if (squadra.dirigenti && squadra.dirigenti.length > 0) { %>

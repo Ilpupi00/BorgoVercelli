@@ -34,4 +34,14 @@ function pulisciHtml(html) {
   return sanitizeHtml(String(html ?? ''), OPZIONI);
 }
 
-module.exports = { pulisciHtml };
+/** Testo semplice per riassunti e anteprime (da mostrare sempre con <%= %>) */
+function testoSemplice(html) {
+  return String(html ?? '')
+    .replace(/<\/(p|li|h\d|blockquote|pre)>|<br[^>]*>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+module.exports = { pulisciHtml, testoSemplice };

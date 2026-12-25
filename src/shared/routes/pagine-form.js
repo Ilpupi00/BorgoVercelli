@@ -12,6 +12,7 @@ const daoPreferenze = require("../../features/users/services/dao-preferenze");
 const daoDatiPersonali = require("../../features/users/services/dao-dati-personali");
 const recensioniDao = require("../../features/recensioni/services/dao-recensioni");
 const squadreDao = require("../../features/squadre/services/dao-squadre");
+const { CATEGORIE } = require("../utils/categorie-squadra");
 const dirigentiDao = require("../../features/squadre/services/dao-dirigenti-squadre");
 const galleriaDao = require("../../features/galleria/services/dao-galleria");
 const campiDao = require("../../features/prenotazioni/services/dao-campi");
@@ -232,6 +233,7 @@ router.get("/admin/squadre/nuova", isLoggedIn, isAdmin, pagina(async () => {
     azione: "/createsquadra", salva: "Crea squadra",
     sezioni: [{ titolo: "La squadra", campi: [
       { nome: "nome", etichetta: "Nome", obbligatorio: true, esempio: "Es. Under 19", meta: true },
+      { nome: "categoria", etichetta: "Categoria", tipo: "scelta", valore: "", meta: true, opzioni: opzioni(["", "Ricavala dal nome"], ...CATEGORIE.map((c) => [c.nome, `${c.nome}, ${c.inCampo} in campo`])) },
       { nome: "annoFondazione", etichetta: "Anno", tipo: "number", valore: anno, min: 1900, max: anno, obbligatorio: true, meta: true },
     ] }],
   };

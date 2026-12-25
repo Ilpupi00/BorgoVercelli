@@ -50,6 +50,15 @@
                                     </label>
                                     <input type="number" class="form-control" id="annoFondazione" name="anno" value="<%= squadra.anno_fondazione || squadra.anno || squadra.Anno || '' %>" required min="1900" max="<%= new Date().getFullYear() %>" placeholder="Anno di fondazione">
                                 </div>
+                                <div class="col-md-6">
+                                    <label for="categoria" class="form-label">
+                                        <i class="fas fa-layer-group text-primary"></i> Categoria
+                                    </label>
+                                    <select class="form-select" id="categoria" name="categoria">
+                                        <option value="">Ricavala dal nome</option>
+                                        <% CATEGORIE.forEach((c) => { %><option value="<%= c.nome %>"<%= squadra.categoria === c.nome ? ' selected' : '' %>><%= c.nome %>, <%= c.inCampo %> in campo</option><% }) %>
+                                    </select>
+                                </div>
                                 <div class="col-12">
                                     <label for="fotoSquadra" class="form-label">
                                         <i class="fas fa-camera text-warning"></i> Logo Squadra
@@ -315,7 +324,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/scroll-reveal.js"></script>
     <script src="/assets/scripts/components/AdminGlobal.js?v=2"></script>
-    <script src="/assets/scripts/modifica_squadra.js?v=2"></script>
+    <script src="/assets/scripts/modifica_squadra.js?v=3"></script>
     <script>
         window.userType = <%= user.tipo_utente_id %>;
     </script>

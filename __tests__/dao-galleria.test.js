@@ -45,7 +45,7 @@ describe('DAO Galleria', () => {
       expect(sql).toMatch(/n\.pubblicata = TRUE/);
       expect(sql).toMatch(/e\.pubblicato = TRUE/);
       expect(sql).not.toMatch(/'utente'/);
-      expect(result.map((r) => r.link)).toEqual([null, '/notizia/7', '/squadre']);
+      expect(result.map((r) => r.link)).toEqual([null, '/notizia/7', '/squadre?squadra=4']);
       expect(result[0].url).toBe('/uploads/a.png');
     });
 

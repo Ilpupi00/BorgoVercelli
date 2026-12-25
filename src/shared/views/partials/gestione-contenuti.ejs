@@ -1,0 +1,135 @@
+<%
+  /* Elenco di gestione unico per eventi e notizie (gestione-contenuti.js e .css) */
+  const isEvento = tipo === 'evento';
+  const ruolo = user.tipo_utente_id;
+  const puo = {
+    scrivere: ruolo === 1 || ruolo === 2,
+    modificare: isEvento ? ruolo === 1 || ruolo === 2 : true,
+    eliminare: isEvento ? ruolo === 1 || ruolo === 2 : ruolo === 1,
+  };
+  const docs = typeof documenti !== 'undefined' && documenti ? documenti : {};
+  const adesso = new Date();
+  const fineDi = (v) => { const d = new Date(v.data_fine || v.data_inizio); if (!v.data_fine) d.setHours(23, 59, 59); return d; };
+  const righe = voci.map((v) => {
+    const pubblica = Boolean(isEvento ? v.pubblicato : v.pubblicata);
+    const passato = isEvento && fineDi(v) < adesso;
+    const foto = isEvento ? v.immagine_url : v.immagine && v.immagine.url;
+    return {
+      v, pubblica, passato, evidenza: Boolean(v.is_pinned),
+      foto: foto && !foto.endsWith('/Campo.png') ? foto : '',
+      gruppi: isEvento ? [passato ? 'passati' : 'prossimi', pubblica ? '' : 'bozze'] : [pubblica ? 'pubblicate' : 'bozze', v.is_pinned ? 'evidenza' : ''],
+      testo: [v.titolo, isEvento ? v.luogo : v.sottotitolo, isEvento ? v.tipo_evento : v.autore].filter(Boolean).join(' ').toLowerCase(),
+    };
+  });
+  // Prima i prossimi, dal più vicino; poi i passati, dal più recente
+  if (isEvento) righe.sort((a, b) => a.passato - b.passato || (a.passato ? -1 : 1) * (new Date(a.v.data_inizio) - new Date(b.v.data_inizio)));
+  const quanti = (g) => righe.filter((r) => r.gruppi.includes(g)).length;
+  const schede = isEvento
+    ? [['prossimi', 'Prossimi'], ['passati', 'Passati'], ['bozze', 'Bozze']]
+    : [['pubblicate', 'Pubblicate'], ['bozze', 'Bozze'], ['evidenza', 'In evidenza']];
+  const iniziale = isEvento && quanti('prossimi') ? 'prossimi' : 'tutti';
+  const tipiEvento = isEvento ? [...new Set(voci.map((v) => v.tipo_evento).filter(Boolean))].sort() : [];
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= isEvento ? 'Eventi' : 'Notizie' %> - Admin | A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/gestione-contenuti.css?v=1">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <%- include('sidebar.ejs') %>
+            <main class="col-lg-9 col-xl-10 px-4 py-5">
+                <div class="admin-container gc" data-tipo="<%= tipo %>" data-iniziale="<%= iniziale %>">
+                    <header class="admin-page-header">
+                        <div class="admin-page-header-content">
+                            <h1><%= isEvento ? 'Eventi' : 'Notizie' %></h1>
+                            <p class="admin-page-subtitle"><%= isEvento ? 'Il calendario della società: scrivi, pubblica e allega i documenti.' : 'Scrivi, pubblica e metti in evidenza le notizie della società.' %></p>
+                        </div>
+                        <% if (puo.scrivere) { %>
+                        <div class="admin-page-header-actions">
+                            <a href="<%= isEvento ? '/evento/crea-evento' : '/crea-notizie' %>" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> <%= isEvento ? 'Nuovo evento' : 'Nuova notizia' %></a>
+                        </div>
+                        <% } %>
+                    </header>
+
+                    <div class="gc-filtri">
+                        <div class="gc-schede" role="group" aria-label="Mostra">
+                            <% schede.forEach(([g, etichetta]) => { %>
+                            <button type="button" data-gruppo="<%= g %>" aria-pressed="false"><%= etichetta %> <span><%= quanti(g) %></span></button>
+                            <% }) %>
+                            <button type="button" data-gruppo="tutti" aria-pressed="false"><%= isEvento ? 'Tutti' : 'Tutte' %> <span><%= righe.length %></span></button>
+                        </div>
+                        <div class="gc-cerca">
+                            <input type="search" class="form-control" placeholder="<%= isEvento ? 'Cerca per titolo o luogo' : 'Cerca per titolo o autore' %>" aria-label="Cerca" data-cerca>
+                            <% if (tipiEvento.length > 1) { %>
+                            <select class="form-select" aria-label="Tipo di evento" data-filtro-tipo><option value="">Ogni tipo</option><% tipiEvento.forEach((t) => { %><option><%= t %></option><% }) %></select>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <ul class="gc-elenco">
+                        <% righe.forEach(({ v, pubblica, passato, evidenza, foto, gruppi, testo }) => {
+                             const d = isEvento ? new Date(v.data_inizio) : null;
+                             const url = `/${tipo}/${v.id}`;
+                             const modifica = isEvento ? `/evento/crea-evento/${v.id}` : `/notizie/edit/${v.id}`;
+                             const n = docs[v.id] || 0;
+                             const mia = puo.modificare && (ruolo !== 4 || String(v.autore_id) === String(user.id)); // il dirigente lavora solo sulle sue
+                        %>
+                        <li class="gc-riga<%= passato ? ' is-passato' : '' %>" data-id="<%= v.id %>" data-titolo="<%= v.titolo %>" data-pubblica="<%= pubblica %>" data-gruppi="<%= gruppi.filter(Boolean).join(' ') %>" data-testo="<%= testo %>" data-tipo-evento="<%= v.tipo_evento || '' %>">
+                            <% if (isEvento) { %>
+                            <time class="gc-data" datetime="<%= v.data_inizio %>"><b><%= d.getDate() %></b><span><%= d.toLocaleDateString('it-IT', { month: 'short' }) %><% if (d.getFullYear() !== adesso.getFullYear()) { %> <%= d.getFullYear() %><% } %></span></time>
+                            <% } %>
+                            <span class="gc-foto"><% if (foto) { %><img src="<%= foto %>" alt="" loading="lazy" onerror="this.remove()"><% } %></span>
+                            <div class="gc-testo">
+                                <h2><a href="<%= mia ? modifica : url %>"><%= v.titolo %></a></h2>
+                                <p>
+                                    <b class="gc-stato<%= pubblica ? ' is-pubblica' : '' %>" data-stato><%= pubblica ? (isEvento ? 'Pubblicato' : 'Pubblicata') : 'Bozza' %></b>
+                                    <% if (isEvento) { %>
+                                    <span><%= d.toLocaleDateString('it-IT', { weekday: 'long' }) %>, ore <%= d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) %></span>
+                                    <% if (v.luogo) { %><span><%= v.luogo %></span><% } %>
+                                    <% if (v.tipo_evento) { %><span><%= v.tipo_evento %></span><% } %>
+                                    <% } else { %>
+                                    <span><%= new Date(v.data_pubblicazione || v.created_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+                                    <% if (v.autore) { %><span><%= v.autore %></span><% } %>
+                                    <% if (pubblica) { %><span><%= v.visualizzazioni || 0 %> <%= v.visualizzazioni === 1 ? 'lettura' : 'letture' %></span><% } %>
+                                    <% } %>
+                                    <% if (n) { %><span><i class="bi bi-paperclip" aria-hidden="true"></i> <%= n %> <%= n === 1 ? 'documento' : 'documenti' %></span><% } %>
+                                </p>
+                            </div>
+                            <div class="gc-azioni">
+                                <% if (mia) { %><a class="btn btn-soft" href="<%= modifica %>">Modifica</a><% } %>
+                                <% if (mia || isEvento) { %><button type="button" class="btn btn-soft" data-azione="pubblica"><%= pubblica ? 'Ritira' : 'Pubblica' %></button><% } %>
+                                <% if (!isEvento && ruolo !== 4) { %>
+                                <button type="button" class="gc-icona" data-azione="evidenza" aria-pressed="<%= evidenza %>" title="In evidenza" aria-label="In evidenza: <%= v.titolo %>"><i class="bi bi-star<%= evidenza ? '-fill' : '' %>" aria-hidden="true"></i></button>
+                                <% } %>
+                                <a class="gc-icona" href="<%= url %>" target="_blank" rel="noopener" title="Vedi" aria-label="Vedi <%= v.titolo %>"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                <% if (puo.scrivere) { %><button type="button" class="gc-icona" data-azione="duplica" title="Duplica" aria-label="Duplica <%= v.titolo %>"><i class="bi bi-copy" aria-hidden="true"></i></button><% } %>
+                                <% if (puo.eliminare) { %><button type="button" class="gc-icona is-elimina" data-azione="elimina" title="Elimina" aria-label="Elimina <%= v.titolo %>"><i class="bi bi-trash3" aria-hidden="true"></i></button><% } %>
+                            </div>
+                        </li>
+                        <% }) %>
+                    </ul>
+                    <p class="ui-empty gc-vuoto" <%= righe.length ? 'hidden' : '' %>><%= righe.length ? 'Nessun risultato con questi filtri.' : (isEvento ? 'Non ci sono ancora eventi.' : 'Non ci sono ancora notizie.') %></p>
+                    <div class="gc-altre" hidden><button type="button" class="btn btn-soft">Mostra altri</button></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/scripts/components/AdminGlobal.js?v=2"></script>
+    <script src="/assets/scripts/modifiche-admin.js"></script>
+    <script src="/assets/scripts/components/Admin.js"></script>
+    <script src="/assets/scripts/gestione-contenuti.js?v=1"></script>
+</body>
+</html>

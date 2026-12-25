@@ -9,7 +9,7 @@
     body { overflow-x: clip; }
 
     /* ---------- Fasce dei titoli: il testo resta indietro mentre la fascia sale ---------- */
-    .ui-page-head > *, .soc-head > div, .sq-head-text { animation: sc-indietro linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+    .ui-page-head > *, .soc-head > div { animation: sc-indietro linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
     .ui-page-head h1::after { transform-origin: left; animation: sc-riga linear both; animation-timeline: scroll(root); animation-range: 0 320px; }
 
     /* ---------- Homepage ---------- */
@@ -41,8 +41,8 @@
 
     /* ---------- Notizie, eventi, campi: la foto scorre dentro la cornice ---------- */
     .notizia-card, .event-card, .pren-card { overflow: clip; }
-    .notizia-card .card-image, .event-card .card-img-container, .pren-card .pren-media, .gal-feature, .art-cover { overflow: clip; view-timeline: --foto; }
-    .notizia-card .card-image img, .event-card .card-img-container img, .pren-card .pren-foto, .gal-feature .centered-image, .art-cover img { animation: sc-scorre linear both; animation-timeline: --foto; animation-range: cover; }
+    .notizia-card .card-image, .event-card .card-img-container, .pren-card .pren-media, .art-cover { overflow: clip; view-timeline: --foto; }
+    .notizia-card .card-image img, .event-card .card-img-container img, .pren-card .pren-foto, .art-cover img { animation: sc-scorre linear both; animation-timeline: --foto; animation-range: cover; }
     /* Lo stemma al posto della foto resta intero */
     :is(.home-news-media, .card-image, .card-img-container) img:is([src$="/Campo.png"], [src$="/default-news.jpg"], [src$="/default-event.jpg"]) { animation: none; }
 
@@ -51,10 +51,6 @@
     .art-body { view-timeline: --lettura; }
     .art::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1040; height: 4px; background: var(--ui-primary); transform-origin: left; animation: sc-traccia linear both; animation-timeline: --lettura; animation-range: entry 0% exit 0%; }
     .art-cover { animation: sc-stringe linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-
-    /* ---------- Squadre ---------- */
-    .sq-crest { animation: sc-moneta linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
-    .sq-roster { overflow: clip; }
 
     /* ---------- Società ---------- */
     .soc-values h2 { width: fit-content; background: linear-gradient(90deg, var(--ui-primary) 50%, color-mix(in srgb, var(--ui-text) 28%, transparent) 50%) 100% 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sc-colora linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
@@ -66,9 +62,9 @@
     /* ---------- Classifica ---------- */
     .camp-table { overflow: clip; }
 
-    /* ---------- Galleria: le foto si aprono dal centro ---------- */
-    .gallery-item .image-wrapper { overflow: clip; animation: sc-apre linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
-    .gallery-item:nth-child(even) .image-wrapper { animation-name: sc-apre-alto; }
+    /* ---------- Galleria e rosa: le foto si aprono dal centro ---------- */
+    .gal-foto, .sq-figura { overflow: clip; animation: sc-apre linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+    .gal-foto:nth-child(even), .sq-carta:nth-child(even) .sq-figura { animation-name: sc-apre-alto; }
 
     /* ---------- Recensioni ---------- */
     .rec-summary .progress { overflow: clip; }
@@ -90,9 +86,9 @@
     @media (min-width: 992px) {
       .changelog-quando { position: sticky; top: calc(var(--ui-nav-h, 72px) + 24px); }
       /* Le tabelle scorrono di lato solo sui telefoni: qui ogni riga può avere la sua entrata */
-      .sq-roster .table-responsive, .camp-table .table-responsive { overflow: visible; }
-      .sq-roster tbody tr > *, .camp-table tbody tr > * { animation: sc-riga-entra linear both; animation-timeline: --riga; animation-range: entry 0% cover 22%; }
-      .sq-roster tbody tr, .camp-table tbody tr { view-timeline: --riga; }
+      .camp-table .table-responsive { overflow: visible; }
+      .camp-table tbody tr > * { animation: sc-riga-entra linear both; animation-timeline: --riga; animation-range: entry 0% cover 22%; }
+      .camp-table tbody tr { view-timeline: --riga; }
       .camp-table tbody tr > :last-child { animation-name: sc-punti; }
     }
   }
@@ -114,7 +110,6 @@
 @keyframes sc-cartellino { from { rotate: var(--da); translate: 0 90px; } }
 @keyframes sc-scorre { from { scale: 1.22; translate: 0 -9%; } to { scale: 1.22; translate: 0 9%; } }
 @keyframes sc-stringe { to { scale: .86; } }
-@keyframes sc-moneta { to { rotate: y 360deg; scale: .8; } }
 @keyframes sc-colora { to { background-position: 0 0; } }
 @keyframes sc-rotola { from { rotate: -200deg; scale: .4; } }
 @keyframes sc-allarga { from { scale: .84; } }
