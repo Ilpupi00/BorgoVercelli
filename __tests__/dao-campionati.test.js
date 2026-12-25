@@ -221,3 +221,8 @@ describe("DAO Campionati", () => {
     });
   });
 });
+
+it("non usa funzioni di SQLite: su Postgres datetime('now') fallisce", () => {
+  const sorgente = require("fs").readFileSync(require.resolve("../src/features/campionati/services/dao-campionati"), "utf8");
+  expect(sorgente).not.toMatch(/datetime\(/);
+});

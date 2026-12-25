@@ -186,7 +186,7 @@ exports.createCampionato = async function (campionatoData) {
         INSERT INTO CAMPIONATI (nome, stagione, categoria, fonte_esterna_id, url_fonte, attivo, 
                                 promozione_diretta, playoff_start, playoff_end, playout_start, playout_end, 
                                 retrocessione_diretta, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
     `;
 
   const values = [
@@ -252,7 +252,7 @@ exports.updateCampionato = async function (id, campionatoData) {
         UPDATE CAMPIONATI
         SET nome = ?, stagione = ?, categoria = ?, fonte_esterna_id = ?, url_fonte = ?, attivo = ?, 
             promozione_diretta = ?, playoff_start = ?, playoff_end = ?, playout_start = ?, playout_end = ?, 
-            retrocessione_diretta = ?, updated_at = datetime('now')
+            retrocessione_diretta = ?, updated_at = NOW()
         WHERE id = ?
     `;
 
@@ -347,7 +347,7 @@ exports.deleteCampionato = async function (id) {
 exports.toggleCampionatoStatus = async function (id, attivo) {
   const sql = `
         UPDATE CAMPIONATI
-        SET attivo = ?, updated_at = datetime('now')
+        SET attivo = ?, updated_at = NOW()
         WHERE id = ?
     `;
 
@@ -482,7 +482,7 @@ exports.addSquadraCampionato = async function (campionatoId, squadraData) {
         INSERT INTO CLASSIFICA (campionato_id, squadra_nome, nostra_squadra_id, posizione, punti, 
                                partite_giocate, vittorie, pareggi, sconfitte, gol_fatti, gol_subiti, 
                                differenza_reti, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
     `;
 
   const values = [
@@ -606,7 +606,7 @@ exports.updateSquadraCampionato = async function (
         UPDATE CLASSIFICA
         SET posizione = ?, punti = ?, partite_giocate = ?, vittorie = ?, pareggi = ?, 
             sconfitte = ?, gol_fatti = ?, gol_subiti = ?, differenza_reti = ?, 
-            ultimo_aggiornamento = datetime('now'), updated_at = datetime('now')
+            ultimo_aggiornamento = NOW(), updated_at = NOW()
         WHERE campionato_id = ? AND squadra_nome = ?
     `;
 
