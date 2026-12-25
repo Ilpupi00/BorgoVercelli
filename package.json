@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node ./src/server/www",
+    "build:mappa": "esbuild tools/mappa-3d/main.js --bundle --format=esm --minify --target=es2022 --legal-comments=eof --outfile=src/public/assets/scripts/components/Mappa3D.js",
     "build:stemma": "esbuild tools/stemma-3d/main.ts --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=src/public/assets/scripts/components/Stemma3D.js",
     "worker:notifications": "node scripts/worker-notifications.js",
     "test:notifications": "node scripts/test-notification-system.js",

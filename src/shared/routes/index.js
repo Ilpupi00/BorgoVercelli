@@ -294,6 +294,18 @@ router.get("/prenotazione", async (req, res) => {
   }
 });
 
+// Mappa 3D del centro sportivo
+router.get("/centro-sportivo", async (req, res) => {
+  try {
+    const daoPrenotazione = require("../../features/prenotazioni/services/dao-prenotazione");
+    const campi = (await daoPrenotazione.getCampiAttivi()) || [];
+    res.render("centro-sportivo", { campi });
+  } catch (error) {
+    console.error("Errore nel caricamento della mappa del centro:", error);
+    res.status(500).render("error", { message: "Non riusciamo ad aprire la mappa. Riprova tra poco.", error: { status: 500 } });
+  }
+});
+
 router.get("/login", (req, res) => {
   res.render("Login");
 });
