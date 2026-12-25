@@ -5,77 +5,23 @@ const anteprima = (html) => {
 
 class Profilo {
   constructor() {
-    this.currentUser = window.currentUser || {};
     this.init();
   }
 
   init() {
     this.setupEventListeners();
-    this.setupTelefonoValidation();
     this.setupPushNotifications();
-    this.setupSelectPrefill();
     this.caricaRecensioniUtente();
     this.caricaNotizieEventiUtente();
   }
 
   setupEventListeners() {
-    // Azioni profilo (menu / link). Supporta più trigger.
-    const editProfileTriggers = document.querySelectorAll(
-      '[data-action="edit-profile"], [onclick="modificaPreferenze()"]'
-    );
-    editProfileTriggers.forEach((el) => {
-      el.addEventListener("click", (e) => {
-        if (el.tagName === "A") e.preventDefault();
-        this.modificaPreferenze();
-      });
-    });
-
-    const changePasswordTriggers = document.querySelectorAll(
-      '[data-action="change-password"], [onclick="cambiaPassword()"]'
-    );
-    changePasswordTriggers.forEach((el) => {
-      el.addEventListener("click", (e) => {
-        if (el.tagName === "A") e.preventDefault();
-        this.cambiaPassword();
-      });
-    });
-
-    // Form modifica profilo
-    const editProfileForm = document.getElementById("editProfileForm");
-    if (editProfileForm) {
-      editProfileForm.addEventListener("submit", (e) =>
-        this.handleEditProfile(e)
-      );
-    }
-
-    // Form cambio password
-    const changePasswordForm = document.getElementById("changePasswordForm");
-    if (changePasswordForm) {
-      changePasswordForm.addEventListener("submit", (e) =>
-        this.handleChangePassword(e)
-      );
-    }
-
-    // Form modifica recensione
-    const editReviewForm = document.getElementById("editReviewForm");
-    if (editReviewForm) {
-      editReviewForm.addEventListener("submit", (e) =>
-        this.handleEditReview(e)
-      );
-    }
-
     // Conferma eliminazione recensione
     const confirmDeleteReview = document.getElementById("confirmDeleteReview");
     if (confirmDeleteReview) {
       confirmDeleteReview.addEventListener("click", () =>
         this.handleDeleteReview()
       );
-    }
-
-    // Upload foto profilo
-    const profilePicForm = document.getElementById("profilePicForm");
-    if (profilePicForm) {
-      profilePicForm.addEventListener("submit", (e) => this.handleUploadPic(e));
     }
 
     // Fallback: assicurati che i pulsanti con data-bs-dismiss chiudano effettivamente il modal
@@ -112,53 +58,6 @@ class Profilo {
       // lasciare silenzioso: il fallback è opzionale
       console.warn("Profilo: impossibile applicare fallback dismiss", err);
     }
-  }
-
-  modificaPreferenze() {
-    const modal = new bootstrap.Modal(
-      document.getElementById("editProfileModal")
-    );
-    modal.show();
-
-    if (this.currentUser) {
-      document.getElementById("editNome").value = this.currentUser.nome || "";
-      document.getElementById("editCognome").value =
-        this.currentUser.cognome || "";
-      document.getElementById("editEmail").value = this.currentUser.email || "";
-      document.getElementById("editTelefono").value =
-        this.currentUser.telefono || "";
-
-      // Data di nascita: usa la stringa diretta (evita shift di timezone con new Date())
-      if (this.currentUser.data_nascita) {
-        document.getElementById("editDataNascita").value =
-          String(this.currentUser.data_nascita).split("T")[0];
-      }
-
-      // Codice fiscale
-      if (this.currentUser.codice_fiscale) {
-        document.getElementById("editCodiceFiscale").value =
-          this.currentUser.codice_fiscale.toUpperCase();
-      }
-
-      // Preferenze sportive
-      document.getElementById("ruoloPreferito").value =
-        this.currentUser.ruolo_preferito || "";
-      document.getElementById("piedePreferito").value =
-        this.currentUser.piede_preferito || "";
-    }
-
-    setTimeout(() => {
-      document.getElementById("ruoloPreferito").focus();
-    }, 500);
-  }
-
-  cambiaPassword() {
-    const modal = new bootstrap.Modal(
-      document.getElementById("changePasswordModal")
-    );
-    modal.show();
-    document.getElementById("changePasswordForm").reset();
-    document.getElementById("changePasswordMsg").innerHTML = "";
   }
 
   async caricaRecensioniUtente() {
@@ -217,9 +116,9 @@ class Profilo {
                             </small>
                         </div>
                         <div class="btn-group" role="group">
-                            <button class="btn btn-sm btn-outline-warning" onclick="profilo.modificaRecensione(${recensione.id})" title="Modifica">
+                            <a class="btn btn-sm btn-outline-warning" href="/profilo/recensioni/${recensione.id}" title="Modifica">
                                 <i class="bi bi-pencil"></i>
-                            </button>
+                            </a>
                             <button class="btn btn-sm btn-outline-danger" data-titolo="${escHtml(recensione.titolo)}" onclick="profilo.confermaEliminaRecensione(${recensione.id}, this.dataset.titolo)" title="Elimina">
                                 <i class="bi bi-trash"></i>
                             </button>
@@ -470,31 +369,6 @@ class Profilo {
     container.innerHTML = html;
   }
 
-  modificaRecensione(recensioneId) {
-    fetch("/recensioni/mie")
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          const recensione = data.recensioni.find((r) => r.id == recensioneId);
-          if (recensione) {
-            document.getElementById("editReviewId").value = recensione.id;
-            document.getElementById("editReviewRating").value =
-              recensione.valutazione;
-            document.getElementById("editReviewTitle").value =
-              recensione.titolo;
-            document.getElementById("editReviewContent").value =
-              recensione.contenuto;
-
-            const modal = new bootstrap.Modal(
-              document.getElementById("editReviewModal")
-            );
-            modal.show();
-          }
-        }
-      })
-      .catch((error) => console.error("Errore caricamento recensione:", error));
-  }
-
   confermaEliminaRecensione(recensioneId, titolo) {
     document.getElementById("deleteReviewId").value = recensioneId;
     document.getElementById("deleteReviewTitle").textContent = titolo;
@@ -503,48 +377,6 @@ class Profilo {
       document.getElementById("deleteReviewModal")
     );
     modal.show();
-  }
-
-  async handleEditReview(e) {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData);
-    const recensioneId = document.getElementById("editReviewId").value;
-
-    try {
-      const response = await fetch(`/recensioni/${recensioneId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        document.getElementById("editReviewMsg").innerHTML =
-          '<div class="alert alert-success">Recensione aggiornata con successo!</div>';
-
-        setTimeout(() => {
-          const modal = bootstrap.Modal.getInstance(
-            document.getElementById("editReviewModal")
-          );
-          if (modal) modal.hide();
-          this.caricaRecensioniUtente();
-        }, 1500);
-      } else {
-        document.getElementById("editReviewMsg").innerHTML =
-          '<div class="alert alert-danger">Errore: ' +
-          (escHtml(result.error) || "Errore sconosciuto") +
-          "</div>";
-      }
-    } catch (error) {
-      console.error("Errore modifica recensione:", error);
-      document.getElementById("editReviewMsg").innerHTML =
-        '<div class="alert alert-danger">Errore di connessione</div>';
-    }
   }
 
   async handleDeleteReview() {
@@ -571,219 +403,6 @@ class Profilo {
     } catch (error) {
       console.error("Errore eliminazione recensione:", error);
       alert("Errore di connessione");
-    }
-  }
-
-  async handleEditProfile(e) {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData);
-
-    // La validazione è già gestita dal pattern HTML5 del form
-
-    try {
-      const response = await fetch("/profilo", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        document.getElementById("editProfileMsg").innerHTML =
-          '<div class="alert alert-success">Profilo aggiornato con successo!</div>';
-        setTimeout(() => {
-          location.reload();
-        }, 1500);
-      } else {
-        document.getElementById("editProfileMsg").innerHTML =
-          '<div class="alert alert-danger">Errore: ' + escHtml(result.error) + "</div>";
-      }
-    } catch (error) {
-      document.getElementById("editProfileMsg").innerHTML =
-        '<div class="alert alert-danger">Errore di connessione</div>';
-    }
-  }
-
-  async handleChangePassword(e) {
-    e.preventDefault();
-
-    const currentPassword = document.getElementById("currentPassword").value;
-    const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-
-    if (newPassword !== confirmPassword) {
-      document.getElementById("changePasswordMsg").innerHTML =
-        '<div class="alert alert-danger">Le password non coincidono.</div>';
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      document.getElementById("changePasswordMsg").innerHTML =
-        '<div class="alert alert-danger">La password deve essere di almeno 6 caratteri.</div>';
-      return;
-    }
-
-    try {
-      const response = await fetch("/api/user/change-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          currentPassword: currentPassword,
-          newPassword: newPassword,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        document.getElementById("changePasswordMsg").innerHTML =
-          '<div class="alert alert-success">Password cambiata con successo!</div>';
-        setTimeout(() => {
-          bootstrap.Modal.getInstance(
-            document.getElementById("changePasswordModal")
-          ).hide();
-        }, 2000);
-      } else {
-        document.getElementById("changePasswordMsg").innerHTML =
-          '<div class="alert alert-danger">Errore: ' + escHtml(result.error) + "</div>";
-      }
-    } catch (error) {
-      document.getElementById("changePasswordMsg").innerHTML =
-        '<div class="alert alert-danger">Errore di connessione</div>';
-    }
-  }
-
-  async handleUploadPic(e) {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const file = formData.get("profilePic");
-
-    if (!file || file.size === 0) {
-      document.getElementById("uploadPicMsg").innerHTML =
-        '<div class="alert alert-warning">Seleziona un file valido</div>';
-      return;
-    }
-
-    // Validazione lato client
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    if (file.size > maxSize) {
-      document.getElementById("uploadPicMsg").innerHTML =
-        '<div class="alert alert-danger">File troppo grande. Massimo 5MB.</div>';
-      return;
-    }
-
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-    if (!allowedTypes.includes(file.type)) {
-      document.getElementById("uploadPicMsg").innerHTML =
-        '<div class="alert alert-danger">Tipo file non supportato. Usa JPEG, PNG, GIF o WebP.</div>';
-      return;
-    }
-
-    // Mostra loading
-    document.getElementById("uploadPicMsg").innerHTML =
-      '<div class="alert alert-info">Caricamento in corso...</div>';
-
-    try {
-      const response = await fetch("/update-profile-pic", {
-        method: "POST",
-        body: formData,
-        credentials: "same-origin",
-      });
-
-      let result;
-      try {
-        result = await response.json();
-      } catch (parseError) {
-        throw new Error("Risposta non valida dal server");
-      }
-
-      if (response.ok && result.success) {
-        document.getElementById("uploadPicMsg").innerHTML =
-          '<div class="alert alert-success">Foto profilo aggiornata con successo!</div>';
-
-        setTimeout(() => {
-          const modal = bootstrap.Modal.getInstance(
-            document.getElementById("uploadPicModal")
-          );
-          if (modal) {
-            modal.hide();
-          }
-          location.reload();
-        }, 1500);
-      } else {
-        const errorMsg = result.error || "Errore sconosciuto";
-        document.getElementById(
-          "uploadPicMsg"
-        ).innerHTML = `<div class="alert alert-danger">Errore: ${escHtml(errorMsg)}</div>`;
-      }
-    } catch (error) {
-      console.error("Errore upload:", error);
-      document.getElementById("uploadPicMsg").innerHTML =
-        '<div class="alert alert-danger">Errore di connessione. Riprova più tardi.</div>';
-    }
-  }
-  // ──────────────────────────────────────────────
-  // Validazione telefono in tempo reale
-  // ──────────────────────────────────────────────
-  setupTelefonoValidation() {
-    const telefonoInput = document.getElementById("editTelefono");
-    if (!telefonoInput) return;
-
-    // Auto-normalizza con +39
-    telefonoInput.addEventListener("input", function () {
-      let val = this.value.trim();
-      if (val.length > 0 && !val.startsWith("+")) {
-        this.value = "+39" + val.replace(/^0/, "");
-      }
-      // Rimuovi caratteri non validi (permetti solo +, numeri e spazi)
-      this.value = this.value.replace(/[^+0-9\s]/g, "");
-    });
-
-    // Valida al blur
-    telefonoInput.addEventListener("blur", function () {
-      let val = this.value.trim();
-      if (val && !val.startsWith("+39")) {
-        this.value = "+39" + val.replace(/^0/, "");
-      }
-      const phoneRegex = /^\+39\s?[0-9]{9,10}$/;
-      if (val && !phoneRegex.test(this.value)) {
-        this.classList.add("is-invalid");
-        this.classList.remove("is-valid");
-      } else if (val) {
-        this.classList.remove("is-invalid");
-        this.classList.add("is-valid");
-      }
-    });
-
-    // Pre-normalizza il valore esistente
-    if (telefonoInput.value) {
-      let tel = telefonoInput.value.trim();
-      if (tel && !tel.startsWith("+39")) {
-        telefonoInput.value = "+39" + tel.replace(/^0/, "");
-      }
-    }
-  }
-
-  // ──────────────────────────────────────────────
-  // Prefill dei select sportivi da window.currentUser
-  // ──────────────────────────────────────────────
-  setupSelectPrefill() {
-    const cu = window.currentUser || {};
-    if (cu.ruolo_preferito) {
-      const ruoloSelect = document.getElementById("ruoloPreferito");
-      if (ruoloSelect) ruoloSelect.value = cu.ruolo_preferito;
-    }
-    if (cu.piede_preferito) {
-      const piedeSelect = document.getElementById("piedePreferito");
-      if (piedeSelect) piedeSelect.value = cu.piede_preferito;
     }
   }
 

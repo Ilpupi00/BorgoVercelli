@@ -7,18 +7,18 @@ document.addEventListener("DOMContentLoaded", function () {
   const campionatoId = document.getElementById("campionatoId").value;
   const form = document.getElementById("editChampionshipForm");
   const addTeamBtn = document.getElementById("addTeamBtn");
-  const confirmAddTeamBtn = document.getElementById("confirmAddTeamBtn");
 
   // Carica squadre del campionato
   loadTeams();
 
   // Event listeners
   form.addEventListener("submit", handleSubmit);
-  addTeamBtn.addEventListener("click", () => {
-    const modal = new bootstrap.Modal(document.getElementById("addTeamModal"));
-    modal.show();
+  // Aggiungere una squadra apre un'altra pagina: avvisa se ci sono modifiche da salvare
+  let modificato = false;
+  form.addEventListener("input", () => (modificato = true));
+  addTeamBtn.addEventListener("click", (e) => {
+    if (modificato && !confirm("Le modifiche al campionato non sono salvate. Uscire lo stesso?")) e.preventDefault();
   });
-  confirmAddTeamBtn.addEventListener("click", addTeam);
 });
 
 async function loadTeams() {
@@ -97,83 +97,6 @@ function renderTeams(teams) {
     `
     )
     .join("");
-}
-
-async function addTeam() {
-  const campionatoId = document.getElementById("campionatoId").value;
-  const squadraNome = document.getElementById("squadraSelect").value;
-  const posizione = parseInt(document.getElementById("posizioneInput").value);
-  const punti = parseInt(document.getElementById("puntiInput").value);
-  const vinte = parseInt(document.getElementById("vinteInput").value);
-  const pareggiate = parseInt(document.getElementById("pareggiteInput").value);
-  const perse = parseInt(document.getElementById("perseInput").value);
-  const golFatti = parseInt(document.getElementById("golFattiInput").value);
-  const golSubiti = parseInt(document.getElementById("golSubitiInput").value);
-
-  if (!squadraNome) {
-    window.AdminGlobal.ToastManager.show("Seleziona una squadra", "warning");
-    return;
-  }
-
-  const data = {
-    nome: squadraNome,
-    posizione,
-    punti,
-    vinte,
-    pareggiate,
-    perse,
-    gol_fatti: golFatti,
-    gol_subiti: golSubiti,
-  };
-
-  try {
-    window.AdminGlobal.LoadingOverlay.show();
-
-    const response = await fetch(
-      `/api/admin/campionati/${campionatoId}/squadre`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      }
-    );
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || "Errore aggiunta squadra");
-    }
-
-    window.AdminGlobal.ToastManager.show(
-      "Squadra aggiunta con successo",
-      "success"
-    );
-
-    // Chiudi modal e ricarica squadre
-    const modal = bootstrap.Modal.getInstance(
-      document.getElementById("addTeamModal")
-    );
-    modal.hide();
-    loadTeams();
-
-    // Reset form
-    document.getElementById("squadraSelect").value = "";
-    document.getElementById("posizioneInput").value = "1";
-    document.getElementById("puntiInput").value = "0";
-    document.getElementById("vinteInput").value = "0";
-    document.getElementById("pareggiteInput").value = "0";
-    document.getElementById("perseInput").value = "0";
-    document.getElementById("golFattiInput").value = "0";
-    document.getElementById("golSubitiInput").value = "0";
-  } catch (error) {
-    console.error("Errore:", error);
-    window.AdminGlobal.ToastManager.show(
-      error.message || "Errore aggiunta squadra",
-      "error"
-    );
-  } finally {
-    window.AdminGlobal.LoadingOverlay.hide();
-  }
 }
 
 async function removeTeam(squadraNome) {

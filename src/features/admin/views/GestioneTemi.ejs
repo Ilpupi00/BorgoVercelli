@@ -176,9 +176,9 @@
                     <div class="tab-pane fade" id="personalizzati" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="mb-0">I tuoi temi personalizzati</h5>
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#creaTemaModal">
+                            <a class="btn btn-primary" href="/admin/temi/nuovo">
                                 <i class="bi bi-plus-lg me-1"></i> Crea Nuovo Tema
-                            </button>
+                            </a>
                         </div>
 
                         <% if (temiPersonalizzati && temiPersonalizzati.length > 0) { %>
@@ -301,124 +301,8 @@
         </div>
     </div>
 
-    <!-- Modal Crea Tema Personalizzato -->
-    <div class="modal fade" id="creaTemaModal" tabindex="-1" aria-labelledby="creaTemaModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content" style="background-color: var(--card-bg); color: var(--text-primary);">
-                <div class="modal-header" style="border-color: var(--border-color);">
-                    <h5 class="modal-title" id="creaTemaModalLabel">
-                        <i class="bi bi-palette me-2"></i>Crea Tema Personalizzato
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="formCreaTema">
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label">Nome Tema <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="customNome" required placeholder="Es. Tema Estivo">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Slug (URL-safe) <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="customSlug" required placeholder="Es. tema-estivo" pattern="[a-z0-9-]+">
-                                <div class="form-text">Solo lettere minuscole, numeri e trattini.</div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label">Descrizione</label>
-                                <input type="text" class="form-control" id="customDesc" placeholder="Breve descrizione del tema">
-                            </div>
-                        </div>
-
-                        <h6 class="mb-3 border-bottom pb-2">Palette Colori</h6>
-                        <div class="row g-3">
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Colore Primario</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cPrimary" value="#0d6efd" style="width: 50px;">
-                                    <input type="text" class="form-control" id="tPrimary" value="#0d6efd" maxlength="7">
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Background</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cBg" value="#ffffff" style="width:50px;">
-                                    <input type="text" class="form-control" id="tBg" value="#ffffff" maxlength="7">
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Surface (Card)</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cSurface" value="#f8fafc" style="width:50px;">
-                                    <input type="text" class="form-control" id="tSurface" value="#f8fafc" maxlength="7">
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Testo Primario</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cText" value="#1e293b" style="width:50px;">
-                                    <input type="text" class="form-control" id="tText" value="#1e293b" maxlength="7">
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Navbar BG</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cNavbar" value="#0d6efd" style="width:50px;">
-                                    <input type="text" class="form-control" id="tNavbar" value="#0d6efd" maxlength="7">
-                                </div>
-                            </div>
-                            <div class="col-sm-6 col-md-4">
-                                <label class="form-label">Footer BG</label>
-                                <div class="input-group">
-                                    <input type="color" class="form-control form-control-color" id="cFooter" value="#1e293b" style="width:50px;">
-                                    <input type="text" class="form-control" id="tFooter" value="#1e293b" maxlength="7">
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer" style="border-color: var(--border-color);">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annulla</button>
-                    <button type="button" class="btn btn-primary" onclick="salvaTemasPersonalizzato()">
-                        <i class="bi bi-check-lg me-1"></i>Crea Tema
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-        // Sync color pickers con text inputs
-        const colorPairs = [
-            ['cPrimary', 'tPrimary'],
-            ['cBg', 'tBg'],
-            ['cSurface', 'tSurface'],
-            ['cText', 'tText'],
-            ['cNavbar', 'tNavbar'],
-            ['cFooter', 'tFooter']
-        ];
-        colorPairs.forEach(([pickerId, textId]) => {
-            const picker = document.getElementById(pickerId);
-            const text   = document.getElementById(textId);
-            if (!picker || !text) return;
-            picker.addEventListener('input', e => text.value = e.target.value);
-            text.addEventListener('input', e => {
-                if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) picker.value = e.target.value;
-            });
-        });
-
-        // Auto-genera slug dal nome
-        const nomeInput = document.getElementById('customNome');
-        const slugInput = document.getElementById('customSlug');
-        if (nomeInput && slugInput) {
-            nomeInput.addEventListener('input', e => {
-                slugInput.value = e.target.value.toLowerCase().trim()
-                    .replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-            });
-        }
-    </script>
 
     <script>
         // Imposta tema globale per tutti gli utenti
@@ -455,71 +339,6 @@
                     window.location.reload();
                 } else {
                     alert(data.message || 'Errore durante l\'eliminazione');
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Errore di connessione');
-            }
-        }
-
-        // Crea tema personalizzato
-        async function salvaTemasPersonalizzato() {
-            const form = document.getElementById('formCreaTema');
-            if (!form.checkValidity()) { form.reportValidity(); return; }
-
-            const primaryColor = document.getElementById('cPrimary').value;
-            const bgColor      = document.getElementById('cBg').value;
-            const surfaceColor = document.getElementById('cSurface').value;
-            const textColor    = document.getElementById('cText').value;
-            const navbarColor  = document.getElementById('cNavbar').value;
-            const footerColor  = document.getElementById('cFooter').value;
-
-            const colori = {
-                primary:         primaryColor,
-                primary_hover:   primaryColor + 'cc',
-                secondary:       primaryColor,
-                success:         '#22c55e',
-                danger:          '#ef4444',
-                warning:         '#f59e0b',
-                info:            '#3b82f6',
-                background:      bgColor,
-                surface:         surfaceColor,
-                text_primary:    textColor,
-                text_secondary:  textColor + '99',
-                border:          '#e2e8f0',
-                card_background: bgColor,
-                card_border:     '#e2e8f0',
-                card_shadow:     '0 1px 3px rgba(0,0,0,0.1)',
-                btn_primary_bg:  primaryColor,
-                btn_primary_text: '#ffffff',
-                btn_primary_hover: primaryColor + 'cc',
-                input_bg:        bgColor,
-                input_border:    '#cbd5e1',
-                input_text:      textColor,
-                navbar_bg:       `linear-gradient(135deg, ${navbarColor} 0%, ${navbarColor}cc 100%)`,
-                navbar_text:     '#ffffff',
-                footer_bg:       footerColor,
-                footer_text:     '#cbd5e1',
-            };
-
-            const payload = {
-                nome:        document.getElementById('customNome').value,
-                slug:        document.getElementById('customSlug').value,
-                descrizione: document.getElementById('customDesc').value,
-                colori
-            };
-
-            try {
-                const res = await fetch('/admin/temi/crea-personalizzato', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (data.success) {
-                    window.location.reload();
-                } else {
-                    alert(data.message || 'Errore durante la creazione del tema');
                 }
             } catch (err) {
                 console.error(err);

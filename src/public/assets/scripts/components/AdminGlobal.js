@@ -762,26 +762,6 @@ window.AdminGlobal.ToastManager = toastManager;
 // For backward compatibility expose modalManager under different name
 window.AdminGlobal.Modal = modalManager;
 
-// Global helper to open the 'add campo' modal used by several admin pages
-window.showAddCampoModal = function () {
-  try {
-    if (window.AdminGlobal && window.AdminGlobal.modalManager) {
-      window.AdminGlobal.modalManager.show("addCampoModal");
-      return;
-    }
-    // fallback: directly use modalManager if available
-    if (typeof modalManager !== "undefined") {
-      modalManager.show("addCampoModal");
-      return;
-    }
-    console.warn(
-      "Modal manager non disponibile: impossibile aprire addCampoModal"
-    );
-  } catch (e) {
-    console.error("Errore in showAddCampoModal:", e);
-  }
-};
-
 // ==================== INIT ON DOM READY ====================
 
 document.addEventListener("DOMContentLoaded", () => {

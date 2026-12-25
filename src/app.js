@@ -40,6 +40,7 @@ const routes = require("./shared/routes/index");
 const routesSession = require("./shared/routes/session");
 const routesSendEmail = require("./shared/routes/email");
 const routesSitemap = require("./shared/routes/sitemap");
+const routesPagineForm = require("./shared/routes/pagine-form");
 const routesPush = require("./shared/routes/push");
 
 // Worker notifiche push integrato
@@ -583,6 +584,7 @@ if (process.env.NODE_ENV !== "production" && !process.env.RAILWAY_ENVIRONMENT) {
 }
 
 app.use("/", routesSitemap); // Sitemap dinamica
+app.use("/", routesPagineForm); // Moduli a pagina intera: prima dei router con /admin/.../:id
 app.use("/", routesPush); // Web Push Notifications
 app.use("/", routesNotizie); // Gestione notizie
 app.use("/", routesEventi); // Gestione eventi
