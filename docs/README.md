@@ -6,7 +6,7 @@
 
 Il sito ufficiale della società: squadre, notizie, eventi e prenotazione dei campi.
 
-[Vai al sito](https://asdborgovercelli.app) · [Novità di ogni versione](../CHANGELOG.md) · [Documentazione](INDEX.md)
+[Vai al sito](https://www.asdborgovercelli.app/) · [Novità di ogni versione](../CHANGELOG.md) · [Documentazione](INDEX.md)
 
 ![Versione](https://img.shields.io/github/package-json/v/Ilpupi00/BorgoVercelli?label=versione&color=2a27a0)
 [![Test](https://github.com/Ilpupi00/BorgoVercelli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ilpupi00/BorgoVercelli/actions/workflows/ci.yml)
