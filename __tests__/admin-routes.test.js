@@ -46,10 +46,13 @@ jest.mock("../src/core/middlewares/validators", () => ({
   validateAddOrario: (req, res, next) => next(),
   validateCampoModifica: (req, res, next) => next(),
   validateCampionato: (req, res, next) => next(),
+  validateNotizia: () => [(req, res, next) => next()],
+  handleValidation: (req, res, next) => next(),
 }));
 
 jest.mock("../src/features/notizie/services/dao-notizie");
 jest.mock("../src/features/eventi/services/dao-eventi");
+jest.mock("../src/features/allegati/services/dao-allegati", () => ({ conteggi: jest.fn().mockResolvedValue({}) }));
 jest.mock("../src/features/users/services/dao-user");
 jest.mock("../src/features/users/services/dao-sospensioni");
 jest.mock("../src/features/users/services/dao-preferenze");
@@ -95,6 +98,14 @@ describe("Routes: Admin", () => {
        notizieDao.getNotizie.mockResolvedValue([]);
        const res = await request(app).get("/admin/notizie");
        expect(res.status).toBe(200);
+   });
+
+   it("PUT /notizia/:id salva il testo ripulito", async () => {
+       notizieDao.updateNotizia.mockResolvedValue({ success: true });
+       await request(app).put("/notizia/3").send({ titolo: "T", contenuto: '<p>ok</p><img src=x onerror=alert(1)><script>x</script>' });
+       const { contenuto } = notizieDao.updateNotizia.mock.calls.at(-1)[1];
+       expect(contenuto).toContain("<p>ok</p>");
+       expect(contenuto).not.toMatch(/onerror|<script/);
    });
 
    it("GET /admin/eventi", async () => {

@@ -1,0 +1,153 @@
+/* Scene guidate dallo scroll: pallone, pila di foto, squadra in campo.
+   Lo stato di base è fermo e completo; il movimento si aggiunge solo dove è possibile e gradito. */
+
+/* ---------- Pallone (pallone.js) ---------- */
+[data-pallone] { position: relative; isolation: isolate; }
+.pl-palla, .pl-scia { display: none; pointer-events: none; }
+.in-gioco:not(.senza-tappe) > .pl-palla { display: block; position: absolute; z-index: 1; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; will-change: transform; }
+.in-gioco:not(.senza-tappe) > .pl-scia { display: block; position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pl-scia path { fill: none; stroke: var(--ui-border-strong); stroke-width: 3; stroke-dasharray: 2 13; stroke-linecap: round; }
+.pl-scia path:last-child { stroke: var(--ui-primary); }
+
+/* ---------- Eventi: il calendario ---------- */
+.ev-linea { margin: 0; padding: 0; list-style: none; }
+.ev-tappa { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); align-items: center; gap: 28px; padding: 44px 0; }
+.ev-tappa[hidden] { display: none; }
+.ev-foglio { position: relative; z-index: 2; grid-column: 2; justify-self: center; display: grid; justify-items: center; width: 116px; padding-bottom: 12px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r-lg); overflow: hidden; background: var(--ui-surface); color: var(--ui-text); }
+.ev-foglio span { justify-self: stretch; margin-bottom: 8px; padding: 6px; background: var(--ui-band); color: #fff; font-size: 14px; text-align: center; transition: background .3s, color .3s; }
+.ev-foglio b { font: 800 72px/.85 var(--ui-font-display); }
+.ev-foglio small { color: var(--ui-muted); font-size: 14px; }
+.ev-testo { position: relative; z-index: 2; min-width: 0; }
+.ev-testo h3 { margin: 0; font: 800 clamp(32px, 3.6vw, 50px)/.96 var(--ui-font-display); text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.ev-testo h3 a { color: var(--ui-text); text-decoration: none; }
+.ev-testo h3 a::after { content: ""; position: absolute; inset: 0; }
+.ev-tappa:hover h3 a { color: var(--ui-primary); }
+.ev-testo ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--ui-muted); }
+.ev-testo p { margin: 12px 0 0; max-width: 46ch; color: var(--ui-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.ev-foto { position: relative; z-index: 2; display: block; aspect-ratio: 16 / 10; border-radius: var(--ui-r-lg); overflow: hidden; background: var(--ui-band) url("/assets/images/Logo.png") center / auto 60% no-repeat; }
+.ev-foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .5s var(--ui-ease); }
+.ev-tappa:hover .ev-foto img { scale: 1.04; }
+.ev-tappa > * { grid-row: 1; }
+.ev-tappa .ev-testo { grid-column: 1; }
+.ev-tappa .ev-foto { grid-column: 3; }
+.ev-tappa.is-girata .ev-testo { grid-column: 3; }
+.ev-tappa.is-girata .ev-foto { grid-column: 1; }
+.in-gioco .ev-foglio { transform-origin: 50% 0; }
+.in-gioco .ev-foglio.toccata { border-color: var(--ui-primary); animation: ev-colpo .7s var(--ui-ease); }
+.in-gioco .ev-foglio.toccata span { background: var(--ui-primary); color: var(--ui-on-primary); }
+@keyframes ev-colpo { 20% { rotate: 7deg; } 45% { rotate: -5deg; } 70% { rotate: 2deg; } }
+
+/* ---------- Società: le parole ---------- */
+.soc-values { display: block; }
+.soc-values article { position: relative; z-index: 2; width: fit-content; max-width: 100%; padding: 46px 0; }
+.soc-values article:nth-child(even of article) { margin-left: auto; text-align: right; }
+.soc-values article:nth-child(even of article) h2 { margin-left: auto; }
+.soc-values h2 { width: fit-content; margin: 0; font: 800 clamp(56px, 11vw, 150px)/.86 var(--ui-font-display); text-transform: uppercase; }
+.soc-values p { max-width: 44ch; margin-top: 14px; font-size: 18px; }
+.soc-values article:nth-child(even of article) p { margin-left: auto; }
+/* Il pallone gira intorno alle parole: a destra della prima, a sinistra della seconda */
+.soc-values h2 { position: relative; }
+.soc-punto { position: absolute; top: 45%; left: calc(100% + clamp(26px, 5vw, 70px)); width: 2px; height: 2px; }
+.soc-values article:nth-child(even of article) .soc-punto { left: auto; right: calc(100% + clamp(26px, 5vw, 70px)); }
+
+@media (max-width: 767.98px) {
+  .in-gioco:not(.senza-tappe) > .pl-palla { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .ev-tappa, .ev-tappa.is-girata { grid-template-columns: 84px minmax(0, 1fr); gap: 14px 18px; align-items: start; padding: 28px 0; }
+  .ev-tappa .ev-foglio { grid-column: 1; grid-row: 1; width: 84px; }
+  .ev-foglio b { font-size: 52px; }
+  .ev-foglio span, .ev-foglio small { font-size: 13px; }
+  .ev-tappa .ev-testo, .ev-tappa.is-girata .ev-testo { grid-column: 2; grid-row: 1; }
+  .ev-tappa .ev-foto, .ev-tappa.is-girata .ev-foto { grid-column: 2; grid-row: 2; }
+  .ev-foto:not(:has(img)) { display: none; }
+  .ev-testo h3 { font-size: 30px; }
+  .soc-values article { padding: 34px 0; }
+  .soc-values p { max-width: 25ch; }
+}
+
+/* ---------- Notizie: le prime pagine si impilano ---------- */
+.nt-pila { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.nt-prima { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: min(66svh, 560px); border-radius: var(--ui-r-xl); overflow: hidden; background: var(--ui-band); color: #fff; }
+.nt-prima > .nt-foto { background: color-mix(in srgb, var(--ui-band) 82%, #fff) url("/assets/images/Logo.png") center / auto 56% no-repeat; }
+.nt-prima > .nt-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nt-prima > .nt-foto { position: relative; }
+.nt-prima > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; padding: clamp(24px, 3.4vw, 48px); }
+.nt-prima h2 { margin: 0; font: 800 clamp(36px, 4.4vw, 64px)/.94 var(--ui-font-display); text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
+.nt-prima h2 a { color: #fff; text-decoration: none; }
+.nt-prima h2 a::after { content: ""; position: absolute; inset: 0; }
+.nt-prima:hover h2 a { color: var(--ui-band-accent); }
+.nt-prima h2 a:focus-visible { outline: 0; }
+.nt-prima:has(a:focus-visible) { outline: 3px solid var(--ui-primary); outline-offset: 3px; }
+.nt-prima p { margin: 16px 0 0; color: rgb(255 255 255 / .84); font-size: 18px; }
+.nt-prima small { margin-bottom: auto; padding-bottom: 28px; color: rgb(255 255 255 / .8); font-size: 15px; }
+@media (max-width: 767.98px) {
+  .nt-prima { grid-template-columns: minmax(0, 1fr); grid-template-rows: 210px auto; min-height: 0; }
+  .nt-prima small { padding-bottom: 14px; margin: 0; }
+}
+
+/* ---------- Galleria: la pila di foto che si apre ---------- */
+.gal-scena { position: relative; background: var(--ui-band); color: #fff; }
+.gal-tavolo { position: relative; display: grid; place-items: center; min-height: 460px; height: calc(100svh - var(--ui-nav-h, 72px)); max-height: 860px; overflow: clip; }
+.gal-tavolo header { position: relative; z-index: 3; text-align: center; padding: 0 20px; }
+.gal-tavolo h1 { margin: 0; font: 800 clamp(72px, 17vw, 250px)/.8 var(--ui-font-display); text-transform: uppercase; color: #fff; }
+.gal-tavolo header p { margin: 22px 0 0; font-size: 19px; color: rgb(255 255 255 / .86); }
+.gal-tavolo header .btn { margin-top: 22px; }
+.gal-pila { position: absolute; inset: 0; }
+.gal-pila img { position: absolute; left: 50%; top: 50%; width: clamp(130px, 21vw, 320px); aspect-ratio: 4 / 3; object-fit: cover; margin: 0; border: 6px solid #fff; border-radius: 3px; box-shadow: 0 14px 34px rgb(0 0 0 / .35); translate: calc(-50% + var(--x) * 1vw) calc(-50% + var(--y) * 1svh); rotate: var(--r); }
+.gal-pila img:nth-child(1) { --x: -36; --y: -26; --r: -7deg; }
+.gal-pila img:nth-child(2) { --x: 36; --y: -27; --r: 6deg; }
+.gal-pila img:nth-child(3) { --x: -38; --y: 25; --r: 5deg; }
+.gal-pila img:nth-child(4) { --x: 37; --y: 26; --r: -6deg; }
+.gal-pila img:nth-child(5) { --x: 1; --y: -36; --r: -2deg; }
+.gal-pila img:nth-child(6) { --x: -2; --y: 42; --r: 3deg; }
+@media (max-width: 767.98px) {
+  .gal-tavolo { height: 78svh; }
+  .gal-pila img { width: 38vw; border-width: 4px; }
+  .gal-pila img:nth-child(-n + 4) { --x: -30; }
+  .gal-pila img:is(:nth-child(2), :nth-child(4)) { --x: 30; }
+}
+
+/* ---------- Squadra: le maglie prendono posto in campo ---------- */
+.sq-scena { background: var(--ui-band); color: #fff; }
+.sq-schermo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 40px; min-height: min(calc(100svh - var(--ui-nav-h, 72px)), 780px); overflow: clip; }
+.sq-prato { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1.06; margin: auto; perspective: 1100px; }
+.sq-prato > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotateX(38deg); transform-origin: 50% 60%; }
+.sq-maglie { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.sq-maglie li { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 15%; translate: -50% -60%; text-align: center; }
+.sq-maglie svg { display: block; width: 78%; margin: auto; filter: drop-shadow(0 8px 6px rgb(0 0 0 / .35)); }
+.sq-maglie span { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
+.sq-maglie text { font: 800 118px/1 var(--ui-font-display); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Foto di eventi e notizie: scorrono dentro la cornice */
+    .ev-foto { overflow: clip; animation: sn-sipario linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .is-girata .ev-foto { animation-name: sn-sipario-sinistra; }
+
+    /* Ogni prima pagina si ferma in alto, la successiva le sale sopra */
+    .nt-pila { gap: 14vh; }
+    .nt-voce { position: sticky; top: calc(var(--ui-nav-h, 72px) + 16px + var(--i) * 14px); }
+    .nt-voce:not(:last-child) { view-timeline: --pagina; }
+    .nt-voce:not(:last-child) .nt-prima { transform-origin: 50% 0; animation: sn-dietro linear both; animation-timeline: --pagina; animation-range: exit-crossing 0% exit 100%; }
+    .nt-prima > .nt-foto { overflow: clip; }
+
+    @media (min-height: 480px) {
+      /* La scena resta ferma mentre si scorre: le foto partono in pila e si aprono */
+      .gal-scena { height: 210vh; view-timeline: --tavolo; }
+      .gal-tavolo { position: sticky; top: var(--ui-nav-h, 72px); }
+      .gal-pila img { animation: sn-apri linear both; animation-timeline: --tavolo; animation-range: contain 0% contain 88%; }
+      .gal-tavolo h1 { animation: sn-titolo linear both; animation-timeline: --tavolo; animation-range: contain 0% contain 88%; }
+
+      .sq-scena.con-maglie { height: 230vh; view-timeline: --partita; }
+      .con-maglie .sq-schermo { position: sticky; top: var(--ui-nav-h, 72px); height: calc(100svh - var(--ui-nav-h, 72px)); }
+      .con-maglie .sq-maglie li { animation: sn-posto linear both; animation-timeline: --partita; animation-range: contain calc(var(--i) * 5%) contain calc(32% + var(--i) * 5%); }
+      .con-maglie .sq-prato > svg { animation: sn-prato linear both; animation-timeline: --partita; animation-range: contain 0% contain 70%; }
+    }
+  }
+}
+@keyframes sn-sipario { from { clip-path: inset(0 0 0 60% round 20px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sn-sipario-sinistra { from { clip-path: inset(0 60% 0 0 round 20px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sn-dietro { to { scale: .92; filter: brightness(.62); } }
+@keyframes sn-apri { 0% { filter: brightness(.38); } 50% { filter: brightness(.55); } 88% { filter: none; } from { translate: calc(-50% + var(--x) * .12vw) calc(-50% + var(--y) * .1svh); rotate: calc(var(--r) * 2.4); scale: 1.35; } }
+@keyframes sn-titolo { from { scale: .42; } }
+@keyframes sn-posto { from { left: 50%; top: 116%; rotate: calc((var(--x) - 50) * 1.4deg); scale: 2; opacity: 0; } 25% { opacity: 1; } }
+@keyframes sn-prato { from { transform: rotateX(64deg) scale(.86); } to { transform: rotateX(38deg); } }

@@ -29,6 +29,7 @@ const makeSquadra = (row) => {
   // Aggiungi alias per compatibilità con le view
   squadra.nome_squadra = row.nome;
   squadra.immagine_url = row.immagine_url;
+  squadra.categoria = row.categoria || null;
   return squadra;
 };
 
@@ -69,6 +70,7 @@ exports.getSquadre = async () => {
             s.id,
             s.nome,
             s.anno_fondazione,
+            s.categoria,
             i.id as id_immagine,
             i.url AS immagine_url,
             (SELECT COUNT(*) FROM GIOCATORI g WHERE g.squadra_id = s.id AND g.attivo = true) AS numero_giocatori
@@ -142,13 +144,14 @@ exports.getGiocatori = async () => {
  * Crea una nuova squadra
  * @param {string} nome - Nome della squadra
  * @param {number} annoFondazione - Anno di fondazione
+ * @param {string|null} [categoria] - Categoria (vedi shared/utils/categorie-squadra)
  * @returns {Promise<Object>} { id, message }
  */
-exports.createSquadra = function (nome, annoFondazione) {
+exports.createSquadra = function (nome, annoFondazione, categoria = null) {
   const sql =
-    "INSERT INTO SQUADRE (nome, anno_fondazione) VALUES (?, ?) RETURNING id";
+    "INSERT INTO SQUADRE (nome, anno_fondazione, categoria) VALUES (?, ?, ?) RETURNING id";
   return new Promise((resolve, reject) => {
-    db.run(sql, [nome, annoFondazione], function (err, result) {
+    db.run(sql, [nome, annoFondazione, categoria], function (err, result) {
       if (err) {
         console.error("Errore SQL insert squadra:", err);
         return reject({
@@ -169,9 +172,10 @@ exports.createSquadra = function (nome, annoFondazione) {
  * @param {string} nome - Nuovo nome
  * @param {number} anno - Anno
  * @param {number|null} [id_immagine] - ID immagine logo (opzionale)
+ * @param {string|null} [categoria] - Categoria; se non passata resta quella salvata
  * @returns {Promise<Object>} { message }
  */
-exports.updateSquadra = async function (id, nome, anno, id_immagine = null) {
+exports.updateSquadra = async function (id, nome, anno, id_immagine = null, categoria) {
   // Se c'è una nuova immagine, elimina il file della vecchia
   if (id_immagine !== null) {
     const { deleteImageFile } = require("../../../shared/utils/file-helper");
@@ -211,6 +215,10 @@ exports.updateSquadra = async function (id, nome, anno, id_immagine = null) {
   if (id_immagine !== null) {
     sql += ", id_immagine = ?";
     params.push(id_immagine);
+  }
+  if (categoria !== undefined) {
+    sql += ", categoria = ?";
+    params.push(categoria || null);
   }
   sql += " WHERE id = ?";
   params.push(parseInt(id));

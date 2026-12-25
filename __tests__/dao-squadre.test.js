@@ -76,6 +76,9 @@ describe('DAO Squadre', () => {
       });
       const result = await daoSquadre.updateSquadra(1, 'Nuovo Nome', 2005);
       expect(result.message).toBe('Squadra aggiornata con successo');
+      expect(db.run.mock.lastCall[0]).not.toContain('categoria'); // chi non la manda non la cancella
+      await daoSquadre.updateSquadra(1, 'Nuovo Nome', 2005, null, 'Pulcini');
+      expect(db.run.mock.lastCall[1]).toEqual(['Nuovo Nome', 2005, 'Pulcini', 1]);
     });
     
     it('should handle error', async () => {

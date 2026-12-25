@@ -5,6 +5,7 @@
  * Tutte le regole di validazione del sito sono definite qui.
  */
 const { body, param, query, validationResult } = require("express-validator");
+const { CATEGORIE } = require("../../shared/utils/categorie-squadra");
 
 // ============================================================
 // Helper: middleware che controlla gli errori di validazione
@@ -42,6 +43,8 @@ const handleValidationRender = (viewName, extraDataFn) => {
         field: e.path || e.param,
         message: e.msg,
       }));
+      if (req.headers?.accept?.includes("application/json"))
+        return res.status(400).json({ error: formatted[0].message, errors: formatted });
       const extraData = typeof extraDataFn === "function" ? extraDataFn(req) : {};
       return res.status(400).render(viewName, {
         ...extraData,
@@ -498,6 +501,12 @@ const validateRecensioneUpdate = [
 // REGOLE DI VALIDAZIONE PER SQUADRE
 // ============================================================
 
+/** Categoria della squadra: facoltativa, solo tra quelle previste */
+const categoriaSquadra = body("categoria")
+  .optional({ values: "falsy" })
+  .isIn(CATEGORIE.map((c) => c.nome))
+  .withMessage("Categoria non valida");
+
 /** POST /createsquadra e PUT /updatesquadra/:id */
 const validateSquadra = [
   body("nome")
@@ -509,6 +518,7 @@ const validateSquadra = [
     .withMessage("Nome e anno fondazione sono obbligatori")
     .isInt()
     .withMessage("Anno fondazione deve essere un numero"),
+  categoriaSquadra,
   handleValidation,
 ];
 
@@ -523,6 +533,7 @@ const validateSquadraAlias = [
     .withMessage("Nome e anno fondazione sono obbligatori")
     .isInt()
     .withMessage("Anno fondazione deve essere un numero"),
+  categoriaSquadra,
   handleValidation,
 ];
 

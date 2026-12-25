@@ -12,7 +12,11 @@ const {
   canManageCampi,
   canEditNotizia,
 } = require("../../../core/middlewares/auth");
+const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
+const daoAllegati = require("../../allegati/services/dao-allegati");
 const {
+  handleValidation,
+  validateNotizia,
   validateAdminCreateUser,
   validateAdminUpdateUser,
   validateSospendiUtente,
@@ -62,8 +66,8 @@ router.get("/admin", isLoggedIn, isAdmin, async (req, res) => {
  */
 router.get("/admin/notizie", isLoggedIn, isStaffOrAdmin, async (req, res) => {
   try {
-    const notizie = await notizieDao.getNotizie();
-    res.render("Contenuti/Gestione_Notizie.ejs", { user: req.user, notizie });
+    const [notizie, documenti] = await Promise.all([notizieDao.getNotizie(), daoAllegati.conteggi("notizia")]);
+    res.render("Contenuti/Gestione_Notizie.ejs", { user: req.user, notizie, documenti });
   } catch (err) {
     console.error("Errore nel caricamento delle notizie:", err);
     res.status(500).send("Errore interno del server");
@@ -75,8 +79,8 @@ router.get("/admin/notizie", isLoggedIn, isStaffOrAdmin, async (req, res) => {
  */
 router.get("/admin/eventi", isLoggedIn, isStaffOrAdmin, async (req, res) => {
   try {
-    const eventi = await eventiDao.getEventiAll();
-    res.render("Contenuti/Gestione_Eventi.ejs", { user: req.user, eventi });
+    const [eventi, documenti] = await Promise.all([eventiDao.getEventiAll(), daoAllegati.conteggi("evento")]);
+    res.render("Contenuti/Gestione_Eventi.ejs", { user: req.user, eventi, documenti });
   } catch (err) {
     console.error("Errore nel caricamento degli eventi:", err);
     res.status(500).send("Errore interno del server");
@@ -108,14 +112,14 @@ router.put(
 );
 
 // Route per aggiornare una notizia
-router.put("/notizia/:id", isLoggedIn, canEditNotizia, async (req, res) => {
+router.put("/notizia/:id", isLoggedIn, canEditNotizia, ...validateNotizia(true), handleValidation, async (req, res) => {
   try {
     const pubblicata =
       req.body.pubblicato === "true" || req.body.pubblicato === true;
     const notiziaData = {
       titolo: req.body.titolo,
       sottotitolo: req.body.sottotitolo || null,
-      contenuto: req.body.contenuto,
+      contenuto: pulisciHtml(req.body.contenuto),
       immagine_principale_id: req.body.immagine_principale_id || null,
       autore_id: req.user.id,
       pubblicata: pubblicata ? true : false,

@@ -1,112 +1,95 @@
+<%
+  const etichette = { galleria: 'Galleria', notizie: 'Notizie', eventi: 'Eventi', squadre: 'Squadre' };
+  const conteggi = immagini.reduce((acc, img) => { acc[img.categoria] = (acc[img.categoria] || 0) + 1; return acc; }, {});
+  const dataDi = (img) => (img.created_at ? new Date(img.created_at) : null);
+  const anni = [...new Set(immagini.map((img) => dataDi(img)?.getFullYear()).filter(Boolean))].sort((x, y) => y - x);
+  // Gruppi per mese, nell'ordine in cui arrivano (dalla più recente)
+  const mesi = [];
+  immagini.forEach((img) => {
+    const d = dataDi(img);
+    const chiave = d ? `${d.getFullYear()}-${d.getMonth()}` : 'senza-data';
+    let mese = mesi.find((m) => m.chiave === chiave);
+    if (!mese) mesi.push((mese = { chiave, anno: d ? d.getFullYear() : '', nome: d ? d.toLocaleDateString('it-IT', { month: 'long' }) : 'Senza data', foto: [] }));
+    mese.foto.push(img);
+  });
+  const pila = immagini.filter((img) => !/Campo\.png$/.test(img.url)).slice(0, 6);
+%>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Galleria - A.S.D. BorgoVercelli 2022</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
+    <meta name="description" content="Le foto dell'A.S.D. BorgoVercelli 2022: partite, allenamenti ed eventi.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <%- include('../../shared/views/partials/theme-includes') %>
-    <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/assets/scripts/galleria.js?v=1" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/galleria-page.css?v=3">
-    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/galleria-page.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
+    <link rel="stylesheet" href="/assets/styles/scene.css?v=1">
 </head>
 <body>
     <%- include('partials/navbar') %>
-    <%
-      const etichette = { galleria: 'Galleria', notizie: 'Notizie', eventi: 'Eventi', squadre: 'Squadre' };
-      const conteggi = immagini.reduce((acc, img) => { acc[img.categoria] = (acc[img.categoria] || 0) + 1; return acc; }, {});
-      const anni = [...new Set(immagini.map((img) => img.created_at ? new Date(img.created_at).getFullYear() : null).filter(Boolean))].sort((x, y) => y - x);
-      const prima = immagini[0];
-    %>
-    <main id="page" class="ui-wrap gal-page">
-        <header class="ui-page-head gal-head">
-            <div>
-                <h1>Galleria</h1>
-                <p>Le foto della società: partite, allenamenti ed eventi.</p>
+    <main class="gal-page">
+        <div class="gal-scena">
+            <div class="gal-tavolo">
+                <div class="gal-pila" aria-hidden="true"><% pila.forEach((img) => { %><img src="<%= img.url %>" alt="" onerror="this.remove()"><% }) %></div>
+                <header>
+                    <h1>Galleria</h1>
+                    <p>Partite, allenamenti e giornate insieme.</p>
+                    <% if (user && user.tipo_utente_id === 1) { %><a href="/admin/galleria/nuova" class="btn btn-band">Carica una foto</a><% } %>
+                </header>
             </div>
-            <% if (user && user.tipo_utente_id === 1) { %>
-                <label for="uploadPhoto" class="btn btn-lg upload-btn">
-                    <i class="bi bi-cloud-upload" aria-hidden="true"></i> Carica foto
-                </label>
-                <input type="file" id="uploadPhoto" class="d-none" accept="image/*">
-            <% } %>
-        </header>
+        </div>
 
-        <% if (immagini.length === 0) { %>
+        <div class="ui-wrap" id="foto">
+        <% if (!immagini.length) { %>
             <p class="ui-empty">Non ci sono ancora foto.</p>
         <% } else { %>
-            <figure class="gal-feature">
-                <div class="img-container">
-                    <img src="<%= prima.url %>" alt="<%= prima.descrizione || 'Foto della galleria' %>" class="centered-image">
-                </div>
-                <figcaption class="gal-caption" <%= prima.collegato ? '' : 'hidden' %>>
-                    <span class="gal-caption-tag"><%= etichette[prima.categoria] %></span>
-                    <a class="gal-caption-link" href="<%= prima.link || '#' %>"><%= prima.collegato || '' %> <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-                </figcaption>
-            </figure>
-
-            <div class="gal-filters" role="group" aria-label="Filtra le foto">
-                <div class="gal-chips">
-                    <button type="button" class="gal-chip" data-categoria="tutte" aria-pressed="true">Tutte <span><%= immagini.length %></span></button>
+            <div class="gal-filtri">
+                <div class="gal-schede" role="group" aria-label="Filtra le foto">
+                    <button type="button" data-categoria="" aria-pressed="true">Tutte <span><%= immagini.length %></span></button>
                     <% ['galleria', 'notizie', 'eventi', 'squadre'].filter((c) => conteggi[c]).forEach((c) => { %>
-                        <button type="button" class="gal-chip" data-categoria="<%= c %>" aria-pressed="false"><%= etichette[c] %> <span><%= conteggi[c] %></span></button>
-                    <% }); %>
+                    <button type="button" data-categoria="<%= c %>" aria-pressed="false"><%= c === 'galleria' ? 'Momenti' : etichette[c] %> <span><%= conteggi[c] %></span></button>
+                    <% }) %>
                 </div>
-                <div class="gal-selects">
-                    <% if (anni.length > 1) { %>
-                        <select class="form-select" id="galAnno" aria-label="Anno">
-                            <option value="">Tutti gli anni</option>
-                            <% anni.forEach((anno) => { %><option value="<%= anno %>"><%= anno %></option><% }); %>
-                        </select>
-                    <% } %>
-                    <select class="form-select" id="galOrdine" aria-label="Ordine">
-                        <option value="recenti">Più recenti</option>
-                        <option value="vecchie">Più vecchie</option>
-                    </select>
-                </div>
+                <% if (anni.length > 1) { %>
+                <select class="form-select" aria-label="Anno" data-anno><option value="">Tutti gli anni</option><% anni.forEach((a) => { %><option><%= a %></option><% }) %></select>
+                <% } %>
             </div>
 
-            <section class="gallery-section">
-                <div class="gallery-container">
-                    <% immagini.forEach((img, index) => { %>
-                        <div class="gallery-item" data-categoria="<%= img.categoria %>" data-anno="<%= img.created_at ? new Date(img.created_at).getFullYear() : '' %>" data-ordine="<%= index %>">
-                            <button class="image-wrapper p-0 border-0 bg-transparent w-100" type="button"
-                                    data-image-url="<%= img.url %>"
-                                    data-image-alt="<%= img.descrizione || 'Foto della galleria' %>"
-                                    data-etichetta="<%= etichette[img.categoria] %>"
-                                    data-collegato="<%= img.collegato || '' %>"
-                                    data-link="<%= img.link || '' %>">
-                                <img src="<%= img.url %>"
-                                     class="gallery-image w-100"
-                                     alt="<%= img.descrizione || 'Foto della galleria' %>"
-                                     onerror="this.onerror=null; this.src='/assets/images/Campo.png'; this.alt='Immagine non disponibile';"
-                                     loading="lazy">
-                                <% if (img.categoria !== 'galleria') { %><span class="gal-tag"><%= etichette[img.categoria] %></span><% } %>
-                                <span class="overlay"><span class="btn btn-sm gal-view"><i class="bi bi-eye" aria-hidden="true"></i> Visualizza</span></span>
-                            </button>
-                        </div>
-                    <% }); %>
-                </div>
-                <p class="ui-empty gal-empty" hidden>Nessuna foto con questi filtri.</p>
-                <div class="gal-more" hidden>
-                    <button id="loadMoreBtn" class="btn btn-soft">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Più immagini
+            <% mesi.forEach((m) => { %>
+            <section class="gal-mese" data-anno="<%= m.anno %>">
+                <h2><%= m.nome %> <span><%= m.anno %></span></h2>
+                <div class="gal-righe">
+                    <% m.foto.forEach((img) => { %>
+                    <button type="button" class="gal-foto" id="foto-<%= img.id %>" data-categoria="<%= img.categoria %>"
+                            data-descrizione="<%= img.descrizione %>" data-collegato="<%= img.collegato || '' %>" data-link="<%= img.link || '' %>"
+                            data-quando="<%= dataDi(img) ? dataDi(img).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '' %>"
+                            aria-label="Apri la foto<%= img.descrizione || img.collegato ? ': ' + (img.descrizione || img.collegato) : '' %>">
+                        <img src="<%= img.url %>" alt="<%= img.descrizione || img.collegato || '' %>" loading="lazy">
+                        <% if (img.descrizione || img.collegato) { %><span><%= img.descrizione || img.collegato %></span><% } %>
                     </button>
+                    <% }) %>
                 </div>
             </section>
+            <% }) %>
+            <p class="ui-empty" data-vuoto hidden>Nessuna foto con questi filtri.</p>
+            <div class="gal-altre" hidden><button type="button" class="btn btn-soft">Mostra altre foto</button></div>
         <% } %>
+        </div>
     </main>
-    <%- include('partials/footer') %>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/scripts/scroll-reveal.js"></script>
-    <script type="module">
-        import Galleria from '/assets/scripts/components/Galleria.js';
-        
-        new Galleria(document.getElementById('page'));
-    </script>
+    <dialog class="gal-visore" aria-label="Foto ingrandita">
+        <p class="gal-conta" aria-live="polite"></p>
+        <button type="button" class="gal-chiudi" aria-label="Chiudi"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        <button type="button" class="gal-prima" aria-label="Foto precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+        <figure><img alt=""><figcaption><b></b><span></span><a hidden></a></figcaption></figure>
+        <button type="button" class="gal-dopo" aria-label="Foto successiva"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    </dialog>
+    <%- include('partials/footer') %>
 </body>
 </html>

@@ -29,3 +29,29 @@
 .art-share > span { font-weight: 600; font-size: 14px; margin-right: 4px; }
 .art-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 32px; font-weight: 600; color: var(--ui-primary); text-decoration: none; }
 .art-back:hover { text-decoration: underline; }
+
+/* Documenti da aprire o scaricare */
+.art-docs { margin-top: 48px; }
+.art-docs h2 { margin: 0 0 12px; font: 800 32px/1 var(--ui-font-display); color: var(--ui-text); }
+.art-docs ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ui-border-strong); }
+.art-docs li { border-bottom: 1px solid var(--ui-border); }
+.art-docs a { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 8px 14px 0; color: var(--ui-text); text-decoration: none; transition: background .2s, padding-left .25s var(--ui-ease); }
+.art-docs a:hover { background: var(--ui-surface-2); padding-left: 10px; }
+.art-docs i { display: grid; place-items: center; height: 42px; border-radius: var(--ui-r-sm); background: var(--ui-band); color: #fff; font: 700 18px/1 var(--ui-font-display); }
+.art-docs b, .art-docs small { display: block; overflow-wrap: anywhere; }
+.art-docs small { color: var(--ui-muted); font-size: 14px; }
+.art-docs-apri { color: var(--ui-primary); font-weight: 600; }
+
+/* Bozza aperta da chi la può vedere */
+.art-bozza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 24px; padding: 12px 18px; border-radius: var(--ui-r); background: var(--ui-warning-soft); color: var(--ui-text); }
+
+/* Evento: foglio del calendario accanto al titolo */
+.art-evento .art-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; }
+.art-foglio { display: grid; justify-items: center; min-width: 116px; padding: 0 14px 12px; border-radius: var(--ui-r-lg); overflow: hidden; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); color: var(--ui-text); }
+.art-foglio span { justify-self: stretch; margin: 0 -14px 8px; padding: 6px; background: var(--ui-band); color: #fff; font-size: 14px; text-align: center; }
+.art-foglio b { font: 800 72px/.85 var(--ui-font-display); }
+.art-foglio small { color: var(--ui-muted); font-size: 14px; }
+@media (max-width: 575.98px) {
+  .art-evento .art-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .art-foglio { justify-self: start; }
+}

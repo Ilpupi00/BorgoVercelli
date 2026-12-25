@@ -148,8 +148,17 @@ router.get("/squadre", async (req, res) => {
     if (req.session) {
       req.session.errorMessage = null; // Cancella il messaggio dopo averlo mostrato
     }
+    // Squadra scelta dall'indirizzo (/squadre?squadra=3), altrimenti quella con la rosa più ampia
+    const attivi = squadre.length ? (await daoSquadre.getGiocatori()).filter((g) => g.attivo !== false) : [];
+    const rosaDi = (s) => attivi.filter((g) => g.squadra_id === s.id);
+    const squadra =
+      squadre.find((s) => String(s.id) === String(req.query.squadra)) ||
+      [...squadre].sort((a, b) => rosaDi(b).length - rosaDi(a).length)[0] || null;
+    const giocatori = squadra ? rosaDi(squadra) : [];
     res.render("squadre", {
       squadre: squadre,
+      squadra,
+      giocatori,
       isLoggedIn: isLoggedIn,
       errorMessage: errorMessage,
     });

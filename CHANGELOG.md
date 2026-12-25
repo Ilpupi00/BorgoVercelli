@@ -4,6 +4,53 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.5.0] - 2026-12-25
+
+### Novità
+- Documenti negli eventi e nelle notizie: volantini, moduli e regolamenti si aprono o si scaricano in fondo alla pagina.
+- Pagina Eventi rifatta: i prossimi appuntamenti sono in ordine di data e un pallone passa da un giorno all'altro mentre scorri. Quelli passati hanno un elenco a parte.
+
+![Pagina Eventi con il pallone che va dal 6 al 9 gennaio lungo la linea tratteggiata](/assets/images/changelog/2.5.0-eventi.jpg)
+
+- Pagina Squadre rifatta: scorrendo, le maglie prendono posto in campo. Sotto trovi la rosa divisa per ruolo, la ricerca e lo staff. Ogni squadra ha il suo indirizzo da condividere.
+- Categorie delle squadre, dalla scuola calcio alla prima squadra, con quanti giocano in campo: 5 nei Primi calci, 7 nei Pulcini, 9 negli Esordienti e 11 dalle categorie successive. In campo non vedi sempre gli stessi: la formazione cambia a ogni visita e ogni tanto entra qualcuno dalla panchina.
+
+![Prima squadra schierata sul campo con numeri e cognomi](/assets/images/changelog/2.5.0-squadre.jpg)
+
+- Galleria rifatta: la pila di foto si apre mentre scorri, le foto sono divise per mese e non vengono più tagliate in quadrati. A schermo intero le sfogli con le frecce, la tastiera o il dito.
+
+![Apertura della galleria con le foto sparse intorno al titolo](/assets/images/changelog/2.5.0-galleria.jpg)
+
+- Mappa 3D del centro sportivo: giri intorno ai campi, tocchi la tribuna e trovi il bar e la segreteria, tocchi il tetto rosso e vedi gli spogliatoi. Con il tema scuro si accendono le luci.
+
+![Mappa 3D del centro sportivo con i nomi dei campi, del bar e degli spogliatoi](/assets/images/changelog/2.5.0-mappa.jpg)
+
+- Animazioni che seguono lo scroll in tutte le pagine pubbliche. Per chi ha scelto meno animazioni le pagine restano ferme e complete.
+
+### Migliorato
+- Le ultime notizie si impilano una sull'altra mentre scorri; ricerca e filtri comprendono tutte le notizie.
+- Profilo, prenotazioni e altri moduli hanno una pagina tutta loro, con gli errori scritti sotto il campo giusto e un avviso se esci senza salvare.
+
+### Corretto
+- Da telefono i titoli delle pagine si vedono sempre.
+- La pagina Privacy non è più larga dello schermo.
+- Le bozze di eventi e notizie non si aprono più con l'indirizzo diretto.
+
+### Solo per gli admin
+- Nuova pagina per scrivere eventi e notizie: testo a sinistra, dettagli a destra, copertina da ritagliare, documenti da trascinare, bozze e recupero del testo se chiudi per sbaglio.
+
+![Pagina per scrivere un evento con testo, data, luogo e tipo](/assets/images/changelog/2.5.0-scrivi.jpg)
+
+- Gestione di eventi e notizie rifatta: prossimi, passati, bozze e in evidenza, con ricerca, duplicazione e numero di documenti allegati.
+
+![Elenco admin degli eventi con date, stato e pulsanti](/assets/images/changelog/2.5.0-gestione.jpg)
+
+- "Scarica elenco" nella pagina Prenotazioni: un file Excel con tutte le prenotazioni, i totali e il programma diviso per giorno da stampare.
+- Utenti, campi, squadre, giocatori, galleria e campionati si modificano in pagine dedicate, non più in finestre.
+- Il ruolo scelto creando un utente viene assegnato davvero e i campionati si salvano.
+- Recensioni, Campionati e Crea notizia non danno più errore.
+- Aggiornando una notizia restano la copertina, l'autore e la data della prima pubblicazione.
+
 ## [2.4.0] - 2026-12-24
 
 ### Novità

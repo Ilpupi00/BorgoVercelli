@@ -14,18 +14,18 @@
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="<%= evento.titolo %> - A.S.D. Borgo Vercelli 2022">
-    <meta property="og:description" content="<%= evento.descrizione ? evento.descrizione.substring(0, 150) + '...' : 'Scopri questo evento organizzato da A.S.D. Borgo Vercelli 2022' %>">
+    <meta property="og:description" content="<%= evento.descrizione ? testoSemplice(evento.descrizione).substring(0, 150) + '...' : 'Scopri questo evento organizzato da A.S.D. Borgo Vercelli 2022' %>">
     <meta property="og:image" content="<%= evento.immagine_url || '/assets/images/Campo.png' %>">
     <meta property="og:url" content="/evento/<%= evento.id %>">
     <meta property="og:type" content="article">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/articolo.css?v=3">
-    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/articolo.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <main class="ui-wrap art">
+    <main class="ui-wrap art art-evento">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -33,7 +33,10 @@
                 <li class="breadcrumb-item active" aria-current="page"><%= evento.titolo %></li>
             </ol>
         </nav>
+        <% if (!evento.pubblicato) { %><p class="art-bozza"><span><b>Bozza.</b> La vedi solo tu e lo staff.</span> <a class="btn btn-soft btn-sm" href="/evento/crea-evento/<%= evento.id %>">Modifica</a></p><% } %>
+        <% const giorno = new Date(evento.data_inizio); %>
         <header class="art-head">
+            <time class="art-foglio" datetime="<%= evento.data_inizio %>"><span><%= giorno.toLocaleDateString('it-IT', { month: 'long' }) %></span><b><%= giorno.getDate() %></b><small><%= giorno.toLocaleDateString('it-IT', { weekday: 'long' }) %></small></time>
             <h1 class="art-title"><%= evento.titolo %></h1>
         </header>
         <figure class="art-cover">
@@ -69,6 +72,7 @@
                 <%- pulisciHtml(evento.descrizione) %>
             </article>
         <% } %>
+        <%- include('partials/documenti') %>
         <a href="/eventi" class="art-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tutti gli eventi</a>
     </main>
 

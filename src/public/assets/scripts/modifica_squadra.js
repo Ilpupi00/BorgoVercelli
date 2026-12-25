@@ -74,6 +74,7 @@ class TeamManager {
     const formData = new FormData();
     formData.append("nome", document.getElementById("nome").value);
     formData.append("anno", document.getElementById("annoFondazione").value);
+    formData.append("categoria", document.getElementById("categoria").value);
 
     if (this.logoUpload.files[0]) {
       formData.append("logo", this.logoUpload.files[0]);

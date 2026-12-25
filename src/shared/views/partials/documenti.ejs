@@ -1,0 +1,14 @@
+<% if (typeof allegati !== 'undefined' && allegati.length) { %>
+<section class="art-docs" aria-labelledby="documentiTitolo">
+    <h2 id="documentiTitolo">Documenti</h2>
+    <ul>
+        <% allegati.forEach((a) => { %>
+        <li><a href="/allegati/<%= a.id %>" <% if (['pdf', 'jpg', 'jpeg', 'png'].includes(a.tipo)) { %>target="_blank" rel="noopener"<% } %>>
+            <i aria-hidden="true"><%= a.tipo %></i>
+            <span><b><%= a.nome %></b><small><%= a.dimensione >= 1048576 ? (a.dimensione / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(a.dimensione / 1024)) + ' KB' %></small></span>
+            <span class="art-docs-apri"><%= ['pdf', 'jpg', 'jpeg', 'png'].includes(a.tipo) ? 'Apri' : 'Scarica' %></span>
+        </a></li>
+        <% }) %>
+    </ul>
+</section>
+<% } %>

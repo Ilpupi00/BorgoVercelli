@@ -587,6 +587,7 @@ app.use("/", routesSitemap); // Sitemap dinamica
 app.use("/", routesPagineForm); // Moduli a pagina intera: prima dei router con /admin/.../:id
 app.use("/", routesPush); // Web Push Notifications
 app.use("/", routesNotizie); // Gestione notizie
+app.use("/", require("./features/allegati/routes/allegati")); // Documenti di notizie ed eventi
 app.use("/", routesEventi); // Gestione eventi
 app.use("/", routesRegistrazione); // Login e registrazione
 app.use("/", routesOAuth); // OAuth (Google, Facebook, Apple)
@@ -666,7 +667,8 @@ const ROME_TZ   = { timeZone: 'Europe/Rome' };
 
 // Formatta solo la data: es. 14/04/2026
 // HTML di notizie/eventi: sempre filtrato prima di stamparlo con <%- %>
-app.locals.pulisciHtml = require('./shared/utils/html-sicuro').pulisciHtml;
+Object.assign(app.locals, require('./shared/utils/html-sicuro')); // pulisciHtml, testoSemplice
+Object.assign(app.locals, require('./shared/utils/categorie-squadra')); // CATEGORIE, categoriaDi, formazione
 app.locals.asd = require('./shared/utils/dati-asd'); // footer e informativa privacy
 
 app.locals.formatDate = function(val) {

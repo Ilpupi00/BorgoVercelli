@@ -261,8 +261,8 @@ exports.createNotizia = async function (notiziaData) {
  */
 exports.updateNotizia = async function (id, notiziaData) {
   const sql = `UPDATE NOTIZIE SET
-                 titolo = ?, sottotitolo = ?, contenuto = ?, immagine_principale_id = ?,
-                 pubblicata = ?, data_pubblicazione = CASE WHEN ? = true THEN NOW() ELSE NULL END, updated_at = NOW()
+                 titolo = ?, sottotitolo = ?, contenuto = ?, immagine_principale_id = COALESCE(?, immagine_principale_id),
+                 pubblicata = ?, data_pubblicazione = CASE WHEN ? = true THEN COALESCE(data_pubblicazione, NOW()) ELSE NULL END, updated_at = NOW()
                  WHERE id = ?`;
 
   return new Promise((resolve, reject) => {

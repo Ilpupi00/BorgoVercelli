@@ -4,7 +4,9 @@ const dao = require("../services/dao-eventi");
 const daoSquadre = require("../../squadre/services/dao-squadre");
 const daoCampi = require("../../prenotazioni/services/dao-campi");
 const daoAdmin = require("../../admin/services/dao-admin");
+const daoAllegati = require("../../allegati/services/dao-allegati");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
+const { puoVedereBozza } = require("../../../shared/utils/bozze");
 const {
   isLoggedIn,
   isAdminOrDirigente,
@@ -81,6 +83,7 @@ router.get(
         evento: evento,
         squadre,
         campi,
+        allegati: await daoAllegati.elenco("evento", evento.id),
       });
     } catch (error) {
       console.error(
@@ -103,7 +106,7 @@ router.post(
         titolo: req.body.titolo,
         descrizione: pulisciHtml(req.body.descrizione),
         data_inizio: req.body.data_inizio,
-        data_fine: req.body.data_fine,
+        data_fine: req.body.data_fine || null,
         luogo: req.body.luogo,
         tipo_evento: req.body.tipo_evento,
         autore_id: req.user.id,
@@ -142,16 +145,23 @@ router.post(
 router.get("/evento/:id", async (req, res) => {
   try {
     const eventoId = req.params.id;
-    const evento = await dao.getEventoById(eventoId);
+    const evento = /^\d{1,9}$/.test(eventoId)
+      ? await dao.getEventoById(eventoId).catch((e) => {
+          if (e && e.error === "Event not found") return null;
+          throw e;
+        })
+      : null;
 
-    if (!evento) {
+    // Una bozza non deve essere leggibile da chi ne indovina l'indirizzo
+    if (!evento || (!evento.pubblicato && !puoVedereBozza(req, evento.autore_id))) {
       return res.status(404).render("error", {
         message: "Evento non trovato",
         error: { status: 404 },
       });
     }
 
-    res.render("visualizza_evento", { evento: evento });
+    const allegati = await daoAllegati.elenco("evento", evento.id);
+    res.render("visualizza_evento", { evento, allegati });
   } catch (error) {
     console.error("Errore nel recupero dell'evento:", error);
     res.status(500).render("error", {
@@ -161,36 +171,6 @@ router.get("/evento/:id", async (req, res) => {
   }
 });
 
-// Route per creare/modificare un evento
-router.get(
-  "/evento/crea-evento",
-  isLoggedIn,
-  isAdminOrDirigente,
-  async (req, res) => {
-    try {
-      const squadre = await daoSquadre.getSquadre();
-      const campi = await daoCampi.getCampi();
-
-      res.render("evento", {
-        user: req.user,
-        evento: null,
-        squadre,
-        campi,
-        error: null,
-      });
-    } catch (error) {
-      console.error("Errore nel caricamento del form evento:", error);
-      res.render("evento", {
-        user: req.user,
-        evento: null,
-        squadre: [],
-        campi: [],
-        error: "Errore nel caricamento dell'evento",
-      });
-    }
-  }
-);
-
 // Update existing event
 router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, async (req, res) => {
   try {
@@ -199,7 +179,7 @@ router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, asy
       titolo: req.body.titolo,
       descrizione: pulisciHtml(req.body.descrizione),
       data_inizio: req.body.data_inizio,
-      data_fine: req.body.data_fine,
+      data_fine: req.body.data_fine || null,
       luogo: req.body.luogo,
       tipo_evento: req.body.tipo_evento,
       autore_id: req.user.id,
@@ -233,6 +213,23 @@ router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, asy
   }
 });
 
+// Copia un evento in una nuova bozza (senza foto e documenti), per quelli che si ripetono
+router.post("/evento/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, res) => {
+  try {
+    const { titolo, descrizione, luogo, tipo_evento, squadra_id, campo_id, max_partecipanti, data_inizio, data_fine } =
+      await dao.getEventoById(req.params.id);
+    const copia = await dao.createEvento({
+      titolo: `${titolo} (copia)`.slice(0, 255), descrizione, luogo, tipo_evento, squadra_id, campo_id, max_partecipanti,
+      data_inizio, data_fine, autore_id: req.user.id, pubblicato: false,
+    });
+    res.status(201).json({ success: true, url: `/evento/crea-evento/${copia.id}` });
+  } catch (error) {
+    if (error && error.error === "Event not found") return res.status(404).json({ error: "Evento non trovato" });
+    console.error("Errore nella copia dell'evento:", error);
+    res.status(500).json({ error: "Copia non riuscita, riprova." });
+  }
+});
+
 // Route per eliminare un evento
 router.delete(
   "/evento/:id",
@@ -241,6 +238,7 @@ router.delete(
   async (req, res) => {
     try {
       await dao.deleteEventoById(req.params.id);
+      await daoAllegati.eliminaTutti("evento", req.params.id);
       res.json({ success: true, message: "Evento eliminato con successo" });
     } catch (error) {
       console.error("Errore nell'eliminazione dell'evento:", error);

@@ -53,10 +53,11 @@ router.get("/getgiocatori", (req, res) => {
 
 router.post("/createsquadra", isLoggedIn, isAdmin, validateSquadra, async (req, res) => {
   try {
-    const { nome, annoFondazione } = req.body;
+    const { nome, annoFondazione, categoria } = req.body;
     const result = await daoSquadre.createSquadra(
       nome,
-      parseInt(annoFondazione)
+      parseInt(annoFondazione),
+      categoria || null
     );
     res.status(201).json(result);
   } catch (err) {
@@ -78,7 +79,7 @@ router.put(
   async (req, res) => {
     try {
       const { id } = req.params;
-      const { nome, annoFondazione } = req.body;
+      const { nome, annoFondazione, categoria } = req.body;
 
       let id_immagine = null;
       if (req.file) {
@@ -89,7 +90,8 @@ router.put(
         id,
         nome,
         parseInt(annoFondazione),
-        id_immagine
+        id_immagine,
+        categoria
       );
       res.json({ message: "Squadra aggiornata con successo" });
     } catch (err) {
@@ -266,12 +268,12 @@ router.put(
   async (req, res) => {
     try {
       const { id } = req.params;
-      const { nome, anno } = req.body;
+      const { nome, anno, categoria } = req.body;
       let id_immagine = null;
       if (req.file) {
         id_immagine = await daoGalleria.uploadImmagine(req.file, "squadra");
       }
-      await daoSquadre.updateSquadra(id, nome, parseInt(anno), id_immagine);
+      await daoSquadre.updateSquadra(id, nome, parseInt(anno), id_immagine, categoria);
       res.json({ success: true, message: "Squadra aggiornata con successo" });
     } catch (err) {
       console.error("Errore aggiornamento squadra:", err);
