@@ -1,0 +1,125 @@
+/* Animazioni guidate dallo scroll, solo CSS (animation-timeline).
+   Ogni pagina ha la sua. Dove il browser non le supporta, o con "riduci movimento", tutto resta fermo e visibile.
+   - overflow: clip al posto di hidden: un contenitore "hidden" catturerebbe la linea del tempo e la fermerebbe.
+   - Si usano translate/scale/rotate, non transform, per sommarsi a .reveal e agli effetti al passaggio.
+   - Niente testo che sparisce: i titoli si muovono, non sfumano. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Su body, non su html: così il blocco dello scroll delle finestre arriva ancora alla pagina */
+    body { overflow-x: clip; }
+
+    /* ---------- Fasce dei titoli: il testo resta indietro mentre la fascia sale ---------- */
+    .ui-page-head > *, .soc-head > div, .sq-head-text { animation: sc-indietro linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+    .ui-page-head h1::after { transform-origin: left; animation: sc-riga linear both; animation-timeline: scroll(root); animation-range: 0 320px; }
+
+    /* ---------- Homepage ---------- */
+    .home-hero { overflow-x: clip; }
+    /* Le righe del nome si aprono ai due lati */
+    .home-title .ht-riga { font-weight: inherit; display: inline-block; animation: sc-via-sinistra linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    .home-title .ht-riga + br + .ht-riga { animation-name: sc-via-destra; }
+    .home-news-item { overflow: clip; }
+    .home-news-media { overflow: clip; view-timeline: --foto; animation: sc-sipario linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    .home-news-item:nth-child(2) .home-news-media { animation-name: sc-sipario-destra; }
+    .home-news-item:nth-child(3) .home-news-media { animation-name: sc-sipario-sinistra; }
+    .home-news-media img, .home-news-media > a > img { animation: sc-zoom linear both; animation-timeline: --foto; }
+
+    /* Lo stemma cresce e il titolo entra di lato */
+    .home-teams { view-timeline: --squadre; animation: sc-stemma linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    .home-teams h2 { animation: sc-da-sinistra linear both; animation-timeline: --squadre; animation-range: entry 0% cover 45%; }
+
+    /* Il foglietto del calendario si gira, poi si traccia la riga */
+    .home-event { border-bottom-color: transparent; }
+    .home-event::after { content: ""; position: absolute; inset: auto 0 -1px; height: 1px; background: var(--ui-border-strong); transform-origin: left; animation: sc-traccia linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .home-event-date { perspective: 400px; }
+    .home-event-date b { transform-origin: 50% 0; animation: sc-foglietto linear both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+    .home-event img { animation: sc-sipario-sinistra linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+
+    /* Recensioni: tre cartellini che si raddrizzano */
+    .home-review { transform-origin: 50% 100%; animation: sc-cartellino linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; --da: -7deg; }
+    .ui-grid-3 > :nth-child(3n + 2) .home-review, .home-review:nth-child(3n + 2) { --da: 4deg; }
+    .ui-grid-3 > :nth-child(3n) .home-review, .home-review:nth-child(3n) { --da: 9deg; }
+
+    /* ---------- Notizie, eventi, campi: la foto scorre dentro la cornice ---------- */
+    .notizia-card, .event-card, .pren-card { overflow: clip; }
+    .notizia-card .card-image, .event-card .card-img-container, .pren-card .pren-media, .gal-feature, .art-cover { overflow: clip; view-timeline: --foto; }
+    .notizia-card .card-image img, .event-card .card-img-container img, .pren-card .pren-foto, .gal-feature .centered-image, .art-cover img { animation: sc-scorre linear both; animation-timeline: --foto; animation-range: cover; }
+    /* Lo stemma al posto della foto resta intero */
+    :is(.home-news-media, .card-image, .card-img-container) img:is([src$="/Campo.png"], [src$="/default-news.jpg"], [src$="/default-event.jpg"]) { animation: none; }
+
+    /* ---------- Articolo: barra di lettura e copertina che si stringe ---------- */
+    .art { timeline-scope: --lettura; }
+    .art-body { view-timeline: --lettura; }
+    .art::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1040; height: 4px; background: var(--ui-primary); transform-origin: left; animation: sc-traccia linear both; animation-timeline: --lettura; animation-range: entry 0% exit 0%; }
+    .art-cover { animation: sc-stringe linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+    /* ---------- Squadre ---------- */
+    .sq-crest { animation: sc-moneta linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+    .sq-roster { overflow: clip; }
+
+    /* ---------- Società ---------- */
+    .soc-values h2 { width: fit-content; background: linear-gradient(90deg, var(--ui-primary) 50%, color-mix(in srgb, var(--ui-text) 28%, transparent) 50%) 100% 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sc-colora linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .soc-values article:nth-child(2) h2 { animation-range: entry 40% cover 47%; }
+    .soc-values article:nth-child(3) h2 { animation-range: entry 80% cover 54%; }
+    .soc-avatar { animation: sc-rotola linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .soc-cta { animation: sc-allarga linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+
+    /* ---------- Classifica ---------- */
+    .camp-table { overflow: clip; }
+
+    /* ---------- Galleria: le foto si aprono dal centro ---------- */
+    .gallery-item .image-wrapper { overflow: clip; animation: sc-apre linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .gallery-item:nth-child(even) .image-wrapper { animation-name: sc-apre-alto; }
+
+    /* ---------- Recensioni ---------- */
+    .rec-summary .progress { overflow: clip; }
+    .rec-summary .progress-bar { transform-origin: left; animation: sc-traccia linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .review-card { animation: sc-sale linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+
+    /* ---------- Novità del sito: la linea scende versione per versione ---------- */
+    .changelog-versione { position: relative; }
+    .changelog-versione::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 3px; background: var(--ui-primary); transform-origin: left; animation: sc-traccia linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .changelog-testo img { animation: sc-sipario linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+    /* ---------- Contatti ---------- */
+    .ct-ico { animation: sc-rotola linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+
+    @media (max-width: 767.98px) {
+      .home-review { --da: -2deg !important; }
+      .home-teams h2 { animation-name: sc-da-sinistra-poco; }
+    }
+    @media (min-width: 992px) {
+      .changelog-quando { position: sticky; top: calc(var(--ui-nav-h, 72px) + 24px); }
+      /* Le tabelle scorrono di lato solo sui telefoni: qui ogni riga può avere la sua entrata */
+      .sq-roster .table-responsive, .camp-table .table-responsive { overflow: visible; }
+      .sq-roster tbody tr > *, .camp-table tbody tr > * { animation: sc-riga-entra linear both; animation-timeline: --riga; animation-range: entry 0% cover 22%; }
+      .sq-roster tbody tr, .camp-table tbody tr { view-timeline: --riga; }
+      .camp-table tbody tr > :last-child { animation-name: sc-punti; }
+    }
+  }
+}
+
+@keyframes sc-indietro { to { translate: 0 90px; } }
+@keyframes sc-riga { to { scale: 3.4 1; } }
+@keyframes sc-via-sinistra { to { translate: -14vw 0; } }
+@keyframes sc-via-destra { to { translate: 12vw 0; } }
+@keyframes sc-sipario { from { clip-path: inset(18% 14% round 24px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sc-sipario-destra { from { clip-path: inset(0 0 0 70% round 24px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sc-sipario-sinistra { from { clip-path: inset(0 70% 0 0 round 24px); } to { clip-path: inset(0 round var(--ui-r-sm)); } }
+@keyframes sc-zoom { from { scale: 1.35; } to { scale: 1; } }
+@keyframes sc-stemma { from { background-size: auto 12%, auto; } }
+@keyframes sc-da-sinistra { from { translate: -22vw 0; } }
+@keyframes sc-da-sinistra-poco { from { translate: -12px 0; } }
+@keyframes sc-traccia { from { scale: 0 1; } }
+@keyframes sc-foglietto { from { rotate: x -100deg; } }
+@keyframes sc-cartellino { from { rotate: var(--da); translate: 0 90px; } }
+@keyframes sc-scorre { from { scale: 1.22; translate: 0 -9%; } to { scale: 1.22; translate: 0 9%; } }
+@keyframes sc-stringe { to { scale: .86; } }
+@keyframes sc-moneta { to { rotate: y 360deg; scale: .8; } }
+@keyframes sc-colora { to { background-position: 0 0; } }
+@keyframes sc-rotola { from { rotate: -200deg; scale: .4; } }
+@keyframes sc-allarga { from { scale: .84; } }
+@keyframes sc-apre { from { clip-path: inset(32% round 20px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sc-apre-alto { from { clip-path: inset(75% 0 0 round 20px); } to { clip-path: inset(0 round var(--ui-r-lg)); } }
+@keyframes sc-sale { from { translate: 0 70px; scale: .94; } }
+@keyframes sc-riga-entra { from { translate: -70px 0; opacity: .15; } }
+@keyframes sc-punti { from { translate: -70px 0; scale: 2.2; opacity: .15; } }

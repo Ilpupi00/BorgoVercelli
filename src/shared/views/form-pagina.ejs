@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title><%= p.titolo %> - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <% if (p.admin) { %><link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2"><% } %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <% if (p.admin) { %><link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9"><% } %>
+    <link rel="stylesheet" href="/assets/styles/form-pagina.css?v=1">
+</head>
+<body>
+<% if (p.admin) { %>
+    <div class="container-fluid"><div class="row">
+    <%- include('partials/sidebar') %>
+    <main class="col-lg-9 col-xl-10 px-4 py-5"><div class="admin-container">
+        <header class="fp-testa">
+<% } else { %>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap" id="page">
+        <header class="ui-page-head">
+<% } %>
+            <a class="fp-indietro" href="<%= p.indietro %>"><i class="bi bi-chevron-left" aria-hidden="true"></i><%= p.indietroTesto %></a>
+            <h1><%= p.titolo %></h1>
+            <% if (p.sottotitolo) { %><p><%= p.sottotitolo %></p><% } %>
+        </header>
+
+        <form class="fp<%= p.anteprima ? ' con-anteprima' : '' %>" id="formPagina" method="post" novalidate data-azione="<%= p.azione %>" data-metodo="<%= p.metodo %>" data-formato="<%= p.formato %>" data-indietro="<%= p.indietro %>" data-fissi="<%= JSON.stringify(p.fissi || {}) %>"<% if (p.prepara) { %> data-prepara="<%= p.prepara %>"<% } %>>
+            <div class="fp-sezioni">
+                <% if (p.foto) { %><img class="fp-foto" src="<%= p.foto %>" alt=""><% } %>
+                <% p.sezioni.forEach((s, i) => { %>
+                <section class="fp-sezione" aria-labelledby="sezione-<%= i %>">
+                    <div class="fp-titolo">
+                        <h2 id="sezione-<%= i %>"><%= s.titolo %></h2>
+                        <% if (s.nota) { %><p><%= s.nota %></p><% } %>
+                    </div>
+                    <div class="fp-campi">
+                        <% s.campi.forEach((c) => { %><%- include('partials/campo-form', { c }) %><% }) %>
+                    </div>
+                </section>
+                <% }) %>
+            </div>
+            <% if (p.anteprima === 'pop') { %>
+            <aside class="fp-anteprima" aria-label="Anteprima">
+                <h2>Come si vedrà</h2>
+                <div class="fp-pop"><div><span data-mostra="icona"></span><b data-mostra="titolo" data-vuoto="Titolo"></b></div><p data-mostra="messaggio" data-vuoto="Il testo del popup"></p></div>
+            </aside>
+            <% } %>
+            <div class="fp-azioni">
+                <p class="fp-avviso" role="alert" hidden></p>
+                <button type="submit" class="btn btn-lg <%= p.pericolo ? 'btn-danger' : 'btn-primary' %>"><%= p.salva %></button>
+                <a class="btn btn-lg btn-outline-secondary" href="<%= p.indietro %>">Annulla</a>
+                <% if (p.altro) { %><a class="fp-altro" href="<%= p.altro.href %>"><%= p.altro.testo %></a><% } %>
+            </div>
+        </form>
+<% if (p.admin) { %>
+    </div></main>
+    </div></div>
+<% } else { %>
+    </main>
+    <%- include('partials/footer') %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
+<% } %>
+    <script type="module" src="/assets/scripts/form-pagina.js?v=1"></script>
+</body>
+</html>

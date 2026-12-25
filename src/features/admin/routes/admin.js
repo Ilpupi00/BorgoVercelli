@@ -393,15 +393,16 @@ router.post(
     try {
       const { nome, cognome, email, telefono, tipo_utente_id, password } =
         req.body;
-      const user = {
-        nome,
-        cognome,
-        email,
-        telefono,
-        password,
-        tipo_utente_id: tipo_utente_id || 3,
-      };
-      await userDao.createUser(user);
+      if (await userDao.getUserByEmail(email)) {
+        return res.status(409).json({ error: "Email già registrata" });
+      }
+      // createUser crea sempre un utente semplice: il ruolo scelto dall'admin si assegna dopo
+      await userDao.createUser({ nome, cognome, email, telefono, password });
+      const ruolo = Number(tipo_utente_id) || 0;
+      if (ruolo) {
+        const creato = await userDao.getUserByEmail(email);
+        await userDao.updateUser(creato.id, { tipo_utente_id: ruolo });
+      }
       res.json({ message: "Utente creato con successo" });
     } catch (err) {
       console.error("Errore nella creazione dell'utente:", err);

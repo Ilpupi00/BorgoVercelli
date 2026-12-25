@@ -9,14 +9,6 @@ class GestioneSquadreAdmin {
   }
 
   bindEvents() {
-    // Event listener per creare nuova squadra
-    const creaBtn = document.querySelector(".crea-squadra-btn");
-    if (creaBtn) {
-      creaBtn.addEventListener("click", () => {
-        this.creaSquadra();
-      });
-    }
-
     // Event listeners per i bottoni di visualizzazione
     document.querySelectorAll(".visualizza-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -34,22 +26,6 @@ class GestioneSquadreAdmin {
       });
     });
 
-    // Event listener per salvare la creazione
-    const saveCreateBtn = document.getElementById("saveCreateBtn");
-    if (saveCreateBtn) {
-      saveCreateBtn.addEventListener("click", () => {
-        this.salvaCreazione();
-      });
-    }
-
-    // Event listener per salvare la modifica
-    const saveEditBtn = document.getElementById("saveEditBtn");
-    if (saveEditBtn) {
-      saveEditBtn.addEventListener("click", () => {
-        this.salvaModifica();
-      });
-    }
-
     // Event listener per conferma eliminazione
     const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
     if (confirmDeleteBtn) {
@@ -57,130 +33,6 @@ class GestioneSquadreAdmin {
         this.confermaEliminazione();
       });
     }
-  }
-
-  creaSquadra() {
-    // Resetta il form
-    document.getElementById("createForm").reset();
-    // Imposta l'anno corrente come default
-    document.getElementById("annoInput").value = new Date().getFullYear();
-    new bootstrap.Modal(document.getElementById("createModal")).show();
-  }
-
-  salvaCreazione() {
-    const nome = document.getElementById("nomeInput").value.trim();
-    const annoFondazione = document.getElementById("annoInput").value;
-
-    if (!nome) {
-      alert("Il nome della squadra è obbligatorio");
-      return;
-    }
-
-    if (
-      !annoFondazione ||
-      annoFondazione < 1900 ||
-      annoFondazione > new Date().getFullYear()
-    ) {
-      alert("Inserisci un anno di fondazione valido");
-      return;
-    }
-
-    fetch("/createsquadra", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        nome: nome,
-        annoFondazione: parseInt(annoFondazione),
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.message) {
-          alert("Squadra creata con successo!");
-          bootstrap.Modal.getInstance(
-            document.getElementById("createModal")
-          ).hide();
-          location.reload();
-        } else {
-          alert(
-            "Errore durante la creazione: " +
-              (data.error || "Errore sconosciuto")
-          );
-        }
-      })
-      .catch((error) => {
-        console.error("Errore:", error);
-        alert("Errore durante la creazione della squadra");
-      });
-  }
-
-  modificaSquadra(id, nome, anno) {
-    if (!id || id === "0") {
-      alert("Errore: ID squadra non valido");
-      return;
-    }
-    this.currentSquadraId = id;
-    document.getElementById("editNomeInput").value = nome;
-    document.getElementById("editAnnoInput").value = anno;
-    new bootstrap.Modal(document.getElementById("editModal")).show();
-  }
-
-  salvaModifica() {
-    const nome = document.getElementById("editNomeInput").value.trim();
-    const annoFondazione = document.getElementById("editAnnoInput").value;
-
-    if (!nome) {
-      alert("Il nome della squadra è obbligatorio");
-      return;
-    }
-
-    if (
-      !annoFondazione ||
-      annoFondazione < 1900 ||
-      annoFondazione > new Date().getFullYear()
-    ) {
-      alert("Inserisci un anno di fondazione valido");
-      return;
-    }
-
-    if (!this.currentSquadraId) {
-      alert("Errore: ID squadra non trovato");
-      return;
-    }
-
-    fetch(`/updatesquadra/${this.currentSquadraId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        nome: nome,
-        annoFondazione: parseInt(annoFondazione),
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.message) {
-          alert("Squadra aggiornata con successo!");
-          bootstrap.Modal.getInstance(
-            document.getElementById("editModal")
-          ).hide();
-          location.reload();
-        } else {
-          alert(
-            "Errore durante l'aggiornamento: " +
-              (data.error || "Errore sconosciuto")
-          );
-        }
-      })
-      .catch((error) => {
-        console.error("Errore:", error);
-        alert("Errore durante l'aggiornamento della squadra");
-      });
   }
 
   visualizzaSquadra(id) {

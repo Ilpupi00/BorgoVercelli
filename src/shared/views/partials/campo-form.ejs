@@ -1,0 +1,73 @@
+<%# Un campo di form-pagina.ejs. Riceve: c (descrizione del campo, vedi pagine-form.js) %>
+<%
+  const id = 'f-' + (c.nome || 'spunte');
+  const tipo = c.tipo || 'text';
+  const gruppo = ['opzioni', 'spunte', 'stelle'].includes(tipo);
+  const valore = c.valore ?? '';
+  const aLunghezza = ['text', 'password', 'email', 'tel', 'area'].includes(tipo);
+  const attr = {
+    id, name: c.nome, required: c.obbligatorio, placeholder: c.esempio, autocomplete: c.autocomplete || 'off', pattern: c.pattern,
+    [aLunghezza ? 'minlength' : 'min']: c.min, [aLunghezza ? 'maxlength' : 'max']: c.max,
+    'aria-describedby': (c.aiuto ? id + '-aiuto ' : '') + id + '-errore',
+    'data-errore': c.errore, 'data-dopo': c.dopo, 'data-da-nome': c.daNome,
+    'data-nullo': c.nullo, 'data-senza-spazi': c.senzaSpazi, 'data-maiuscolo': c.maiuscolo,
+    'data-numero': tipo === 'number' || (c.opzioni || []).some((o) => typeof o.valore === 'number'),
+  };
+%>
+<% const attributi = (a) => { for (const [k, v] of Object.entries(a)) { if (v === undefined || v === null || v === false) continue; if (v === true) { %> <%= k %><% } else { %> <%= k %>="<%= v %>"<% } } } %>
+<<%= gruppo ? 'fieldset' : 'div' %> class="fp-campo fp-<%= tipo %><%= c.meta ? ' is-meta' : '' %>"<% if (c.se) { %> data-se="<%= c.se[0] %>" data-vale="<%= c.se[1] %>"<% } %>>
+<% if (gruppo) { %>
+    <legend><%= c.etichetta %></legend>
+<% } else if (tipo !== 'interruttore') { %>
+    <label for="<%= id %>"><%= c.etichetta %><% if (!c.obbligatorio && ['text', 'tel', 'email', 'date', 'number', 'area'].includes(tipo)) { %> <span>facoltativo</span><% } %></label>
+<% } %>
+<% if (tipo === 'opzioni') { %>
+    <div class="fp-pillole">
+    <% c.opzioni.forEach((o, i) => { %>
+        <label><input type="radio"<% attributi({ ...attr, id: `${id}-${i}`, autocomplete: undefined, value: o.valore, checked: String(o.valore) === String(valore) }) %>><span><%= o.testo %></span></label>
+    <% }) %>
+    </div>
+<% } else if (tipo === 'stelle') { %>
+    <div class="fp-voti">
+    <% for (let i = 5; i > 0; i--) { %>
+        <input type="radio" id="<%= id %>-<%= i %>" name="<%= c.nome %>" value="<%= i %>" required data-numero<%= Number(valore) === i ? ' checked' : '' %>><label for="<%= id %>-<%= i %>" title="<%= i %> su 5"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden"><%= i %> <%= i === 1 ? 'stella' : 'stelle' %></span></label>
+    <% } %>
+    </div>
+<% } else if (tipo === 'spunte') { %>
+    <div class="fp-pillole">
+    <% c.voci.forEach((v) => { %>
+        <label><input type="checkbox" name="<%= v.nome %>" value="1"<%= v.valore ? ' checked' : '' %>><span><%= v.testo %></span></label>
+    <% }) %>
+    </div>
+<% } else if (tipo === 'interruttore') { %>
+    <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="<%= id %>" name="<%= c.nome %>" value="1"<%= c.valore ? ' checked' : '' %>><span><%= c.etichetta %></span></label>
+<% } else if (tipo === 'scelta') { %>
+    <select class="form-select"<% attributi(attr) %>>
+    <% c.opzioni.forEach((o) => { %>
+        <option value="<%= o.valore %>"<%= String(o.valore) === String(valore) ? ' selected' : '' %>><%= o.testo %></option>
+    <% }) %>
+    </select>
+<% } else if (tipo === 'area') { %>
+    <textarea class="form-control" rows="<%= c.righe || 4 %>"<% attributi(attr) %>><%= valore %></textarea>
+<% } else if (tipo === 'foto') { %>
+    <div class="fp-carica<%= c.tonda ? ' is-tonda' : '' %>">
+        <img alt="" <% if (c.anteprima) { %>src="<%= c.anteprima %>"<% } else { %>hidden<% } %>>
+        <i class="bi bi-image" aria-hidden="true"></i>
+        <p><b>Trascina qui una foto</b> o sceglila dal dispositivo</p>
+        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif"<% attributi({ ...attr, autocomplete: undefined }) %>>
+    </div>
+<% } else if (tipo === 'password') { %>
+    <div class="fp-password">
+        <input type="password" class="form-control"<% attributi(attr) %>>
+        <button type="button" aria-label="Mostra la password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+    </div>
+<% } else if (tipo === 'cerca') { %>
+    <input type="search" class="form-control" id="<%= id %>" autocomplete="off" data-fonte="<%= c.fonte %>" aria-describedby="<%= id %>-errore">
+    <input type="hidden" name="<%= c.nome %>" data-numero>
+    <div class="fp-trovati" role="group" aria-label="Risultati" aria-live="polite"></div>
+<% } else { %>
+    <input type="<%= tipo %>" class="form-control<%= tipo === 'color' ? ' form-control-color' : '' %>" value="<%= valore %>"<% attributi(attr) %>>
+<% } %>
+<% if (c.aiuto) { %>    <p class="fp-aiuto" id="<%= id %>-aiuto"><%= c.aiuto %></p><% } %>
+    <p class="fp-errore" id="<%= id %>-errore" hidden></p>
+</<%= gruppo ? 'fieldset' : 'div' %>>

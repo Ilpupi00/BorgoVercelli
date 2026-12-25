@@ -54,10 +54,10 @@
                             <i class="bi bi-list-ul me-2"></i>
                             Tutte le Squadre
                         </h2>
-                        <button class="btn btn-primary crea-squadra-btn">
+                        <a class="btn btn-primary" href="/admin/squadre/nuova">
                             <i class="bi bi-plus-circle me-2"></i>
                             Crea Nuova Squadra
-                        </button>
+                        </a>
                     </section>
 
                     <!-- Tabella Squadre -->
@@ -126,9 +126,9 @@
                                                     <div class="empty-state">
                                                         <i class="bi bi-people empty-icon"></i>
                                                         <p class="empty-text">Nessuna squadra presente nel sistema</p>
-                                                        <button class="btn btn-primary crea-squadra-btn">
+                                                        <a class="btn btn-primary" href="/admin/squadre/nuova">
                                                             <i class="bi bi-plus-circle me-1"></i> Crea la prima squadra
-                                                        </button>
+                                                        </a>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -141,43 +141,6 @@
 
                 </div>
             </main>
-        </div>
-    </div>
-
-    <!-- Modal Crea Squadra -->
-    <div class="modal fade" id="createModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header modal-header-primary">
-                    <h5 class="modal-title">
-                        <i class="bi bi-plus-circle me-2"></i>
-                        Crea Nuova Squadra
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="createForm">
-                        <div class="mb-3">
-                            <label for="nomeInput" class="form-label">Nome Squadra <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="nomeInput" name="nome" placeholder="Es. Juventus U19" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="annoInput" class="form-label">Anno Fondazione <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="annoInput" name="anno_fondazione" min="1900" max="<%= new Date().getFullYear() %>" placeholder="<%= new Date().getFullYear() %>" required>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-2"></i>
-                        Annulla
-                    </button>
-                    <button type="button" class="btn btn-primary" id="saveCreateBtn">
-                        <i class="bi bi-check-circle me-2"></i>
-                        Crea Squadra
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -242,7 +205,7 @@
     <script src="/assets/scripts/components/AdminGlobal.js?v=2"></script>
     <script src="/assets/scripts/modifiche-admin.js"></script>
     <script src="/assets/scripts/components/Admin.js"></script>
-    <script src="/assets/scripts/components/GestioneSquadreAdmin.js"></script>
+    <script src="/assets/scripts/components/GestioneSquadreAdmin.js?v=2"></script>
 
 </body>
 </html>

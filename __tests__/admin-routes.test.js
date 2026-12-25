@@ -171,3 +171,36 @@ describe("Routes: Admin", () => {
        });
    });
 });
+
+describe("POST /admin/utenti: ruolo scelto e email doppia", () => {
+  const nuovo = (dati) => {
+    const prova = express();
+    prova.use(express.json());
+    prova.use(adminRouter);
+    return request(prova).post("/admin/utenti").send({ nome: "N", cognome: "C", email: "n@example.test", password: "Finta-prova-1", ...dati });
+  };
+  beforeEach(() => {
+    userDao.getUserByEmail.mockReset();
+    userDao.createUser.mockReset().mockResolvedValue({});
+    userDao.updateUser.mockReset().mockResolvedValue({});
+  });
+
+  it("assegna il ruolo dopo la creazione", async () => {
+    userDao.getUserByEmail.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 9 });
+    const res = await nuovo({ tipo_utente_id: "5" });
+    expect(res.status).toBe(200);
+    expect(userDao.updateUser).toHaveBeenCalledWith(9, { tipo_utente_id: 5 });
+  });
+
+  it("senza ruolo resta un utente semplice", async () => {
+    userDao.getUserByEmail.mockResolvedValueOnce(null);
+    expect((await nuovo({})).status).toBe(200);
+    expect(userDao.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("email già registrata: 409 e nessuna creazione", async () => {
+    userDao.getUserByEmail.mockResolvedValueOnce({ id: 3 });
+    expect((await nuovo({})).status).toBe(409);
+    expect(userDao.createUser).not.toHaveBeenCalled();
+  });
+});

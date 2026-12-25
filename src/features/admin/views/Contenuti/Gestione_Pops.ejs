@@ -85,9 +85,9 @@
                 <!-- Toolbar -->
                 <div class="pops-toolbar">
                     <h2><i class="bi bi-collection me-2 text-primary"></i>Tutti i POPS</h2>
-                    <button class="btn-crea-pop" id="btnNuovoPop" data-bs-toggle="modal" data-bs-target="#modalPop">
+                    <a class="btn-crea-pop" href="/admin/pops/nuovo">
                         <i class="bi bi-plus-lg"></i> Crea Nuovo POP
-                    </button>
+                    </a>
                 </div>
 
                 <!-- Grid dei POPS -->
@@ -97,9 +97,9 @@
                         <span class="empty-icon"><i class="bi bi-megaphone-fill"></i></span>
                         <h4>Nessun POP creato</h4>
                         <p class="mb-3">Crea il tuo primo popup periodico per coinvolgere gli utenti della homepage.</p>
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPop">
+                        <a class="btn btn-primary" href="/admin/pops/nuovo">
                             <i class="bi bi-plus-lg me-2"></i>Crea il primo POP
-                        </button>
+                        </a>
                     </div>
                     <% } %>
 
@@ -157,13 +157,12 @@
                             </label>
                             <div class="pop-actions">
                                 <% if (!pop.is_system) { %>
-                                <button class="btn-pop-action edit"
+                                <a class="btn-pop-action edit"
                                     title="Modifica"
-                                    data-action="edit"
-                                    data-id="<%= pop.id %>"
+                                    href="/admin/pops/<%= pop.id %>/modifica"
                                     aria-label="Modifica POP <%= pop.id %>">
                                     <i class="fas fa-pen"></i>
-                                </button>
+                                </a>
                                 <button class="btn-pop-action delete"
                                     title="Elimina"
                                     data-action="delete"
@@ -185,181 +184,9 @@
                 </div>
 
                 <!-- Dati POPS per JS (embed sicuro) -->
-                <script id="popsDataEmbed" type="application/json"><%- JSON.stringify(pops).replace(/</g, '\\u003c') %></script>
 
             </div>
         </main>
-    </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════════════
-     MODAL Crea / Modifica POP
-══════════════════════════════════════════════════════════ -->
-<div class="modal fade" id="modalPop" tabindex="-1" aria-labelledby="modalPopLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalPopLabel">
-                    <i class="fas fa-bell me-2"></i>
-                    <span id="modalPopTitoloTesto">Crea Nuovo POP</span>
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
-            </div>
-            <div class="modal-body">
-                <form id="formPop" novalidate>
-                    <input type="hidden" id="popId" value="">
-
-                    <div class="row g-3">
-
-                        <!-- Tipo selector -->
-                        <div class="col-12">
-                            <label class="form-label fw-semibold mb-1">Tipo di POP</label>
-                            <div class="tipo-selector">
-                                <button type="button" class="tipo-btn active" id="btnTipoCustom" onclick="setTipo('custom')">
-                                    Una-tantum
-                                </button>
-                                <button type="button" class="tipo-btn" id="btnTipoDefault" onclick="setTipo('default')">
-                                    Ricorrente (ogni anno)
-                                </button>
-                            </div>
-                            <input type="hidden" id="popTipo" value="custom">
-                        </div>
-
-                        <!-- Titolo -->
-                        <div class="col-12">
-                            <label for="popTitolo" class="form-label fw-semibold">Titolo <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="popTitolo"
-                                placeholder="Es: Torneo Estivo 2026, Auguri di Natale..."
-                                maxlength="255" required>
-                        </div>
-
-                        <!-- Messaggio -->
-                        <div class="col-12">
-                            <label for="popMessaggio" class="form-label fw-semibold">Messaggio <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="popMessaggio" rows="3"
-                                placeholder="Testo del popup visualizzato agli utenti..."
-                                maxlength="1000" required></textarea>
-                        </div>
-
-                        <!-- Icona + Colori -->
-                        <div class="col-12 col-md-4">
-                            <label for="popIcona" class="form-label fw-semibold">Icona (emoji)</label>
-                            <input type="text" class="form-control" id="popIcona" value="📢"
-                                placeholder="📢" maxlength="10">
-                            <div class="form-text">Copia e incolla un'emoji</div>
-                        </div>
-                        <div class="col-6 col-md-4">
-                            <label for="popColorePrimario" class="form-label fw-semibold">Colore primario</label>
-                            <input type="color" class="form-control form-control-color w-100" id="popColorePrimario" value="#3b82f6">
-                        </div>
-                        <div class="col-6 col-md-4">
-                            <label for="popColoreSecondario" class="form-label fw-semibold">Colore secondario</label>
-                            <input type="color" class="form-control form-control-color w-100" id="popColoreSecondario" value="#1e40af">
-                        </div>
-
-                        <!-- Anteprima -->
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Anteprima</label>
-                            <div class="pop-preview-box" id="popPreviewBox">
-                                <div class="pop-preview-header" id="popPreviewHeader"
-                                    style="background: linear-gradient(135deg, #3b82f6, #1e40af);">
-                                    <span class="prev-icon" id="prevIcon">📢</span>
-                                    <span class="prev-title" id="prevTitle">Titolo del POP</span>
-                                </div>
-                                <div class="pop-preview-body" id="prevMessage">Il messaggio apparirà qui...</div>
-                            </div>
-                        </div>
-
-                        <!-- ── DATE CUSTOM ── -->
-                        <div id="sezDateCustom" class="col-12">
-                            <label class="form-label fw-semibold">Periodo di visualizzazione</label>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label for="popDataInizio" class="form-label small">Data inizio</label>
-                                    <input type="date" class="form-control" id="popDataInizio">
-                                </div>
-                                <div class="col-6">
-                                    <label for="popDataFine" class="form-label small">Data fine</label>
-                                    <input type="date" class="form-control" id="popDataFine">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- ── DATE DEFAULT (ricorrente) ── -->
-                        <div id="sezDateDefault" class="col-12 d-none">
-                            <label class="form-label fw-semibold">Finestra annuale (si ripete ogni anno)</label>
-                            <div class="row g-2">
-                                <div class="col-3">
-                                    <label for="popGiornoInizio" class="form-label small">Giorno inizio</label>
-                                    <input type="number" class="form-control" id="popGiornoInizio" min="1" max="31" placeholder="1">
-                                </div>
-                                <div class="col-3">
-                                    <label for="popMeseInizio" class="form-label small">Mese inizio</label>
-                                    <select class="form-select" id="popMeseInizio">
-                                        <option value="">Mese</option>
-                                        <option value="1">Gennaio</option>
-                                        <option value="2">Febbraio</option>
-                                        <option value="3">Marzo</option>
-                                        <option value="4">Aprile</option>
-                                        <option value="5">Maggio</option>
-                                        <option value="6">Giugno</option>
-                                        <option value="7">Luglio</option>
-                                        <option value="8">Agosto</option>
-                                        <option value="9">Settembre</option>
-                                        <option value="10">Ottobre</option>
-                                        <option value="11">Novembre</option>
-                                        <option value="12">Dicembre</option>
-                                    </select>
-                                </div>
-                                <div class="col-3">
-                                    <label for="popGiornoFine" class="form-label small">Giorno fine</label>
-                                    <input type="number" class="form-control" id="popGiornoFine" min="1" max="31" placeholder="31">
-                                </div>
-                                <div class="col-3">
-                                    <label for="popMeseFine" class="form-label small">Mese fine</label>
-                                    <select class="form-select" id="popMeseFine">
-                                        <option value="">Mese</option>
-                                        <option value="1">Gennaio</option>
-                                        <option value="2">Febbraio</option>
-                                        <option value="3">Marzo</option>
-                                        <option value="4">Aprile</option>
-                                        <option value="5">Maggio</option>
-                                        <option value="6">Giugno</option>
-                                        <option value="7">Luglio</option>
-                                        <option value="8">Agosto</option>
-                                        <option value="9">Settembre</option>
-                                        <option value="10">Ottobre</option>
-                                        <option value="11">Novembre</option>
-                                        <option value="12">Dicembre</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-text mt-1">
-                                <i class="bi bi-info-circle me-1"></i>
-                                Il popup apparirà ogni anno tra il giorno/mese di inizio e quello di fine.
-                            </div>
-                        </div>
-
-                        <!-- Attivo -->
-                        <div class="col-12">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="popAttivo" checked>
-                                <label class="form-check-label fw-semibold" for="popAttivo">
-                                    Attivo (visibile agli utenti se nel periodo)
-                                </label>
-                            </div>
-                        </div>
-
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annulla</button>
-                <button type="button" class="btn btn-primary" id="btnSalvaPop" onclick="salvaPop()">
-                    <i class="fas fa-save me-2"></i>Salva POP
-                </button>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -414,159 +241,12 @@
         bootstrap.Toast.getOrCreateInstance(el, { delay: 3000 }).show();
     }
 
-    // ── Tipo selector ─────────────────────────────────────────
-    window.setTipo = function (tipo) {
-        document.getElementById("popTipo").value = tipo;
-        document.getElementById("btnTipoCustom").classList.toggle("active",  tipo === "custom");
-        document.getElementById("btnTipoDefault").classList.toggle("active", tipo === "default");
-        document.getElementById("sezDateCustom").classList.toggle("d-none",  tipo !== "custom");
-        document.getElementById("sezDateDefault").classList.toggle("d-none", tipo !== "default");
-    };
-
-    // ── Live preview ──────────────────────────────────────────
-    function updatePreview() {
-        const titolo   = document.getElementById("popTitolo").value   || "Titolo del POP";
-        const msg      = document.getElementById("popMessaggio").value || "Il messaggio apparirà qui...";
-        const icona    = document.getElementById("popIcona").value     || "📢";
-        const cp       = document.getElementById("popColorePrimario").value;
-        const cs       = document.getElementById("popColoreSecondario").value;
-
-        document.getElementById("prevIcon").textContent    = icona;
-        document.getElementById("prevTitle").textContent   = titolo;
-        document.getElementById("prevMessage").textContent = msg;
-        document.getElementById("popPreviewHeader").style.background =
-            `linear-gradient(135deg, ${cp}, ${cs})`;
-    }
-
-    ["popTitolo","popMessaggio","popIcona","popColorePrimario","popColoreSecondario"]
-        .forEach(id => document.getElementById(id)?.addEventListener("input", updatePreview));
-
-    // ── Legge i dati POPS dall'embed JSON sicuro ─────────────
-    const POPS_DATA = JSON.parse(
-        document.getElementById('popsDataEmbed').textContent
-    );
-
-    function findPopById(id) {
-        return POPS_DATA.find(function(p) { return String(p.id) === String(id); }) || null;
-    }
-
-    // ── Pulsanti Modifica (via event delegation) ──────────────
-    document.querySelectorAll('[data-action="edit"]').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var pop = findPopById(this.dataset.id);
-            if (pop) apriModalModifica(pop);
-        });
-    });
-
     // ── Pulsanti Elimina (via event delegation) ───────────────
     document.querySelectorAll('[data-action="delete"]').forEach(function(btn) {
         btn.addEventListener('click', function() {
             eliminaPop(this.dataset.id, this.dataset.titolo);
         });
     });
-
-    function resetForm() {
-        document.getElementById("popId").value            = "";
-        document.getElementById("popTitolo").value        = "";
-        document.getElementById("popMessaggio").value     = "";
-        document.getElementById("popIcona").value         = "📢";
-        document.getElementById("popColorePrimario").value   = "#3b82f6";
-        document.getElementById("popColoreSecondario").value = "#1e40af";
-        document.getElementById("popAttivo").checked      = true;
-        document.getElementById("popDataInizio").value    = "";
-        document.getElementById("popDataFine").value      = "";
-        document.getElementById("popGiornoInizio").value  = "";
-        document.getElementById("popMeseInizio").value    = "";
-        document.getElementById("popGiornoFine").value    = "";
-        document.getElementById("popMeseFine").value      = "";
-        document.getElementById("modalPopTitoloTesto").textContent = "Crea Nuovo POP";
-        setTipo("custom");
-        updatePreview();
-    }
-
-    // Reset al riapri il modal per "Crea"
-    document.getElementById("btnNuovoPop").addEventListener("click", resetForm);
-
-    // ── Apri modal in modalità modifica ──────────────────────
-    window.apriModalModifica = function (pop) {
-        resetForm();
-        document.getElementById("modalPopTitoloTesto").textContent = "Modifica POP";
-        document.getElementById("popId").value                = pop.id;
-        document.getElementById("popTitolo").value            = pop.titolo;
-        document.getElementById("popMessaggio").value         = pop.messaggio;
-        document.getElementById("popIcona").value             = pop.icona || "📢";
-        document.getElementById("popColorePrimario").value    = pop.colore_primario   || "#3b82f6";
-        document.getElementById("popColoreSecondario").value  = pop.colore_secondario || "#1e40af";
-        document.getElementById("popAttivo").checked          = pop.attivo;
-
-        setTipo(pop.tipo || "custom");
-
-        if (pop.tipo === "default") {
-            document.getElementById("popGiornoInizio").value = pop.giorno_inizio || "";
-            document.getElementById("popMeseInizio").value   = pop.mese_inizio   || "";
-            document.getElementById("popGiornoFine").value   = pop.giorno_fine   || "";
-            document.getElementById("popMeseFine").value     = pop.mese_fine     || "";
-        } else {
-            document.getElementById("popDataInizio").value = pop.data_inizio
-                ? pop.data_inizio.split("T")[0] : "";
-            document.getElementById("popDataFine").value = pop.data_fine
-                ? pop.data_fine.split("T")[0] : "";
-        }
-        updatePreview();
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPop")).show();
-    };
-
-    // ── Salva (crea o aggiorna) ───────────────────────────────
-    window.salvaPop = async function () {
-        const id      = document.getElementById("popId").value;
-        const tipo    = document.getElementById("popTipo").value;
-        const titolo  = document.getElementById("popTitolo").value.trim();
-        const msg     = document.getElementById("popMessaggio").value.trim();
-
-        if (!titolo || !msg) {
-            showToast("Titolo e messaggio sono obbligatori.", true);
-            return;
-        }
-
-        const payload = {
-            titolo,
-            messaggio: msg,
-            icona:             document.getElementById("popIcona").value             || "📢",
-            colore_primario:   document.getElementById("popColorePrimario").value,
-            colore_secondario: document.getElementById("popColoreSecondario").value,
-            tipo,
-            attivo: document.getElementById("popAttivo").checked ? "true" : "false",
-        };
-
-        if (tipo === "custom") {
-            payload.data_inizio = document.getElementById("popDataInizio").value || null;
-            payload.data_fine   = document.getElementById("popDataFine").value   || null;
-        } else {
-            payload.giorno_inizio = document.getElementById("popGiornoInizio").value || null;
-            payload.mese_inizio   = document.getElementById("popMeseInizio").value   || null;
-            payload.giorno_fine   = document.getElementById("popGiornoFine").value   || null;
-            payload.mese_fine     = document.getElementById("popMeseFine").value     || null;
-        }
-
-        const url    = id ? `/pop/${id}` : "/pop";
-        const method = id ? "PUT" : "POST";
-
-        try {
-            const res  = await fetch(url, {
-                method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            const data = await res.json();
-            if (!data.success) throw new Error(data.error || "Errore sconosciuto");
-
-            showToast(id ? "POP aggiornato con successo!" : "POP creato con successo!");
-            bootstrap.Modal.getInstance(document.getElementById("modalPop"))?.hide();
-            setTimeout(() => location.reload(), 900);
-        } catch (e) {
-            showToast("Errore: " + e.message, true);
-        }
-    };
 
     // ── Toggle attivo/inattivo ────────────────────────────────
     document.querySelectorAll(".toggle-pop-check").forEach(chk => {
@@ -625,8 +305,6 @@
         _eliminaId = null;
     });
 
-    // Preview iniziale
-    updatePreview();
 })();
 </script>
 
