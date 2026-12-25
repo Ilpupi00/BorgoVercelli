@@ -1,0 +1,64 @@
+<%
+// Un campo è prenotabile se fra quelli attivi ce n'è uno con quel numero nel nome (es. "Calcio a 5"), come in mappa-campi.ejs
+const campoDa = (n) => campi.find((c) => new RegExp(`\\b${n}\\b`).test(c.nome || '')) || null;
+const luoghi = [
+  { id: 'c11', nome: 'Campo a 11', testo: 'Il campo grande, davanti alla tribuna.', campo: campoDa(11) },
+  { id: 'c9', nome: 'Campo a 9', testo: 'Poco più piccolo, dietro la tribuna.', campo: campoDa(9) },
+  { id: 'c5', nome: 'Campo a 5', testo: 'Al coperto, sotto il tendone: si gioca anche quando piove.', campo: campoDa(5) },
+  { id: 'tribuna', nome: 'Bar e segreteria', testo: 'Sono nella tribuna del campo a 11.', link: ['/contatti', 'Contatta la segreteria'] },
+  { id: 'spogliatoi', nome: 'Spogliatoi', testo: "Nell'edificio con il tetto rosso, accanto al tendone." },
+];
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mappa del centro sportivo - A.S.D. BorgoVercelli 2022</title>
+    <meta name="description" content="Esplora in 3D il centro sportivo dell'A.S.D. BorgoVercelli 2022: campi, tribuna con bar e segreteria, spogliatoi.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/centro-sportivo.css?v=1">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="cs" id="centro-sportivo">
+        <header class="cs-testa">
+            <h1>Il centro sportivo</h1>
+            <p>Gira la mappa e tocca un posto per vederlo da vicino.</p>
+        </header>
+        <div class="cs-palco">
+            <img class="cs-foto" src="/assets/images/centro-sportivo.webp" width="1280" height="960" alt="Il centro sportivo visto dall'alto: campo a 11 con la tribuna, campo a 9, tendone del campo a 5 e spogliatoi con il tetto rosso">
+            <% luoghi.forEach((l) => { %>
+            <button type="button" class="cs-etichetta" data-vai="<%= l.id %>" hidden><%= l.nome %></button>
+            <% }); %>
+            <button type="button" class="cs-tutto btn btn-secondary btn-sm" hidden>Vedi tutto</button>
+            <div class="cs-comandi" role="group" aria-label="Muovi la mappa">
+                <button type="button" data-gira="-0.6" aria-label="Gira a sinistra"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+                <button type="button" data-gira="0.6" aria-label="Gira a destra"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                <button type="button" data-zoom="0.75" aria-label="Avvicina"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                <button type="button" data-zoom="1.333" aria-label="Allontana"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+            </div>
+        </div>
+        <div class="cs-elenco">
+            <% luoghi.forEach((l) => { %>
+            <section class="cs-voce" data-voce="<%= l.id %>">
+                <h2><button type="button" data-vai="<%= l.id %>" aria-expanded="false" aria-controls="cs-<%= l.id %>"><%= l.nome %></button></h2>
+                <div class="cs-info" id="cs-<%= l.id %>">
+                    <p><%= l.testo %></p>
+                    <% if (l.campo) { %><a class="btn btn-primary btn-sm" href="/prenotazione/campo/<%= l.campo.id %>">Vedi gli orari liberi</a>
+                    <% } else if (l.link) { %><a class="btn btn-secondary btn-sm" href="<%= l.link[0] %>"><%= l.link[1] %></a>
+                    <% } else if ('campo' in l) { %><p>Non si prenota online. <a href="/contatti">Chiedi informazioni</a></p><% } %>
+                </div>
+            </section>
+            <% }); %>
+            <p class="cs-nota">Disegno indicativo, non in scala. <a href="/contatti">Indirizzo e contatti</a></p>
+        </div>
+    </main>
+    <%- include('partials/footer') %>
+    <script type="module" src="/assets/scripts/components/Mappa3D.js?v=1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
+</body>
+</html>

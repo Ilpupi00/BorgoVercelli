@@ -162,6 +162,11 @@ describe("Index Router", () => {
       expect(res.status).toBe(200);
     });
 
+    it("GET /centro-sportivo", async () => {
+      const res = await request(app).get("/centro-sportivo");
+      expect(res.status).toBe(200);
+    });
+
     it("GET /prenotazione", async () => {
       const res = await request(app).get("/prenotazione");
       expect(res.status).toBe(200);

@@ -41,6 +41,7 @@ router.get("/sitemap.xml", async (req, res) => {
       { url: "/campionato", changefreq: "weekly", priority: 0.8 },
       { url: "/galleria", changefreq: "weekly", priority: 0.7 },
       { url: "/societa", changefreq: "monthly", priority: 0.7 },
+      { url: "/centro-sportivo", changefreq: "monthly", priority: 0.7 },
       { url: "/prenotazione", changefreq: "daily", priority: 0.8 },
       { url: "/recensioni/all", changefreq: "weekly", priority: 0.7 },
       { url: "/contatti", changefreq: "monthly", priority: 0.7 },

@@ -76,6 +76,7 @@
 .mc-info p { margin: 0 0 12px; color: var(--ui-muted); font-size: 15px; }
 .mc-info .mc-nota { margin: 0; font-size: 14px; }
 .mc-info .mc-nota a { color: var(--ui-primary); }
+.mc-esplora { margin-top: auto; padding-top: 16px; color: var(--ui-primary); font-weight: 600; }
 .mc-tutto { position: absolute; top: 12px; left: 12px; }
 
 /* Arrivo dalla mappa: la scheda del campo resta sotto la barra e si nota */
@@ -131,4 +132,5 @@
   .mc-voce > button[aria-pressed="true"] { border-top: 3px solid var(--ui-primary); }
   .mc.is-js .mc-info { grid-column: 1 / -1; order: 1; padding: 8px 0 0; }
   .mc:not(.is-js) .mc-voce { grid-column: 1 / -1; }
+  .mc-esplora { grid-column: 1 / -1; order: 2; }
 }

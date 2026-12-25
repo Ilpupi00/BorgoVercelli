@@ -612,6 +612,9 @@ dialog.ui-dialog::backdrop { background: rgba(7, 9, 14, .45); }
   .ui-nav-collapse .ui-nav-search input { max-width: 100%; }
 }
 
+/* Nove voci: sotto i 1280px si stringono per non toccare la ricerca */
+@media (min-width: 1200px) and (max-width: 1279.98px) { .ui-nav-link { padding-inline: 6px; } }
+
 /* ---------- Footer ---------- */
 .ui-footer { margin-top: 96px; border-top: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); }
 .ui-footer-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; padding: 56px 0 40px; }
