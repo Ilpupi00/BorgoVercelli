@@ -5,17 +5,9 @@ const userDao = require("../../users/services/dao-user");
 const daoResetToken = require("../../users/services/dao-reset-token");
 const daoPreferenze = require("../../users/services/dao-preferenze");
 const daoDatiPersonali = require("../../users/services/dao-dati-personali");
-const dirigenteDao = require("../../squadre/services/dao-dirigenti-squadre");
-const notizieDao = require("../../notizie/services/dao-notizie");
-const eventiDao = require("../../eventi/services/dao-eventi");
-const daoBadge = require("../../badge/services/dao-badge");
+const profilo = require("../../users/services/profilo");
 const { BADGE } = require("../../../shared/utils/badge");
 
-/** I badge arricchiscono il profilo: se non si leggono, la pagina si apre lo stesso */
-const badgeDi = (id) => daoBadge.situazione(id).catch((err) => {
-  console.error("[badge]", err && err.message);
-  return null;
-});
 const fs = require("fs");
 const path = require("path");
 const { isLoggedIn } = require("../../../core/middlewares/auth");
@@ -64,197 +56,17 @@ router.post("/registrazione", validateRegistrazione, async (req, res) => {
   }
 });
 
-router.get("/me", async (req, res) => {
-  if (!req.isAuthenticated()) {
-    return res.redirect("/login");
-  }
-  // Admins possono vedere il loro profilo personale
-  try {
-    const user = await userDao.getUserById(req.user.id);
-    const imageUrl = await userDao.getImmagineProfiloByUserId(user.id);
-    // const giocatore = await userDao.getGiocatoreByUserId(user.id);
-    const giocatore = null; // Temporaneamente disabilitato per incompatibilità schema DB
-    let dirigente = null;
-    try {
-      dirigente = await dirigenteDao.getDirigenteByUserId(user.id);
-    } catch (dirErr) {
-      console.error("Errore recupero dirigente:", dirErr);
-    }
-
-    // Recupera dati dalle tabelle separate e li merge nell'oggetto user
-    try {
-      const preferenze = await daoPreferenze.getByUtenteId(user.id);
-      user.ruolo_preferito = (preferenze && preferenze.ruolo_preferito) || user.ruolo_preferito || "";
-      user.piede_preferito = (preferenze && preferenze.piede_preferito) || user.piede_preferito || "";
-    } catch (e) { console.error("Errore recupero preferenze:", e); user.ruolo_preferito = user.ruolo_preferito || ""; user.piede_preferito = user.piede_preferito || ""; }
-    try {
-      const datiP = await daoDatiPersonali.getByUtenteId(user.id);
-      // Normalizza data_nascita a "YYYY-MM-DD" (pg può restituire oggetto Date)
-      const rawDate = (datiP && datiP.data_nascita) || user.data_nascita || null;
-      user.data_nascita = rawDate instanceof Date
-        ? rawDate.toISOString().split('T')[0]
-        : (rawDate ? String(rawDate).split('T')[0] : "");
-      user.codice_fiscale = (datiP && datiP.codice_fiscale) || user.codice_fiscale || "";
-    } catch (e) { console.error("Errore recupero dati personali:", e); user.data_nascita = user.data_nascita || ""; user.codice_fiscale = user.codice_fiscale || ""; }
-
-    // Recupera statistiche e attività recenti
-    let stats = {
-      prenotazioni_totali: 0,
-      recensioni_totali: 0,
-      prenotazioni_mese: 0,
-      recensioni_mese: 0,
-    };
-    let activity = { prenotazioni: [], recensioni: [] };
-
-    try {
-      stats = (await userDao.getUserStats(user.id)) || stats;
-    } catch (statsErr) {
-      console.error("Errore recupero statistiche:", statsErr);
-    }
-
-    try {
-      activity = (await userDao.getUserRecentActivity(user.id)) || activity;
-    } catch (activityErr) {
-      console.error("Errore recupero attività:", activityErr);
-    }
-
-    // Recupera notizie ed eventi personali per utenti con ruoli che creano contenuti
-    let notiziePersonali = [];
-    let eventiPersonali = [];
-    if ([2, 3, 4, 5, 7].includes(user.tipo_utente_id)) {
-      try {
-        notiziePersonali = await notizieDao.getNotiziePersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero notizie personali:", err);
-      }
-      try {
-        eventiPersonali = await eventiDao.getEventiPersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero eventi personali:", err);
-      }
-    }
-
-    res.render("profilo", {
-      user,
-      BADGE,
-      badge: await badgeDi(user.id),
-      imageUrl,
-      giocatore,
-      dirigente,
-      stats,
-      activity,
-      notiziePersonali,
-      eventiPersonali,
-      isLogged: true,
-    });
-  } catch (err) {
-    console.error("Errore nel caricamento del profilo:", err);
-    res
-      .status(500)
-      .render("error", {
-        error: { message: "Errore nel caricamento del profilo" },
-      });
-  }
-});
+router.get("/me", (req, res) => res.redirect("/profilo"));
 
 router.get("/profilo", async (req, res) => {
-  if (!req.isAuthenticated()) {
-    return res.redirect("/login");
-  }
-  // Admins possono vedere il loro profilo personale
+  if (!req.isAuthenticated()) return res.redirect("/login");
   try {
-    const user = await userDao.getUserById(req.user.id);
-    const imageUrl = await userDao.getImmagineProfiloByUserId(user.id);
-    console.log("imageUrl length:", imageUrl ? imageUrl.length : "null");
-    console.log(
-      "imageUrl starts with:",
-      imageUrl ? imageUrl.substring(0, 50) : "null"
-    );
-    // const giocatore = await userDao.getGiocatoreByUserId(user.id);
-    const giocatore = null; // Temporaneamente disabilitato per incompatibilità schema DB
-    let dirigente = null;
-    try {
-      dirigente = await dirigenteDao.getDirigenteByUserId(user.id);
-    } catch (dirErr) {
-      console.error("Errore recupero dirigente:", dirErr);
-    }
-
-    // Recupera dati dalle tabelle separate e li merge nell'oggetto user
-    try {
-      const preferenze = await daoPreferenze.getByUtenteId(user.id);
-      user.ruolo_preferito = (preferenze && preferenze.ruolo_preferito) || user.ruolo_preferito || "";
-      user.piede_preferito = (preferenze && preferenze.piede_preferito) || user.piede_preferito || "";
-    } catch (e) { console.error("Errore recupero preferenze:", e); user.ruolo_preferito = user.ruolo_preferito || ""; user.piede_preferito = user.piede_preferito || ""; }
-    try {
-      const datiP = await daoDatiPersonali.getByUtenteId(user.id);
-      // Normalizza data_nascita a "YYYY-MM-DD" (pg può restituire oggetto Date)
-      const rawDate = (datiP && datiP.data_nascita) || user.data_nascita || null;
-      user.data_nascita = rawDate instanceof Date
-        ? rawDate.toISOString().split('T')[0]
-        : (rawDate ? String(rawDate).split('T')[0] : "");
-      user.codice_fiscale = (datiP && datiP.codice_fiscale) || user.codice_fiscale || "";
-    } catch (e) { console.error("Errore recupero dati personali:", e); user.data_nascita = user.data_nascita || ""; user.codice_fiscale = user.codice_fiscale || ""; }
-
-    // Recupera statistiche e attività recenti
-    let stats = {
-      prenotazioni_totali: 0,
-      recensioni_totali: 0,
-      prenotazioni_mese: 0,
-      recensioni_mese: 0,
-    };
-    let activity = { prenotazioni: [], recensioni: [] };
-
-    try {
-      stats = (await userDao.getUserStats(user.id)) || stats;
-    } catch (statsErr) {
-      console.error("Errore recupero statistiche:", statsErr);
-    }
-
-    try {
-      activity = (await userDao.getUserRecentActivity(user.id)) || activity;
-    } catch (activityErr) {
-      console.error("Errore recupero attività:", activityErr);
-    }
-
-    // Recupera notizie ed eventi personali per dirigenti e admin
-    let notiziePersonali = [];
-    let eventiPersonali = [];
-    const isDirigenteArray = Array.isArray(dirigente)
-      ? dirigente.length > 0
-      : !!dirigente;
-    if (isDirigenteArray || [1, 2, 3, 4, 5, 7].includes(user.tipo_utente_id)) {
-      try {
-        notiziePersonali = await notizieDao.getNotiziePersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero notizie personali:", err);
-      }
-      try {
-        eventiPersonali = await eventiDao.getEventiPersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero eventi personali:", err);
-      }
-    }
-
-    res.render("profilo", {
-      user,
-      BADGE,
-      badge: await badgeDi(user.id),
-      imageUrl,
-      giocatore,
-      dirigente,
-      stats,
-      activity,
-      notiziePersonali,
-      eventiPersonali,
-      isLogged: true,
-    });
+    const p = await profilo.leggi(req.user.id);
+    res.set("Cache-Control", "no-store");
+    res.render("profilo", { p, BADGE, user: req.user });
   } catch (err) {
     console.error("Errore nel caricamento del profilo:", err);
-    res
-      .status(500)
-      .render("error", {
-        error: { message: "Errore nel caricamento del profilo" },
-      });
+    res.status(500).render("error", { message: "Errore nel caricamento del profilo", error: { status: 500 } });
   }
 });
 
