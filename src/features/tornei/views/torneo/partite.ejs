@@ -1,0 +1,65 @@
+<%- include('_testa', { scheda: '/torneo/partite' }) %>
+<%
+  const fatte = torneo.partite.filter((p) => p.giocata).length;
+  const giorni = [...new Set(torneo.partite.map((p) => p.data))];
+  const scelta = (nome, valore, da) => ({ nome, valore, da });
+%>
+<% if (torneo.daRifare) { %><p class="tg-avviso"><b>Le squadre o la fase finale sono cambiate.</b> Rifai il calendario qui sotto per aggiornare le partite.</p><% } %>
+<% if (torneo.inParita.length) { %><p class="tg-avviso"><b>Parità completa nel girone <%= torneo.inParita.join(', ') %>.</b> Decidete voi chi passa: apri "Orario, campo e squadre" nella partita della fase finale e scegli la squadra.</p><% } %>
+
+<details class="as-dettagli tg-calendario"<%= torneo.partite.length && !torneo.daRifare ? '' : ' open' %>>
+    <summary><%= torneo.partite.length ? 'Rifai il calendario' : 'Crea il calendario' %></summary>
+    <form data-modulo="calendario" data-azione="<%= radice %>/torneo/calendario" data-metodo="POST" novalidate>
+        <label>Primo giorno<input class="form-control" type="date" name="dal" value="<%= proposta.dal %>" required></label>
+        <label>Prima partita<input class="form-control" type="time" name="dalle" value="<%= proposta.dalle %>" required></label>
+        <label>Si finisce entro<input class="form-control" type="time" name="alle" value="<%= proposta.dalle < '19:00' ? '19:00' : '23:30' %>" required></label>
+        <label>Minuti per partita <small>con la pausa</small><input class="form-control" type="number" name="durata" value="30" min="5" max="240" required></label>
+        <label class="is-largo">Campi <small>separati da una virgola</small><input class="form-control" name="campi" value="<%= proposta.campi.join(', ') || 'Campo 1' %>" required></label>
+        <p class="is-largo as-tenue">Nei gironi giocano tutti contro tutti. Se le partite non ci stanno in un giorno si continua il giorno dopo.<% if (fatte) { %> <b>I risultati dei gironi restano, quelli della fase finale si cancellano.</b><% } %></p>
+        <p class="as-errore is-largo" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary"><%= torneo.partite.length ? 'Rifai il calendario' : 'Crea il calendario' %></button>
+    </form>
+</details>
+
+<% if (torneo.partite.length) { %>
+<p class="as-conto"><b><%= fatte %></b> partite giocate su <%= torneo.partite.length %></p>
+<% giorni.forEach((g) => { %>
+<section class="tg-giorno">
+    <h2><%= g ? cal.dataEstesa(g) : 'Senza data' %></h2>
+    <ul>
+        <% torneo.partite.filter((p) => p.data === g).forEach((p) => { const finale = p.fase !== 'girone'; const pronta = p.casa && p.ospite; %>
+        <li>
+            <form data-partita="<%= radice %>/torneo/partite/<%= p.id %>" class="<%= p.giocata ? 'is-giocata' : '' %>" novalidate>
+                <p class="tg-quando"><b><%= p.ora || '' %></b><span><%= [finale ? FASI[p.fase].replace('Semifinali', 'Semifinale') : `Girone ${p.casa.girone}`, p.campo].filter(Boolean).join(', ') %></span></p>
+                <div class="tg-gara">
+                    <span class="<%= p.casa ? '' : 'is-attesa' %>"><%= p.nomeCasa %></span>
+                    <input class="form-control" type="number" inputmode="numeric" min="0" max="99" name="gol_casa" value="<%= p.gol_casa ?? '' %>" aria-label="Gol <%= p.nomeCasa %>"<%= pronta ? '' : ' disabled' %>>
+                    <input class="form-control" type="number" inputmode="numeric" min="0" max="99" name="gol_ospite" value="<%= p.gol_ospite ?? '' %>" aria-label="Gol <%= p.nomeOspite %>"<%= pronta ? '' : ' disabled' %>>
+                    <span class="<%= p.ospite ? '' : 'is-attesa' %>"><%= p.nomeOspite %></span>
+                </div>
+                <button type="submit" class="btn btn-primary" disabled>Salva</button>
+                <% if (finale) { %>
+                <div class="tg-rigori"<%= p.giocata && p.gol_casa === p.gol_ospite ? '' : ' hidden' %>><span>Rigori</span>
+                    <input class="form-control" type="number" inputmode="numeric" min="0" max="99" name="rigori_casa" value="<%= p.rigori_casa ?? '' %>" aria-label="Rigori <%= p.nomeCasa %>">
+                    <input class="form-control" type="number" inputmode="numeric" min="0" max="99" name="rigori_ospite" value="<%= p.rigori_ospite ?? '' %>" aria-label="Rigori <%= p.nomeOspite %>"></div>
+                <% } %>
+                <details><summary><%= finale ? 'Orario, campo e squadre' : 'Orario e campo' %></summary>
+                    <div>
+                        <label>Giorno<input class="form-control" type="date" name="data" value="<%= p.data || '' %>"></label>
+                        <label>Ora<input class="form-control" type="time" name="ora" value="<%= p.ora || '' %>"></label>
+                        <label>Campo<input class="form-control" name="campo" maxlength="80" value="<%= p.campo || '' %>"></label>
+                        <% if (finale) { [scelta('casa_id', p.casa_id, 'Prima squadra'), scelta('ospite_id', p.ospite_id, 'Seconda squadra')].forEach((c) => { %>
+                        <label><%= c.da %><select class="form-select" name="<%= c.nome %>"><option value="">Dai risultati</option><% squadre.forEach((s) => { %><option value="<%= s.id %>"<%= s.id === c.valore ? ' selected' : '' %>><%= s.nome %></option><% }) %></select></label>
+                        <% }) } %>
+                    </div>
+                </details>
+                <p class="as-errore" role="alert" hidden></p>
+            </form>
+        </li>
+        <% }) %>
+    </ul>
+</section>
+<% }) %>
+<%- include('_tabelle', { soloClassifiche: true }) %>
+<% } %>
+<%- include('_coda') %>

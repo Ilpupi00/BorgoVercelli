@@ -1,6 +1,6 @@
 "use strict";
 
-/** Chi lavora a notizie ed eventi: staff (1, 2, 3, 5) e dirigenti (4) */
+/** Chi lavora a notizie ed eventi: staff (1, 2, 3, 5), dirigenti (4) e redattori (7) */
 const STAFF = [1, 2, 3, 5];
 
 const utente = (req) => (req.isAuthenticated && req.isAuthenticated() ? req.user : null);
@@ -13,7 +13,7 @@ const puoVedereBozza = (req, autoreId) => {
 
 const puoScrivere = (req, res, next) => {
   const u = utente(req);
-  if (u && [...STAFF, 4].includes(u.tipo_utente_id)) return next();
+  if (u && [...STAFF, 4, 7].includes(u.tipo_utente_id)) return next();
   res.status(403).json({ error: "Non hai il permesso di scrivere contenuti." });
 };
 

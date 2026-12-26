@@ -5,8 +5,12 @@ const daoSquadre = require("../../squadre/services/dao-squadre");
 const daoCampi = require("../../prenotazioni/services/dao-campi");
 const daoAdmin = require("../../admin/services/dao-admin");
 const daoAllegati = require("../../allegati/services/dao-allegati");
+const daoTornei = require("../../tornei/services/dao-tornei");
+const daoIscritti = require("../../tornei/services/dao-iscritti");
+const { componi, FASI } = require("../../../shared/utils/torneo");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 const { puoVedereBozza } = require("../../../shared/utils/bozze");
+const revisione = require("../../revisione/services/revisione");
 const {
   isLoggedIn,
   isAdminOrDirigente,
@@ -16,6 +20,17 @@ const { upload } = require("../../../core/config/multer");
 const {
   validateEvento,
 } = require("../../../core/middlewares/validators");
+
+const STAFF = [1, 2, 3, 5];
+const puoCreare = revisione.seRedattore(isAdminOrDirigente);
+const puoModificare = revisione.soloSuo("evento", isAdminOrDirigente);
+const puoCambiareFile = revisione.soloSuo("evento", isAdminOrDirigente, { file: true });
+
+/** Torneo e iscrizioni completano la pagina: se non si leggono, l'evento si apre lo stesso */
+const facoltativo = (lettura) => lettura.catch((err) => {
+  console.error("[evento] torneo o iscrizioni non disponibili:", err && err.message);
+  return null;
+});
 
 // Route per eventi/all gestita dal router
 
@@ -41,7 +56,7 @@ router.get("/eventi", async (req, res) => {
 router.get(
   "/evento/crea-evento",
   isLoggedIn,
-  isAdminOrDirigente,
+  puoCreare,
   async (req, res) => {
     try {
       const squadre = await daoSquadre.getSquadre();
@@ -71,7 +86,7 @@ router.get(
 router.get(
   "/evento/crea-evento/:id",
   isLoggedIn,
-  isAdminOrDirigente,
+  puoModificare,
   async (req, res) => {
     try {
       const evento = await dao.getEventoById(req.params.id);
@@ -84,6 +99,7 @@ router.get(
         squadre,
         campi,
         allegati: await daoAllegati.elenco("evento", evento.id),
+        revisione: await revisione.trova("evento", evento.id),
       });
     } catch (error) {
       console.error(
@@ -98,7 +114,7 @@ router.get(
 router.post(
   "/evento/nuovo",
   isLoggedIn,
-  isAdminOrDirigente,
+  puoCreare,
   ...validateEvento,
   async (req, res) => {
     try {
@@ -113,11 +129,12 @@ router.post(
         squadra_id: req.body.squadra_id || null,
         campo_id: req.body.campo_id || null,
         max_partecipanti: req.body.max_partecipanti || null,
-        pubblicato:
-          req.body.pubblicato === "true" || req.body.pubblicato === true,
       };
+      const esito = await revisione.decidi("evento", null, req.user, req.body.pubblicato === "true" || req.body.pubblicato === true);
+      eventoData.pubblicato = esito.pubblica;
 
       const nuovoEvento = await dao.createEvento(eventoData);
+      await esito.dopo(nuovoEvento.id, eventoData.titolo);
       const user = req.user;
       const redirectUrl =
         user.tipo_utente_id === 1 ? "/admin/eventi" : "/profilo";
@@ -160,8 +177,18 @@ router.get("/evento/:id", async (req, res) => {
       });
     }
 
-    const allegati = await daoAllegati.elenco("evento", evento.id);
-    res.render("visualizza_evento", { evento, allegati });
+    const utente = req.isAuthenticated && req.isAuthenticated() ? req.user : null;
+    const [allegati, torneo, iscrizione] = await Promise.all([
+      daoAllegati.elenco("evento", evento.id),
+      evento.tipo_evento === "Torneo" ? facoltativo(daoTornei.torneo(evento.id)) : null,
+      evento.max_partecipanti ? facoltativo(daoIscritti.situazione(evento.id, utente && utente.id)) : null,
+    ]);
+    res.render("visualizza_evento", {
+      evento, allegati, iscrizione, FASI, utente,
+      revisione: evento.pubblicato ? null : await revisione.trova("evento", evento.id),
+      torneo: torneo && torneo.squadre.length ? componi(torneo) : null,
+      staff: Boolean(utente && STAFF.includes(utente.tipo_utente_id)),
+    });
   } catch (error) {
     console.error("Errore nel recupero dell'evento:", error);
     res.status(500).render("error", {
@@ -172,7 +199,7 @@ router.get("/evento/:id", async (req, res) => {
 });
 
 // Update existing event
-router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, async (req, res) => {
+router.put("/evento/:id", isLoggedIn, puoModificare, ...validateEvento, async (req, res) => {
   try {
     const id = req.params.id;
     const eventoData = {
@@ -186,11 +213,12 @@ router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, asy
       squadra_id: req.body.squadra_id || null,
       campo_id: req.body.campo_id || null,
       max_partecipanti: req.body.max_partecipanti || null,
-      pubblicato:
-        req.body.pubblicato === "true" || req.body.pubblicato === true,
     };
+    const esito = await revisione.decidi("evento", id, req.user, req.body.pubblicato === "true" || req.body.pubblicato === true);
+    eventoData.pubblicato = esito.pubblica;
 
     await dao.updateEvento(id, eventoData);
+    await esito.dopo(id, eventoData.titolo);
     const user = req.user;
     const redirectUrl =
       user.tipo_utente_id === 1 ? "/admin/eventi" : "/profilo";
@@ -214,7 +242,7 @@ router.put("/evento/:id", isLoggedIn, isAdminOrDirigente, ...validateEvento, asy
 });
 
 // Copia un evento in una nuova bozza (senza foto e documenti), per quelli che si ripetono
-router.post("/evento/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, res) => {
+router.post("/evento/:id/duplica", isLoggedIn, puoModificare, async (req, res) => {
   try {
     const { titolo, descrizione, luogo, tipo_evento, squadra_id, campo_id, max_partecipanti, data_inizio, data_fine } =
       await dao.getEventoById(req.params.id);
@@ -234,7 +262,7 @@ router.post("/evento/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, r
 router.delete(
   "/evento/:id",
   isLoggedIn,
-  isAdminOrDirigente,
+  revisione.soloSuo("evento", isAdminOrDirigente, { elimina: true }),
   async (req, res) => {
     try {
       await dao.deleteEventoById(req.params.id);
@@ -269,7 +297,7 @@ router.get("/eventi/miei", isLoggedIn, async (req, res) => {
 router.post(
   "/evento/:id/upload-immagine",
   isLoggedIn,
-  isAdminOrDirigente,
+  puoCambiareFile,
   (req, res, next) => {
     upload.single("immagine")(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -288,6 +316,7 @@ router.post(
       next();
     });
   },
+  puoCambiareFile, // di nuovo: durante un caricamento lento può essere stato approvato
   async (req, res) => {
     try {
       const eventoId = req.params.id;
@@ -394,7 +423,7 @@ router.post(
 router.delete(
   "/evento/:id/immagine",
   isLoggedIn,
-  isAdminOrDirigente,
+  puoCambiareFile,
   async (req, res) => {
     try {
       const eventoId = req.params.id;

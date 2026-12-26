@@ -12,7 +12,9 @@ const daoSquadre = require("../services/dao-squadre");
 const daoDirigenti = require("../services/dao-dirigenti-squadre");
 const { creaFoglioPresenze } = require("../services/report-presenze");
 const { isLoggedIn, isSquadraDirigente } = require("../../../core/middlewares/auth");
-const { validateAppello, validateOrari, validateNotaGiocatore } = require("../../../core/middlewares/validators");
+const daoTornei = require("../../tornei/services/dao-tornei");
+const { componi } = require("../../../shared/utils/torneo");
+const { validateAppello, validateConvocati, validateOrari, validateNotaGiocatore } = require("../../../core/middlewares/validators");
 const cal = require("../../../shared/utils/calendario-allenamenti");
 const { categoriaDi } = require("../../../shared/utils/categorie-squadra");
 
@@ -58,12 +60,14 @@ pagina("", "panoramica", async (req, res, squadra) => {
   const oggi = cal.oggi();
   const adesso = oggi + cal.oraAdesso();
   const dal = cal.inizioStagione(oggi);
-  const [orari, sedute, rosa] = await Promise.all([
-    dao.orari(squadra.id), dao.sedute(squadra.id, dal, cal.sommaGiorni(oggi, 60)), dao.riepilogo(squadra.id, dal),
+  const fra2mesi = cal.sommaGiorni(oggi, 60);
+  const [orari, sedute, rosa, eventi] = await Promise.all([
+    dao.orari(squadra.id), dao.sedute(squadra.id, dal, fra2mesi), dao.riepilogo(squadra.id, dal), dao.eventi(squadra.id, cal.sommaGiorni(oggi, -21)),
   ]);
+  const nuovi = eventi.filter((e) => !e.seduta_id && e.data <= fra2mesi).map((e) => ({ ...e, id: null, evento_id: e.id }));
   const finita = (s) => s.data + (s.ora_fine || s.ora_inizio) < adesso;
   const senzaAppello = sedute.filter((s) => !s.annullata && !s.segnati);
-  const tutte = [...cal.previsti(orari, sedute, cal.sommaGiorni(oggi, -21), cal.sommaGiorni(oggi, 14)), ...senzaAppello].sort(perData);
+  const tutte = [...cal.previsti(orari, sedute, cal.sommaGiorni(oggi, -21), cal.sommaGiorni(oggi, 14)), ...senzaAppello, ...nuovi].sort(perData);
   return {
     titolo: "Panoramica", orari, rosa,
     prossimi: tutte.filter((s) => !finita(s)).slice(0, 4),
@@ -102,6 +106,16 @@ router.get(`${BASE}/presenze/excel`, isLoggedIn, isSquadraDirigente, gestisci(as
 
 pagina("/appello/nuovo", "appello", async (req, res, squadra) => {
   const oggi = cal.oggi();
+  const evento = /^\d{1,9}$/.test(req.query.evento) ? await dao.evento(squadra.id, req.query.evento) : null;
+  if (req.query.evento && !evento) return void nonTrovato(res, "Evento non trovato");
+  if (evento) {
+    if (evento.seduta_id) return void res.redirect(`/squadre/gestione/${squadra.id}/appello/${evento.seduta_id}`);
+    const { id, data, ora_inizio, ora_fine, luogo, titolo, tipo } = evento;
+    return {
+      titolo: "Appello", aperta: false, rosa: await dao.riepilogo(squadra.id, cal.inizioStagione(oggi)),
+      seduta: { id: null, evento_id: id, data, ora_inizio, ora_fine, tipo, titolo: titolo.slice(0, 120), luogo: (luogo || "").slice(0, 120), presenze: [], convocati: [] },
+    };
+  }
   const data = cal.dataValida(req.query.data) ? req.query.data : oggi;
   const [orari, rosa, delGiorno] = await Promise.all([dao.orari(squadra.id), dao.riepilogo(squadra.id, cal.inizioStagione(oggi)), dao.sedute(squadra.id, data, data)]);
   // Appello già salvato (doppio clic, collegamento vecchio): si apre quello
@@ -110,7 +124,7 @@ pagina("/appello/nuovo", "appello", async (req, res, squadra) => {
   const tipico = orari.find((o) => o.giorno === cal.giornoSettimana(data) && o.ora_inizio === req.query.ora);
   return {
     titolo: "Appello", rosa,
-    seduta: { id: null, data, ora_inizio: "", ora_fine: "", luogo: "", ...tipico && { ora_inizio: tipico.ora_inizio, ora_fine: tipico.ora_fine, luogo: tipico.luogo }, tipo: req.query.tipo === "partita" ? "partita" : "allenamento", presenze: [] },
+    seduta: { id: null, data, ora_inizio: "", ora_fine: "", luogo: "", ...tipico && { ora_inizio: tipico.ora_inizio, ora_fine: tipico.ora_fine, luogo: tipico.luogo }, tipo: req.query.tipo === "partita" ? "partita" : "allenamento", presenze: [], convocati: [] },
     aperta: !tipico,
   };
 });
@@ -123,6 +137,7 @@ pagina("/appello/:seduta(\\d{1,9})", "appello", async (req, res, squadra) => {
 
 const salvaAppello = gestisci(async (req, res) => {
   const { presenze = [], ...dati } = req.body;
+  if (!req.params.seduta && dati.evento_id && !(await dao.evento(req.params.id, dati.evento_id))) return res.status(404).json({ error: "Evento non trovato." });
   try {
     const id = await dao.salvaAppello(Number(req.params.id), req.params.seduta ? Number(req.params.seduta) : null, dati, presenze, req.user.id);
     if (id) return res.json({ success: true, url: `/squadre/gestione/${req.params.id}/presenze?mese=${dati.data.slice(0, 7)}#s${id}` });
@@ -138,6 +153,32 @@ router.put(`${BASE}/appello/:seduta(\\d{1,9})`, isLoggedIn, isSquadraDirigente, 
 router.delete(`${BASE}/appello/:seduta(\\d{1,9})`, isLoggedIn, isSquadraDirigente, gestisci(async (req, res) => {
   if (!(await dao.eliminaSeduta(req.params.id, req.params.seduta))) return res.status(404).json({ error: "Appello non trovato." });
   res.json({ success: true, url: `/squadre/gestione/${req.params.id}/presenze` });
+}));
+
+/* ---------- Eventi e convocati ---------- */
+
+pagina("/eventi", "eventi", async (req, res, squadra) => ({ titolo: "Eventi", eventi: await dao.eventi(squadra.id, cal.inizioStagione(cal.oggi())) }));
+
+pagina("/eventi/:evento(\\d{1,9})/convocati", "convocati", async (req, res, squadra) => {
+  const evento = await dao.evento(squadra.id, req.params.evento);
+  if (!evento) return void nonTrovato(res, "Evento non trovato");
+  const [rosa, seduta, torneo] = await Promise.all([
+    dao.riepilogo(squadra.id, cal.inizioStagione(evento.data)), evento.seduta_id ? dao.seduta(squadra.id, evento.seduta_id) : null, daoTornei.torneo(evento.id),
+  ]);
+  const nostra = (s) => s && s.squadra_id === squadra.id;
+  return { titolo: "Convocati", evento, rosa, scelti: seduta ? seduta.convocati : [], partite: torneo ? componi(torneo).partite.filter((p) => nostra(p.casa) || nostra(p.ospite)) : [] };
+});
+
+router.put(`${BASE}/eventi/:evento(\\d{1,9})/convocati`, isLoggedIn, isSquadraDirigente, validateConvocati, gestisci(async (req, res) => {
+  const evento = await dao.evento(req.params.id, req.params.evento);
+  if (!evento) return res.status(404).json({ error: "Evento non trovato." });
+  try {
+    await dao.salvaConvocati(Number(req.params.id), evento, req.body.giocatori, req.user.id);
+  } catch (err) {
+    if (err.code !== "23505") throw err;
+    return res.status(409).json({ error: "Nel foglio presenze c'è già un appuntamento in quel giorno e a quell'ora. Spostalo o eliminalo, poi riprova." });
+  }
+  res.json({ success: true, url: `/squadre/gestione/${req.params.id}/eventi` });
 }));
 
 /* ---------- Giorni di allenamento ---------- */

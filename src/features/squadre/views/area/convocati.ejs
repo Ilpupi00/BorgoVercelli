@@ -1,0 +1,36 @@
+<%- include('_testa', { scheda: '/eventi' }) %>
+<% const gia = new Set(scelti); const avversaria = (p) => (p.casa && p.casa.squadra_id === squadra.id ? p.nomeOspite : p.nomeCasa); %>
+<form data-modulo="convocati" data-azione="<%= radice %>/eventi/<%= evento.id %>/convocati" data-metodo="PUT" novalidate
+      data-titolo="<%= evento.titolo %>" data-quando="<%= cal.dataEstesa(evento.data) %>, ore <%= evento.ora_inizio %><%= evento.luogo ? `, ${evento.luogo}` : '' %>">
+    <div class="as-sopra">
+        <a class="as-indietro" href="<%= radice %>/eventi"><i class="bi bi-chevron-left" aria-hidden="true"></i>Eventi</a>
+        <h2><%= evento.titolo %></h2>
+        <p><%= cal.dataEstesa(evento.data) %>, ore <%= evento.ora_inizio %><% if (evento.luogo) { %>, <%= evento.luogo %><% } %></p>
+        <% if (evento.pubblicato) { %><p><a href="/evento/<%= evento.id %>">Vedi la pagina dell'evento</a></p><% } %>
+    </div>
+    <% if (partite.length) { %>
+    <section class="as-nostre" aria-labelledby="nostreTitolo"><h3 id="nostreTitolo">Le nostre partite</h3>
+        <ul><% partite.forEach((p) => { %><li><b><%= p.ora || 'Da decidere' %></b><span>contro <%= avversaria(p) %></span><small><%= [p.data && p.data !== evento.data && cal.dataEstesa(p.data, { day: 'numeric', month: 'short' }), p.campo].filter(Boolean).join(', ') %></small><em><%= p.giocata ? `${p.gol_casa} - ${p.gol_ospite}` : '' %></em></li><% }) %></ul>
+    </section>
+    <% } %>
+    <% if (!rosa.length) { %>
+    <div class="ui-empty"><p>La rosa è vuota.</p><a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a></div>
+    <% } else { %>
+    <div class="as-strumenti">
+        <p class="as-conto" aria-live="polite"><b data-conto>0</b> convocati su <%= rosa.length %></p>
+        <div class="as-azioni"><button type="button" class="btn btn-outline-secondary" data-tutti>Convoca tutti</button><button type="button" class="btn btn-outline-secondary" data-copia><i class="bi bi-copy" aria-hidden="true"></i> Copia l'elenco</button></div>
+    </div>
+    <ul class="as-lista as-convoca">
+        <% rosa.forEach((g) => { %>
+        <li><label>
+            <%- include('_faccia', { g }) %>
+            <span class="as-chi"><b><%= g.cognome %></b> <span><%= g.nome %></span><small><%= g.ruolo || '' %></small></span>
+            <span class="as-storia"><%= g.convocazioni === 1 ? 'Una convocazione' : `${g.convocazioni} convocazioni` %><% if (g.percentuale !== null) { %>, <%= g.percentuale %>% di presenze<% } %></span>
+            <input class="form-check-input" type="checkbox" value="<%= g.id %>"<%= gia.has(g.id) ? ' checked' : '' %>>
+        </label></li>
+        <% }) %>
+    </ul>
+    <div class="as-salva"><p class="as-errore" role="alert" hidden></p><button type="submit" class="btn btn-lg btn-primary">Salva i convocati</button></div>
+    <% } %>
+</form>
+<%- include('_coda') %>

@@ -16,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/home.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
     <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
 </head>
 <body>
@@ -223,7 +224,7 @@
                             <% } else { %>
                                 <span class="home-review-avatar is-initials"><%= ((recensione.nome_utente || '?').charAt(0) + (recensione.cognome_utente || '').charAt(0)).toUpperCase() %></span>
                             <% } %>
-                            <span><%= recensione.nome_utente %> <%= recensione.cognome_utente %></span>
+                            <span><%= recensione.nome_utente %> <%= recensione.cognome_utente %><% if (recensione.badge) { %> <%- include('partials/badge', { b: recensione.badge, conNome: true }) %><% } %></span>
                         </figcaption>
                     </figure>
                 <% }); %>

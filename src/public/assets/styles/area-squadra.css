@@ -295,3 +295,42 @@
   .as-turno { grid-template-columns: 1fr 1fr 44px; }
   .as-turno .is-luogo { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---------- Eventi e convocati ---------- */
+.as-eventi + .as-eventi { margin-top: 48px; }
+.as-eventi h3, .as-nostre h3 { margin: 0 0 14px; font: 700 28px/1 var(--ui-font-display); color: var(--ui-text); }
+.as-eventi ul, .as-nostre ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ui-border-strong); }
+.as-eventi li { display: grid; grid-template-columns: 76px minmax(0, 1fr) 190px auto; align-items: center; gap: 12px 24px; padding: 16px 0; border-bottom: 1px solid var(--ui-border); }
+.as-eventi time { display: grid; justify-items: center; padding: 8px 4px 10px; border-radius: var(--ui-r); background: var(--ui-surface-2); color: var(--ui-muted); }
+.as-eventi time b { font: 800 40px/.95 var(--ui-font-display); color: var(--ui-text); }
+.as-eventi li p { margin: 0; color: var(--ui-muted); }
+.as-eventi li p b { color: var(--ui-text); }
+.as-eventi .as-azioni { width: auto; }
+.as-nostre { margin: 28px 0; }
+.as-nostre li { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto auto; gap: 4px 20px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--ui-border); color: var(--ui-text); }
+.as-nostre small { color: var(--ui-muted); }
+.as-nostre em { font: 700 24px/1 var(--ui-font-display); }
+.as-convoca li { display: block; padding: 0; }
+.as-convoca label { display: grid; grid-template-columns: 56px minmax(130px, 1fr) minmax(0, 1fr) 32px; align-items: center; gap: 10px 20px; padding: 12px; cursor: pointer; transition: background .16s; }
+.as-convoca label:hover { background: var(--ui-surface-2); }
+.as-convoca label:has(:checked) { background: var(--ui-primary-soft); }
+.as-convoca .form-check-input { width: 28px; height: 28px; margin: 0; }
+.as-storia { color: var(--ui-muted); }
+.as-convoca + .as-salva { margin-top: 0; }
+.as-fuori { border-bottom: 1px solid var(--ui-border); }
+.as-fuori summary { padding: 18px 0; font-weight: 600; color: var(--ui-muted); cursor: pointer; }
+.as-convocazioni { margin: 14px 0 0; color: var(--ui-muted); }
+@media (max-width: 1099.98px) {
+  .as-eventi li { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .as-eventi li p { grid-column: 2; grid-row: 2; }
+  .as-eventi .as-azioni { grid-column: 3; grid-row: 1 / 3; }
+}
+@media (max-width: 767.98px) {
+  .as-eventi li { grid-template-columns: 64px minmax(0, 1fr); }
+  .as-eventi .as-azioni { grid-column: 1 / -1; grid-row: 3; }
+  .as-nostre li { grid-template-columns: 60px minmax(0, 1fr) auto; }
+  .as-nostre small { grid-column: 2; grid-row: 2; }
+  .as-convoca label { grid-template-columns: 48px minmax(0, 1fr) 32px; padding: 12px 4px; }
+  .as-storia { grid-column: 2; grid-row: 2; font-size: 14px; }
+  .as-convoca .form-check-input { grid-column: 3; grid-row: 1 / 3; }
+}

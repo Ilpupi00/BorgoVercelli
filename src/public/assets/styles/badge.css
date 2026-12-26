@@ -1,0 +1,82 @@
+/* Badge: lo scudetto (anche accanto ai nomi) e l'album delle figurine */
+.bdg { --m: #b9763f; --m2: #d79a63; position: relative; display: inline-grid; place-items: center; width: 1.5em; aspect-ratio: 64 / 72; vertical-align: -.35em; color: var(--ui-citron); container-type: inline-size; }
+.bdg-2 { --m: #97a1b0; --m2: #ccd3dd; }
+.bdg-3 { --m: #cf9d22; --m2: #f3cf62; }
+.bdg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bdg-bordo { fill: var(--m); }
+.bdg-luce { fill: var(--m2); }
+.bdg-campo { fill: var(--ui-club-deep); }
+.bdg i { position: relative; font-size: 44cqi; line-height: 1; translate: 0 -4cqi; }
+.bdg:has(b) i { font-size: 34cqi; translate: 0 -8cqi; }
+.bdg b { position: absolute; bottom: 13cqi; font: 800 24cqi/1 var(--ui-font-display); color: #fff; }
+
+.alb { padding-bottom: 80px; }
+.alb-conto { margin: 0; color: #fff; font-size: 20px; }
+.alb-conto b { font: 800 76px/.8 var(--ui-font-display); color: var(--ui-band-accent); }
+.alb-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 28px 0; }
+.alb-nome > div { flex: 1 1 320px; }
+.alb-nome h2, .alb-famiglia h2 { margin: 0; font: 700 32px/1.05 var(--ui-font-display); }
+.alb-nome div p { margin: 6px 0 0; color: var(--ui-muted); }
+.alb-prova { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 20px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r); background: var(--ui-surface); font-weight: 700; font-size: 18px; }
+.alb-errore { color: var(--ui-danger); font-weight: 600; }
+
+.alb-famiglia { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px 40px; padding: 32px 0; border-top: 1px solid var(--ui-border-strong); }
+.alb-famiglia header p { margin: 8px 0; color: var(--ui-muted); }
+.alb-famiglia progress { width: 100%; max-width: 200px; height: 8px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; background: var(--ui-surface-3); accent-color: var(--ui-primary); }
+.alb-famiglia progress::-webkit-progress-bar { background: var(--ui-surface-3); }
+.alb-famiglia progress::-webkit-progress-value { background: var(--ui-primary); }
+.alb-famiglia progress::-moz-progress-bar { background: var(--ui-primary); }
+.alb-famiglia ul, .alb-festa ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 200px)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+
+/* Figurina: vuota finché non la ottieni */
+.fig { --rx: 0deg; --ry: 0deg; position: relative; display: flex; flex-direction: column; padding: 10px 10px 14px; border: 2px dashed var(--ui-border-strong); border-radius: var(--ui-r-xl); text-align: center; }
+.fig-foto { display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 12px; font-size: 70px; }
+.fig .bdg { width: 1.5em; vertical-align: 0; }
+.fig:not(.is-mia) .bdg { opacity: .3; filter: grayscale(1); }
+.fig h3 { margin: 0; font: 700 23px/1.05 var(--ui-font-display); }
+.fig p { margin: 6px 0 0; font-size: 14px; color: var(--ui-muted); }
+.fig.is-mia { --m: #b9763f; border: 2px solid var(--m); background: var(--ui-surface); transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .35s var(--ui-ease), box-shadow .35s; }
+.fig-2.is-mia { --m: #97a1b0; }
+.fig-3.is-mia { --m: #cf9d22; }
+.fig.is-mia .fig-foto { position: relative; overflow: hidden; border-radius: var(--ui-r); background: var(--ui-band); }
+.fig.is-mia .fig-foto::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 14%, transparent 14% 28%); }
+.fig.is-mia .fig-foto::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(105deg, transparent 44%, rgba(255, 255, 255, .4) 50%, transparent 56%); translate: calc(-60% + var(--luce, 0%)) 0; transition: translate .35s var(--ui-ease); }
+.fig.is-mia:hover, .fig.is-mia:focus-within { box-shadow: var(--ui-shadow-lg); }
+.fig button { min-height: 44px; margin: auto -4px -8px; padding: 10px 4px 0; border: 0; background: none; color: var(--ui-primary); font-weight: 600; font-size: 14px; }
+.fig button::before { content: "Mostra sul nome"; }
+.fig button[aria-pressed="true"]::before { content: "Sul tuo nome"; }
+.fig button[aria-pressed="true"] { color: var(--ui-success); }
+.fig button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* tutta la figurina è cliccabile */
+.fig button:focus-visible { outline: none; }
+.fig button:focus-visible::after { outline: 3px solid var(--ui-primary); outline-offset: 4px; }
+.fig:has([aria-pressed="true"]) { box-shadow: 0 0 0 4px var(--ui-success-soft); }
+
+/* Pacchetto appena aperto */
+.alb-festa { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 36px 28px 28px; border: 0; border-radius: var(--ui-r-xl); background: var(--ui-band); color: #fff; text-align: center; overscroll-behavior: contain; }
+.alb-festa::backdrop { background: rgba(7, 9, 14, .72); }
+.alb-festa h2 { margin: 0 0 24px; font: 800 48px/1 var(--ui-font-display); }
+.alb-festa ul { display: flex; flex-wrap: wrap; justify-content: center; perspective: 900px; }
+.alb-festa .fig { width: 180px; color: var(--ui-text); }
+.alb-festa h2:focus { outline: none; }
+.alb-festa form { position: sticky; bottom: -28px; margin: 28px -28px -28px; padding: 16px 28px; background: var(--ui-band); }
+.alb-festa .btn-band { background: var(--ui-band-accent); color: var(--ui-on-citron); }
+.alb-festa .fig .fig-foto { background: var(--ui-club); }
+.alb-coriandolo { position: fixed; top: -20px; z-index: 1; width: 9px; height: 15px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .alb-festa[open] .fig { animation: fig-gira .7s var(--ui-ease) calc(var(--i) * .12s) backwards; }
+}
+@keyframes fig-gira { from { opacity: 0; transform: perspective(700px) rotateY(180deg) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .fig.is-mia, .fig-foto::after { transition: none !important; } }
+
+/* Striscia nel profilo */
+.bdg-striscia { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 32px; }
+.bdg-striscia a { font-size: 15px; font-weight: 600; }
+
+@media (max-width: 767.98px) {
+  .alb-famiglia { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
+  .alb-famiglia ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .fig-foto { font-size: 56px; }
+  .fig h3 { font-size: 21px; }
+  .alb-festa .fig { width: 140px; }
+  .alb-festa h2 { font-size: 38px; }
+}

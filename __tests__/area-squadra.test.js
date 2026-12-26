@@ -27,7 +27,11 @@ jest.mock("../src/features/squadre/services/dao-presenze", () => ({
   eliminaSeduta: jest.fn(() => Promise.resolve(false)),
   aggiungiNota: jest.fn(() => Promise.resolve()),
   eliminaNota: jest.fn(() => Promise.resolve(true)),
+  eventi: jest.fn(() => Promise.resolve([])),
+  evento: jest.fn((sq, id) => Promise.resolve(String(id) === "3" ? { id: 3, titolo: "Coppa", tipo: "partita", tipo_evento: "Torneo", data: "2026-10-20", ora_inizio: "09:00", seduta_id: null } : null)),
+  salvaConvocati: jest.fn(() => Promise.resolve(12)),
 }));
+jest.mock("../src/features/tornei/services/dao-tornei", () => ({ torneo: jest.fn(() => Promise.resolve(null)) }));
 
 const dao = require("../src/features/squadre/services/dao-presenze");
 const daoSquadre = require("../src/features/squadre/services/dao-squadre");
@@ -56,7 +60,7 @@ const appello = { data: "2026-10-20", ora_inizio: "18:00", ora_fine: "19:30", ti
 beforeEach(() => { jest.clearAllMocks(); jest.spyOn(console, "error").mockImplementation(() => {}); });
 
 describe("chi entra nell'area della squadra", () => {
-  const pagine = ["", "/presenze", "/presenze/excel", "/appello/nuovo", "/allenamenti", "/rosa", "/staff", "/giocatori/7/scheda"].map((p) => `/squadre/gestione/1${p}`);
+  const pagine = ["", "/presenze", "/presenze/excel", "/appello/nuovo", "/allenamenti", "/rosa", "/staff", "/eventi", "/eventi/3/convocati", "/giocatori/7/scheda"].map((p) => `/squadre/gestione/1${p}`);
   it.each(pagine)("%s: solo l'allenatore di quella squadra e la dirigenza", async (via) => {
     expect((await request(app()).get(via)).status).toBe(401);
     expect((await request(app(0)).get(via)).status).toBe(403);
@@ -160,4 +164,23 @@ it("Excel: sigle, voti e totali come formule", async () => {
   expect(wb.getWorksheet("Voti").getCell("F6").value).toEqual({ formula: 'IF(COUNT(D6:E6)=0,"",AVERAGE(D6:E6))', result: 7 });
   expect(creaFoglioPresenze({ squadra: { nome: "x" }, sedute: [], caselle: [], rosa, dal: "2026-10-01", al: "2026-10-31" }).worksheets).toHaveLength(1);
   expect(cal.STATI.ritardo.sigla).toBe("R");
+});
+
+describe("convocati", () => {
+  const manda = (chi, id, dati) => request(chi).put(`/squadre/gestione/1/eventi/${id}/convocati`).send(dati);
+  it("li sceglie solo chi segue la squadra, per un evento della squadra", async () => {
+    expect((await manda(app(4, 41), 3, { giocatori: [7] })).status).toBe(403);
+    expect((await manda(app(4, 40), 9, { giocatori: [7] })).status).toBe(404);
+    expect((await manda(app(4, 40), 3, { giocatori: ["x"] })).status).toBe(400);
+    expect(dao.salvaConvocati).not.toHaveBeenCalled();
+    expect((await manda(app(4, 40), 3, { giocatori: [7] })).status).toBe(200);
+    expect(dao.salvaConvocati).toHaveBeenCalledWith(1, expect.objectContaining({ id: 3 }), [7], 40);
+  });
+  it("un appello non si aggancia all'evento di un'altra squadra", async () => {
+    const via = "/squadre/gestione/1/appello";
+    expect((await request(app(4, 40)).post(via).send({ ...appello, evento_id: 9 })).status).toBe(404);
+    expect((await request(app(4, 40)).post(via).send({ ...appello, evento_id: 3 })).status).toBeLessThan(300);
+    expect((await request(app(4, 40)).get(`${via}/nuovo?evento=9`)).status).toBe(404);
+    expect((await request(app(4, 40)).get(`${via}/nuovo?evento=3`)).status).toBe(200);
+  });
 });

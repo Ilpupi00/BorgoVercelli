@@ -15,6 +15,9 @@ const STATI = {
   giustificato: { nome: "Giustificato", sigla: "G" },
 };
 
+/** Tipi di appuntamento con l'appello */
+const TIPI = { allenamento: "Allenamento", partita: "Partita", evento: "Evento" };
+
 const oggi = (adesso = new Date()) => adesso.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
 const oraAdesso = (adesso = new Date()) => adesso.toLocaleTimeString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
 const utc = (iso) => new Date(`${iso}T00:00:00Z`);
@@ -55,4 +58,4 @@ function previsti(orari, sedute, dal, al) {
   return uscita;
 }
 
-module.exports = { GIORNI, STATI, oggi, oraAdesso, sommaGiorni, giornoSettimana, dataValida, dataEstesa, inizioStagione, mese, previsti };
+module.exports = { GIORNI, STATI, TIPI, oggi, oraAdesso, sommaGiorni, giornoSettimana, dataValida, dataEstesa, inizioStagione, mese, previsti };

@@ -54,6 +54,10 @@ const routesOAuth = require("./features/auth/routes/oauth");
 const routesRecensioni = require("./features/recensioni/routes/recensioni");
 const routesSquadre = require("./features/squadre/routes/squadre");
 const routesAreaSquadra = require("./features/squadre/routes/area-squadra");
+const routesTornei = require("./features/tornei/routes/tornei");
+const routesRevisione = require("./features/revisione/routes/revisione");
+const { inAttesa } = require("./features/revisione/services/revisione");
+const routesBadge = require("./features/badge/routes/badge");
 const routesGalleria = require("./features/galleria/routes/galleria");
 const routesPrenotazione = require("./features/prenotazioni/routes/prenotazione");
 const routesAdmin = require("./features/admin/routes/admin");
@@ -499,6 +503,12 @@ app.use(async function (req, res, next) {
       console.error("Errore nel recupero immagine profilo:", error);
       res.locals.imageUrl = null;
     }
+    // Quanti contenuti dei redattori aspettano, per il menu admin
+    if (req.method === "GET" && req.user.tipo_utente_id === 1 && req.path.startsWith("/admin"))
+      res.locals.daApprovare = await inAttesa().catch((err) => {
+        console.error("[revisione] conteggio non riuscito:", err && err.message);
+        return 0;
+      });
   }
   next();
 });
@@ -590,6 +600,9 @@ app.use("/", routesPush); // Web Push Notifications
 app.use("/", routesNotizie); // Gestione notizie
 app.use("/", require("./features/allegati/routes/allegati")); // Documenti di notizie ed eventi
 app.use("/", routesEventi); // Gestione eventi
+app.use("/", routesTornei); // Tornei (gironi, partite) e iscritti agli eventi
+app.use("/", routesRevisione); // Revisione dei contenuti dei redattori
+app.use("/", routesBadge); // Badge degli utenti
 app.use("/", routesRegistrazione); // Login e registrazione
 app.use("/", routesOAuth); // OAuth (Google, Facebook, Apple)
 app.use("/", routesSession); // Gestione sessioni
@@ -649,6 +662,8 @@ app.set("views", [
   path.join(__dirname, "features/auth/views"), // Login/registrazione
   path.join(__dirname, "features/campionati/views"), // Campionati
   path.join(__dirname, "features/eventi/views"), // Eventi
+  path.join(__dirname, "features/tornei/views"), // Tornei e iscritti
+  path.join(__dirname, "features/badge/views"), // Badge degli utenti
   path.join(__dirname, "features/galleria/views"), // Galleria
   path.join(__dirname, "features/notizie/views"), // Notizie
   path.join(__dirname, "features/prenotazioni/views"), // Prenotazioni

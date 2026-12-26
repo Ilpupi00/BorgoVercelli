@@ -1,0 +1,12 @@
+<li data-giocatore="<%= g.id %>">
+    <%- include('_faccia', { g }) %>
+    <div class="as-chi"><b><%= g.cognome %></b> <%= g.nome %><small><%= g.ruolo || '' %></small></div>
+    <fieldset class="as-stati"><legend class="visually-hidden">Presenza di <%= g.nome %> <%= g.cognome %></legend>
+        <% Object.entries(cal.STATI).forEach(([valore, s]) => { %><label class="is-<%= s.sigla %>"><input type="radio" name="stato-<%= g.id %>" value="<%= valore %>"<%= p.stato === valore ? ' checked' : '' %>><span><%= s.nome.replace('In r', 'R') %></span></label><% }) %>
+    </fieldset>
+    <div class="as-giudizio">
+        <label><span class="visually-hidden">Voto di <%= g.nome %> <%= g.cognome %></span>
+            <select class="form-select" data-voto><option value="">Voto</option><% voti.forEach((v) => { %><option value="<%= v %>"<%= p.voto === v ? ' selected' : '' %>><%= String(v).replace('.', ',') %></option><% }) %></select></label>
+        <input class="form-control" data-nota maxlength="300" value="<%= p.nota || '' %>" placeholder="Nota" aria-label="Nota su <%= g.nome %> <%= g.cognome %>">
+    </div>
+</li>

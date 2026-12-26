@@ -1,0 +1,119 @@
+/* Tornei: classifiche e tabellone (.tn, pagina pubblica) e gestione (.tg) */
+.tn { margin: 40px 0; }
+.tn h2 { margin: 48px 0 18px; font: 800 40px/1 var(--ui-font-display); color: var(--ui-text); }
+.tn h3 { margin: 26px 0 8px; font: 700 24px/1.1 var(--ui-font-display); color: var(--ui-text); }
+.tn h3::first-letter { text-transform: uppercase; }
+.tn-campione { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 24px; margin: 0; padding: 26px 30px; border-radius: var(--ui-r-lg); background: var(--ui-citron); color: var(--ui-on-citron); }
+.tn-campione i { grid-row: 1 / 3; font-size: 48px; }
+.tn-campione b { font: 800 clamp(38px, 6vw, 64px)/.95 var(--ui-font-display); overflow-wrap: anywhere; }
+
+.tn-gironi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 48px; }
+.is-uno .tn-gironi { grid-template-columns: minmax(0, 1fr); }
+.tn-gironi table { width: 100%; align-self: start; border-collapse: collapse; color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.tn-gironi caption { caption-side: top; padding: 0 0 8px; font: 700 26px/1 var(--ui-font-display); color: var(--ui-text); }
+.tn-gironi :is(th, td) { height: 46px; padding: 6px; border-bottom: 1px solid var(--ui-border); text-align: center; font-weight: 400; }
+.tn-gironi thead th { height: 36px; border-bottom-color: var(--ui-border-strong); font-size: 14px; color: var(--ui-muted); }
+.tn-gironi abbr { text-decoration: none; }
+.tn-gironi tr > :nth-child(2) { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.tn-gironi td:first-child { min-width: 34px; font-weight: 600; }
+.tn-gironi td b { font: 800 24px/1 var(--ui-font-display); }
+.tn-gironi .is-passa td:first-child { background: var(--ui-primary); color: var(--ui-on-primary); }
+.is-nostra:is(tr) th, .tn-sfida .is-nostra span, .tn-partite .is-nostra span { font-weight: 700; }
+.tn-nota { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; color: var(--ui-muted); }
+.tn-nota span { width: 16px; height: 16px; background: var(--ui-primary); }
+
+.tn-tabellone { --salto: 36px; display: grid; grid-auto-columns: minmax(230px, 1fr); grid-template-rows: 1fr auto; column-gap: var(--salto); overflow-x: auto; padding: 2px 2px 14px; }
+.tn-tabellone:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: 4px; }
+.tn-fase { grid-row: 1; display: flex; flex-direction: column; }
+.tn-fase.is-terzo { grid-row: 2; }
+.tn-fase h3 { margin: 0 0 12px; }
+.tn-fase ol { flex: 1; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.tn-fase li { position: relative; flex: 1; display: grid; align-content: center; padding: 8px 0; }
+.tn-sfida { border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r); background: var(--ui-surface); color: var(--ui-text); }
+.tn-sfida p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 9px 14px; }
+.tn-sfida p + p { border-top: 1px solid var(--ui-border); }
+.tn-sfida p span { min-width: 0; overflow-wrap: anywhere; }
+.tn-sfida p b { flex: none; font: 700 22px/1.1 var(--ui-font-display); }
+.tn-sfida p small { margin-left: 5px; font-size: 16px; }
+.tn-sfida .is-attesa { color: var(--ui-muted); }
+.tn-sfida .is-vince { background: var(--ui-primary-soft); }
+.tn-sfida .is-vince b { font-weight: 800; }
+.tn-sfida > small { display: block; padding: 7px 14px; border-top: 1px solid var(--ui-border); color: var(--ui-muted); }
+/* Le linee che portano al turno dopo */
+.tn-fase:not(.is-finale, .is-terzo) li::after { content: ""; position: absolute; left: 100%; width: calc(var(--salto) / 2); border: solid var(--ui-border-strong); border-width: 0; }
+.tn-fase:not(.is-finale, .is-terzo) li:nth-child(odd)::after { top: 50%; bottom: 0; border-top-width: 2px; border-right-width: 2px; }
+.tn-fase:not(.is-finale, .is-terzo) li:nth-child(even)::after { top: 0; bottom: 50%; border-bottom-width: 2px; border-right-width: 2px; }
+.tn-fase:not(:first-child, .is-terzo) li::before { content: ""; position: absolute; right: 100%; top: 50%; width: calc(var(--salto) / 2); border-top: 2px solid var(--ui-border-strong); }
+
+.tn-partite { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ui-border-strong); }
+.tn-partite li { display: grid; grid-template-columns: 60px minmax(0, 1fr) 84px minmax(0, 1fr) minmax(0, 200px); align-items: center; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--ui-border); color: var(--ui-text); overflow-wrap: anywhere; }
+.tn-partite :is(time, small) { color: var(--ui-muted); }
+.tn-partite span:first-of-type { text-align: right; }
+.tn-partite .is-vince { font-weight: 700; }
+.tn-partite b { text-align: center; font: 700 26px/1 var(--ui-font-display); color: var(--ui-muted); }
+.tn-partite .is-giocata b { color: var(--ui-text); }
+.tn-partite small { text-align: right; }
+
+/* ---------- Gestione ---------- */
+.tg-sorteggio { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 14px; }
+.tg-sorteggio > div { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.tg-sorteggio label { font-size: 14px; color: var(--ui-muted); }
+.tg-squadre, .tg-giorno ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ui-border-strong); }
+.tg-squadra { display: grid; grid-template-columns: minmax(0, 1fr) 150px 220px 44px; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ui-border); }
+:is(.tg-squadra, .tg-sorteggio, .tg-finale) :is(.form-control, .form-select) { min-height: 46px; }
+.tg-aggiungi { margin-top: 16px; }
+.tg-finale { display: grid; gap: 16px; margin: 48px 0 0; max-width: 460px; }
+.tg-finale legend { margin-bottom: 14px; font: 700 34px/1 var(--ui-font-display); color: var(--ui-text); }
+.tg-finale > label:first-of-type { font-weight: 600; }
+.tg-finale .form-select { margin-top: 7px; }
+.tg-finale p { margin: 0; min-height: 1.5em; color: var(--ui-muted); }
+.tg-avviso { margin: 0 0 16px; padding: 14px 18px; border-radius: var(--ui-r); background: var(--ui-warning-soft); color: var(--ui-text); }
+.tg-calendario { margin-top: 0; }
+.tg-calendario form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: end; padding: 8px 0 28px; }
+.tg-calendario p { margin: 0; }
+.tg-calendario .btn { justify-self: start; }
+
+.tg-giorno { margin-top: 32px; }
+.tg-giorno h2 { margin-bottom: 14px; }
+.tg-giorno form { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--ui-border); }
+.tg-quando { display: grid; margin: 0; }
+.tg-quando b { font: 700 24px/1.1 var(--ui-font-display); color: var(--ui-text); }
+.tg-quando span { font-size: 14px; color: var(--ui-muted); }
+.tg-gara { display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ui-text); font-weight: 600; overflow-wrap: anywhere; }
+.tg-gara span:first-child { text-align: right; padding-right: 8px; }
+.tg-gara span:last-child { padding-left: 8px; }
+.tg-gara .is-attesa { font-weight: 400; color: var(--ui-muted); }
+:is(.tg-gara, .tg-rigori) input { min-height: 48px; padding: 0; text-align: center; font: 700 26px/1 var(--ui-font-display); appearance: textfield; }
+:is(.tg-gara, .tg-rigori) input::-webkit-inner-spin-button { appearance: none; }
+.tg-gara input:disabled { opacity: .45; }
+.tg-rigori { grid-column: 2; display: grid; grid-template-columns: 1fr 64px 64px 1fr; align-items: center; gap: 8px; color: var(--ui-muted); }
+.tg-rigori[hidden] { display: none; }
+.tg-rigori span { text-align: right; padding-right: 8px; }
+.tg-giorno details { grid-column: 2 / -1; }
+.tg-giorno summary { width: max-content; padding: 6px 0; font-size: 14px; color: var(--ui-muted); cursor: pointer; }
+.tg-giorno details > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; padding: 8px 0 12px; }
+.tg-giorno details label { font-size: 14px; color: var(--ui-muted); }
+.tg-giorno details :is(.form-control, .form-select) { min-height: 44px; margin-top: 4px; }
+.tg-giorno .as-errore { grid-column: 1 / -1; }
+.as-lista.tg-iscritti li { grid-template-columns: minmax(0, 1fr) auto; }
+
+@media (max-width: 991.98px) { .tn-gironi { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767.98px) {
+  .tn-largo { display: none; }
+  .tn-partite li { grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); }
+  .tn-partite time { grid-row: 1; grid-column: 1; }
+  .tn-partite small { grid-row: 1; grid-column: 2 / -1; }
+  .tn-tabellone { --salto: 24px; grid-auto-columns: 240px; }
+  .tg-sorteggio > div { width: 100%; }
+  .tg-sorteggio .btn { flex: 1; }
+  .tg-squadra { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 44px; }
+  .tg-squadra label:first-child { grid-column: 1 / 3; }
+  .tg-squadra button { grid-row: 1; grid-column: 3; }
+  .tg-squadra label:nth-of-type(3) { grid-column: 2 / -1; }
+  .tg-calendario form { grid-template-columns: 1fr 1fr; }
+  .tg-giorno form { grid-template-columns: minmax(0, 1fr) auto; }
+  .tg-gara, .tg-rigori, .tg-giorno details { grid-column: 1 / -1; }
+  .tg-gara, .tg-rigori { grid-template-columns: minmax(0, 1fr) 54px 54px minmax(0, 1fr); }
+  .tg-giorno form > .btn { grid-column: 2; grid-row: 1; }
+  .as-lista.tg-iscritti li { grid-template-columns: minmax(0, 1fr); }
+}

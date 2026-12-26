@@ -1,0 +1,6 @@
+<li class="tg-squadra" data-id="<%= s.id || '' %>">
+    <label><span class="visually-hidden">Nome della squadra</span><input class="form-control" data-c="nome" maxlength="80" required value="<%= s.nome %>" placeholder="Nome della squadra"></label>
+    <label><span class="visually-hidden">Girone</span><select class="form-select" data-c="girone"><% 'ABCDEFGH'.split('').forEach((l) => { %><option value="<%= l %>"<%= s.girone === l ? ' selected' : '' %>>Girone <%= l %></option><% }) %></select></label>
+    <label><span class="visually-hidden">È una nostra squadra?</span><select class="form-select" data-c="squadra_id"><option value="">Squadra ospite</option><% nostre.forEach((n) => { %><option value="<%= n.id %>"<%= s.squadra_id === n.id ? ' selected' : '' %>>Nostra: <%= n.nome %></option><% }) %></select></label>
+    <button type="button" class="as-freccia" data-togli aria-label="Togli questa squadra" title="Togli"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+</li>

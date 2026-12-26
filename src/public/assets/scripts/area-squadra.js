@@ -1,53 +1,10 @@
-/** Area della squadra: appello, giorni di allenamento, note, eliminazioni con conferma */
-const $ = (s, da = document) => da.querySelector(s);
-const $$ = (s, da = document) => [...da.querySelectorAll(s)];
-
-async function invia(url, metodo, dati) {
-  let r;
-  try {
-    r = await fetch(url, {
-      method: metodo,
-      headers: { Accept: "application/json", ...(dati && { "Content-Type": "application/json" }) },
-      body: dati && JSON.stringify(dati),
-      signal: AbortSignal.timeout(20000),
-    });
-  } catch (err) {
-    throw new Error("Connessione assente. Quello che hai scritto è ancora qui: riprova.", { cause: err });
-  }
-  const esito = await r.json().catch(() => ({}));
-  if (r.ok) return esito;
-  if (r.status === 401) throw new Error("Il tuo accesso è scaduto. Entra di nuovo in un'altra scheda, poi riprova qui.");
-  const primo = Array.isArray(esito.errors) && esito.errors[0];
-  throw new Error((primo && (primo.msg || primo.message)) || esito.error || esito.message || "Non salvato. Riprova.");
-}
-
-const avvisa = (testo) => {
-  const p = $(".as-avviso");
-  p.textContent = testo;
-  p.hidden = false;
-};
-
-/** La pagina di arrivo può differire solo per #ancora: in quel caso va ricaricata a mano */
-const vai = (url) => {
-  const arrivo = new URL(url, location.href);
-  const stessa = arrivo.pathname + arrivo.search === location.pathname + location.search;
-  location.href = arrivo.href;
-  if (stessa) location.reload();
-};
-
-// Su telefono la scheda aperta può essere fuori dalla barra
-const schede = $(".as-schede");
-const aperta = $("[aria-current]", schede);
-schede.scrollLeft = aperta.offsetLeft - schede.offsetLeft - (schede.clientWidth - aperta.offsetWidth) / 2;
-
-/* ---------- Moduli ---------- */
-
-let daSalvare = false;
-addEventListener("beforeunload", (e) => daSalvare && e.preventDefault());
+/** Area della squadra: appello, convocati, giorni di allenamento, note, eliminazioni con conferma */
+import { $, $$, invia, avvisa, vai, segnaSalvato, attivaModuli } from "./moduli-area.js?v=1";
 
 const raccogli = {
   appello(f) {
     const d = Object.fromEntries(["data", "ora_inizio", "ora_fine", "tipo", "titolo", "luogo", "note"].map((k) => [k, f.elements[k].value]));
+    if (f.elements.evento_id) d.evento_id = Number(f.elements.evento_id.value);
     d.annullata = f.elements.annullata.checked;
     d.presenze = $$("[data-giocatore]", f).flatMap((li) => {
       const stato = $("input:checked", li)?.value;
@@ -59,41 +16,19 @@ const raccogli = {
   orari: (f) => ({
     orari: $$(".as-turno", f).map((t) => ({ giorno: Number(t.closest("[data-giorno]").dataset.giorno), ...Object.fromEntries($$("[data-c]", t).map((c) => [c.dataset.c, c.value])) })),
   }),
+  convocati: (f) => ({ giocatori: $$("input:checked", f).map((c) => Number(c.value)) }),
   nota: (f) => ({ testo: f.elements.testo.value }),
 };
 
-for (const f of $$("[data-modulo]")) {
-  const errore = $(".as-errore", f);
-  const bottone = $("button[type=submit], button:not([type])", f);
-  const sporca = () => { daSalvare = true; errore.hidden = true; };
-  f.addEventListener("input", sporca);
-  f.addEventListener("sporca", sporca);
-  f.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const mancante = $$(":invalid", f).find((c) => c.matches("input, textarea, select"));
-    if (mancante) {
-      mancante.closest("details")?.setAttribute("open", "");
-      return mancante.reportValidity();
-    }
-    bottone.disabled = true;
-    try {
-      const esito = await invia(f.dataset.azione, f.dataset.metodo, raccogli[f.dataset.modulo](f));
-      daSalvare = false;
-      if (esito.url) vai(esito.url);
-      else location.reload();
-    } catch (err) {
-      errore.textContent = err.message;
-      errore.hidden = false;
-      bottone.disabled = false;
-    }
-  });
-}
+attivaModuli(raccogli);
 
 /* ---------- Appello ---------- */
 
 const appello = $("[data-modulo=appello]");
 if (appello) {
   const righe = $$("[data-giocatore]", appello);
+  // Chi non è convocato si può segnare, ma non conta tra quelli che mancano
+  const attese = righe.filter((li) => !li.closest(".as-fuori"));
   const conta = () => {
     const stati = righe.map((li) => $("input:checked", li)?.value);
     righe.forEach((li, i) => {
@@ -102,9 +37,10 @@ if (appello) {
       $("[data-voto]", li).disabled = !cera;
       if (stati[i] && !cera) $("[data-voto]", li).value = "";
     });
-    const restano = stati.filter((s) => !s).length;
+    const attesi = stati.filter((s, i) => attese.includes(righe[i]));
+    const restano = attesi.filter((s) => !s).length;
     if (!righe.length) return;
-    $("[data-conto=presenti]").textContent = stati.filter((s) => s === "presente" || s === "ritardo").length;
+    $("[data-conto=presenti]").textContent = attesi.filter((s) => s === "presente" || s === "ritardo").length;
     $("[data-conto=restano]").textContent = restano ? `, ${restano} da segnare` : "";
     $("[data-tutti]").hidden = !restano;
   };
@@ -126,9 +62,40 @@ if (appello) {
     conta();
   });
   $("[data-tutti]")?.addEventListener("click", () => {
-    righe.filter((li) => !$("input:checked", li)).forEach((li) => ($("input[value=presente]", li).checked = true));
+    attese.filter((li) => !$("input:checked", li)).forEach((li) => ($("input[value=presente]", li).checked = true));
     appello.dispatchEvent(new Event("sporca"));
     conta();
+  });
+  conta();
+}
+
+/* ---------- Convocati ---------- */
+
+const convocati = $("[data-modulo=convocati]");
+if (convocati && $("[data-conto]", convocati)) {
+  const caselle = $$("input[type=checkbox]", convocati);
+  const scelti = () => caselle.filter((c) => c.checked);
+  const conta = () => {
+    $("[data-conto]", convocati).textContent = scelti().length;
+    $("[data-tutti]", convocati).textContent = scelti().length === caselle.length ? "Togli tutti" : "Convoca tutti";
+  };
+  convocati.addEventListener("change", conta);
+  $("[data-tutti]", convocati).addEventListener("click", () => {
+    const tutti = scelti().length < caselle.length;
+    caselle.forEach((c) => (c.checked = tutti));
+    convocati.dispatchEvent(new Event("sporca"));
+    conta();
+  });
+  $("[data-copia]", convocati).addEventListener("click", async (e) => {
+    const nomi = scelti().map((c) => $(".as-chi", c.closest("label")));
+    if (!nomi.length) return avvisa("Scegli prima chi convocare.");
+    const elenco = nomi.map((n, i) => `${i + 1}. ${$("b", n).textContent} ${$("span", n).textContent}`.trim());
+    try {
+      await navigator.clipboard.writeText([convocati.dataset.titolo, convocati.dataset.quando, "", "Convocati:", ...elenco].join("\n"));
+      e.target.closest("button").textContent = "Elenco copiato";
+    } catch {
+      avvisa("Il browser non permette di copiare. Seleziona i nomi a mano.");
+    }
   });
   conta();
 }
@@ -173,7 +140,7 @@ $("[data-si]", finestra).addEventListener("click", async () => {
   finestra.close();
   try {
     const esito = await invia(url, "DELETE");
-    daSalvare = false;
+    segnaSalvato();
     if (esito.url) vai(esito.url);
     else location.reload();
   } catch (err) {

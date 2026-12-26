@@ -2,12 +2,15 @@
 <%
   const segnate = new Map(seduta.presenze.map((p) => [p.giocatore_id, p]));
   const voti = Array.from({ length: 19 }, (_, i) => 10 - i / 2);
-  const partita = seduta.tipo === 'partita';
+  const chiamati = new Set(seduta.convocati);
+  const attesi = rosa.filter((g) => !chiamati.size || chiamati.has(g.id));
+  const altri = rosa.filter((g) => !attesi.includes(g));
 %>
 <form class="as-appello" data-modulo="appello" data-azione="<%= radice %>/appello<%= seduta.id ? '/' + seduta.id : '' %>" data-metodo="<%= seduta.id ? 'PUT' : 'POST' %>" novalidate>
+    <% if (seduta.evento_id && !seduta.id) { %><input type="hidden" name="evento_id" value="<%= seduta.evento_id %>"><% } %>
     <div class="as-sopra">
         <a class="as-indietro" href="<%= radice %>/presenze?mese=<%= seduta.data.slice(0, 7) %>"><i class="bi bi-chevron-left" aria-hidden="true"></i>Foglio presenze</a>
-        <h2><%= seduta.titolo || (partita ? 'Partita' : 'Allenamento') %></h2>
+        <h2><%= seduta.titolo || cal.TIPI[seduta.tipo] %></h2>
         <p><%= cal.dataEstesa(seduta.data) %><% if (seduta.ora_inizio) { %>, <%= seduta.ora_inizio %><% if (seduta.ora_fine) { %>–<%= seduta.ora_fine %><% } %><% } %><% if (seduta.luogo) { %>, <%= seduta.luogo %><% } %></p>
     </div>
 
@@ -15,8 +18,7 @@
         <summary>Data, orario e appunti</summary>
         <div>
             <fieldset class="as-tipo"><legend>Tipo</legend>
-                <label><input type="radio" name="tipo" value="allenamento"<%= partita ? '' : ' checked' %>><span>Allenamento</span></label>
-                <label><input type="radio" name="tipo" value="partita"<%= partita ? ' checked' : '' %>><span>Partita</span></label>
+                <% Object.entries(cal.TIPI).forEach(([valore, nome]) => { %><label><input type="radio" name="tipo" value="<%= valore %>"<%= seduta.tipo === valore ? ' checked' : '' %>><span><%= nome %></span></label><% }) %>
             </fieldset>
             <label>Titolo <small>facoltativo</small><input class="form-control" name="titolo" maxlength="120" value="<%= seduta.titolo || '' %>" placeholder="Es. Contro la Pro Vercelli"></label>
             <label>Giorno<input class="form-control" type="date" name="data" value="<%= seduta.data %>" required></label>
@@ -33,25 +35,18 @@
         <div class="ui-empty"><p>La rosa è vuota.</p><a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a></div>
         <% } else { %>
         <div class="as-strumenti">
-            <p class="as-conto" aria-live="polite"><b data-conto="presenti">0</b> presenti su <%= rosa.length %><span data-conto="restano"></span></p>
+            <p class="as-conto" aria-live="polite"><b data-conto="presenti">0</b> presenti su <%= attesi.length %><%= chiamati.size ? ' convocati' : '' %><span data-conto="restano"></span></p>
             <button type="button" class="btn btn-outline-secondary" data-tutti>Segna presenti gli altri</button>
         </div>
         <ul class="as-lista">
-            <% rosa.forEach((g) => { const p = segnate.get(g.id) || {}; %>
-            <li data-giocatore="<%= g.id %>">
-                <%- include('_faccia', { g }) %>
-                <div class="as-chi"><b><%= g.cognome %></b> <%= g.nome %><small><%= g.ruolo || '' %></small></div>
-                <fieldset class="as-stati"><legend class="visually-hidden">Presenza di <%= g.nome %> <%= g.cognome %></legend>
-                    <% Object.entries(cal.STATI).forEach(([valore, s]) => { %><label class="is-<%= s.sigla %>"><input type="radio" name="stato-<%= g.id %>" value="<%= valore %>"<%= p.stato === valore ? ' checked' : '' %>><span><%= s.nome.replace('In r', 'R') %></span></label><% }) %>
-                </fieldset>
-                <div class="as-giudizio">
-                    <label><span class="visually-hidden">Voto di <%= g.nome %> <%= g.cognome %></span>
-                        <select class="form-select" data-voto><option value="">Voto</option><% voti.forEach((v) => { %><option value="<%= v %>"<%= p.voto === v ? ' selected' : '' %>><%= String(v).replace('.', ',') %></option><% }) %></select></label>
-                    <input class="form-control" data-nota maxlength="300" value="<%= p.nota || '' %>" placeholder="Nota" aria-label="Nota su <%= g.nome %> <%= g.cognome %>">
-                </div>
-            </li>
-            <% }) %>
+            <% attesi.forEach((g) => { %><%- include('_riga-appello', { g, p: segnate.get(g.id) || {}, voti, cal }) %><% }) %>
         </ul>
+        <% if (altri.length) { %>
+        <details class="as-fuori"<%= altri.some((g) => segnate.has(g.id)) ? ' open' : '' %>>
+            <summary>Non convocati (<%= altri.length %>)</summary>
+            <ul class="as-lista"><% altri.forEach((g) => { %><%- include('_riga-appello', { g, p: segnate.get(g.id) || {}, voti, cal }) %><% }) %></ul>
+        </details>
+        <% } %>
         <p class="as-riservato">Voti e note li leggono solo lo staff di questa squadra e la dirigenza. Non scrivere informazioni sulla salute.</p>
         <% } %>
     </div>

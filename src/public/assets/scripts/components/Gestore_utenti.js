@@ -578,6 +578,8 @@ class GestoreUtente {
         return "Segretario";
       case 6:
         return "Gestore Campo";
+      case 7:
+        return "Redattore";
       default:
         return "Utente";
     }

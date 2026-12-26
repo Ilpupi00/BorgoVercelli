@@ -25,6 +25,7 @@
             </div>
             <ul class="as-sigle"><% [['P', 'In orario', g.presenti - g.ritardi], ['R', 'In ritardo', g.ritardi], ['A', 'Assente', g.assenze], ['G', 'Giustificato', g.giustificate]].forEach(([s, nome, n]) => { %><li><span class="as-casella is-<%= s %>"><%= n %></span><%= nome %></li><% }) %></ul>
             <% } else { %><p class="as-tenue">Nessun appello in questa stagione.</p><% } %>
+            <% if (g.convocazioni) { %><p class="as-convocazioni"><%= g.convocazioni === 1 ? 'Convocato una volta' : `Convocato ${g.convocazioni} volte` %> per partite ed eventi.</p><% } %>
         </section>
 
         <% if (voti.length) { %>
@@ -60,7 +61,7 @@
             <h3 id="storicoTitolo">Tutti gli appelli</h3>
             <ul class="as-storico">
                 <% storico.forEach((s) => { const st = cal.STATI[s.stato]; %>
-                <li><span class="as-casella is-<%= st.sigla %>"><abbr title="<%= st.nome %>"><%= st.sigla %></abbr></span><div><a href="<%= radice %>/appello/<%= s.id %>"><%= cal.dataEstesa(s.data) %></a><small><%= s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento') %><% if (s.nota) { %>. <%= s.nota %><% } %></small></div><b><%= s.voto === null ? '' : num(s.voto) %></b></li>
+                <li><span class="as-casella is-<%= st.sigla %>"><abbr title="<%= st.nome %>"><%= st.sigla %></abbr></span><div><a href="<%= radice %>/appello/<%= s.id %>"><%= cal.dataEstesa(s.data) %></a><small><%= s.titolo || cal.TIPI[s.tipo] %><% if (s.nota) { %>. <%= s.nota %><% } %></small></div><b><%= s.voto === null ? '' : num(s.voto) %></b></li>
                 <% }) %>
             </ul>
         </section>

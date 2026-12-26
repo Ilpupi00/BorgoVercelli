@@ -19,6 +19,12 @@ DROP TABLE IF EXISTS UTENTI_PREFERENZE CASCADE;
 DROP TABLE IF EXISTS UTENTI_RESET_TOKEN CASCADE;
 DROP TABLE IF EXISTS UTENTI_SOSPENSIONI CASCADE;
 DROP TABLE IF EXISTS ORARI_CAMPI CASCADE;
+DROP TABLE IF EXISTS BADGE_UTENTI CASCADE;
+DROP TABLE IF EXISTS REVISIONI CASCADE;
+DROP TABLE IF EXISTS TORNEO_PARTITE CASCADE;
+DROP TABLE IF EXISTS TORNEO_SQUADRE CASCADE;
+DROP TABLE IF EXISTS TORNEI CASCADE;
+DROP TABLE IF EXISTS CONVOCATI CASCADE;
 DROP TABLE IF EXISTS NOTE_GIOCATORI CASCADE;
 DROP TABLE IF EXISTS PRESENZE CASCADE;
 DROP TABLE IF EXISTS SEDUTE CASCADE;
@@ -663,3 +669,90 @@ CREATE TABLE IF NOT EXISTS NOTE_GIOCATORI (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_note_giocatori ON NOTE_GIOCATORI(giocatore_id, created_at);
+
+-- ===================== EVENTI: CONVOCATI, ISCRITTI, TORNEI =====================
+-- Presenze agli eventi (convocati, iscritti) e tornei con gironi, partite e fase finale.
+-- Richiede add_area_allenatori.sql. Si può rieseguire.
+ALTER TABLE SEDUTE DROP CONSTRAINT IF EXISTS sedute_tipo_check;
+ALTER TABLE SEDUTE ADD CONSTRAINT sedute_tipo_check CHECK (tipo IN ('allenamento', 'partita', 'evento'));
+ALTER TABLE SEDUTE ADD COLUMN IF NOT EXISTS evento_id INTEGER REFERENCES EVENTI(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sedute_evento ON SEDUTE(squadra_id, evento_id) WHERE evento_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS CONVOCATI (
+    seduta_id INTEGER NOT NULL REFERENCES SEDUTE(id) ON DELETE CASCADE,
+    giocatore_id INTEGER NOT NULL REFERENCES GIOCATORI(id) ON DELETE CASCADE,
+    PRIMARY KEY (seduta_id, giocatore_id)
+);
+CREATE INDEX IF NOT EXISTS idx_convocati_giocatore ON CONVOCATI(giocatore_id);
+
+-- Eliminando un evento se ne vanno anche le iscrizioni (prima l'eliminazione falliva)
+ALTER TABLE PARTECIPAZIONI_EVENTI DROP CONSTRAINT IF EXISTS partecipazioni_eventi_evento_id_fkey;
+ALTER TABLE PARTECIPAZIONI_EVENTI ADD CONSTRAINT partecipazioni_eventi_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES EVENTI(id) ON DELETE CASCADE;
+
+CREATE TABLE IF NOT EXISTS TORNEI (
+    evento_id INTEGER PRIMARY KEY REFERENCES EVENTI(id) ON DELETE CASCADE,
+    finaliste SMALLINT NOT NULL DEFAULT 0 CHECK (finaliste IN (0, 2, 4, 8, 16)), -- squadre che passano i gironi
+    terzo_posto BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS TORNEO_SQUADRE (
+    id SERIAL PRIMARY KEY,
+    evento_id INTEGER NOT NULL REFERENCES TORNEI(evento_id) ON DELETE CASCADE,
+    nome VARCHAR(80) NOT NULL,
+    girone CHAR(1) NOT NULL CHECK (girone BETWEEN 'A' AND 'H'),
+    squadra_id INTEGER REFERENCES SQUADRE(id) ON DELETE SET NULL -- solo per le squadre della società
+);
+CREATE INDEX IF NOT EXISTS idx_torneo_squadre ON TORNEO_SQUADRE(evento_id);
+CREATE INDEX IF NOT EXISTS idx_torneo_squadre_nostre ON TORNEO_SQUADRE(squadra_id);
+
+-- Nella fase finale casa_id/ospite_id sono vuoti: la squadra si ricava da da_casa/da_ospite
+-- (1A = prima del girone A, M1 = migliore tra le escluse, V:quarti:1 = vincente, P:semifinale:1 = perdente)
+CREATE TABLE IF NOT EXISTS TORNEO_PARTITE (
+    id SERIAL PRIMARY KEY,
+    evento_id INTEGER NOT NULL REFERENCES TORNEI(evento_id) ON DELETE CASCADE,
+    fase VARCHAR(12) NOT NULL CHECK (fase IN ('girone', 'ottavi', 'quarti', 'semifinale', 'terzo', 'finale')),
+    numero SMALLINT NOT NULL,
+    casa_id INTEGER REFERENCES TORNEO_SQUADRE(id) ON DELETE SET NULL,
+    ospite_id INTEGER REFERENCES TORNEO_SQUADRE(id) ON DELETE SET NULL,
+    da_casa VARCHAR(20),
+    da_ospite VARCHAR(20),
+    data DATE,
+    ora TIME,
+    campo VARCHAR(80),
+    gol_casa SMALLINT CHECK (gol_casa BETWEEN 0 AND 99),
+    gol_ospite SMALLINT CHECK (gol_ospite BETWEEN 0 AND 99),
+    rigori_casa SMALLINT CHECK (rigori_casa BETWEEN 0 AND 99),
+    rigori_ospite SMALLINT CHECK (rigori_ospite BETWEEN 0 AND 99),
+    CHECK ((gol_casa IS NULL) = (gol_ospite IS NULL)),
+    CHECK ((rigori_casa IS NULL) = (rigori_ospite IS NULL)),
+    UNIQUE (evento_id, fase, numero)
+);
+
+-- ===================== REDATTORI E BADGE =====================
+-- Ruolo Redattore con revisione dei contenuti, e badge degli utenti.
+-- Si può rieseguire.
+INSERT INTO TIPI_UTENTE (id, nome, descrizione) VALUES
+  (7, 'Redattore', 'Scrive solo notizie ed eventi. Finché non è fidato, li approva un admin.')
+ON CONFLICT (id) DO UPDATE SET nome = EXCLUDED.nome, descrizione = EXCLUDED.descrizione;
+
+ALTER TABLE UTENTI ADD COLUMN IF NOT EXISTS fidato BOOLEAN NOT NULL DEFAULT FALSE; -- redattore che pubblica da solo
+ALTER TABLE UTENTI ADD COLUMN IF NOT EXISTS badge_vetrina VARCHAR(30);            -- badge mostrato accanto al nome
+
+-- Una riga solo mentre il contenuto aspetta un admin o va corretto: approvato o pubblicato, sparisce
+CREATE TABLE IF NOT EXISTS REVISIONI (
+    entita VARCHAR(10) NOT NULL CHECK (entita IN ('notizia', 'evento')),
+    entita_id INTEGER NOT NULL,
+    stato VARCHAR(12) NOT NULL CHECK (stato IN ('attesa', 'correggere')),
+    nota VARCHAR(1000),
+    versione INTEGER NOT NULL DEFAULT 1, -- cresce a ogni modifica: si approva solo ciò che si è letto
+    inviata_il TIMESTAMP NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (entita, entita_id)
+);
+
+CREATE TABLE IF NOT EXISTS BADGE_UTENTI (
+    utente_id INTEGER NOT NULL REFERENCES UTENTI(id) ON DELETE CASCADE,
+    badge VARCHAR(30) NOT NULL,
+    ottenuto_il TIMESTAMP NOT NULL DEFAULT NOW(),
+    visto BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (utente_id, badge)
+);

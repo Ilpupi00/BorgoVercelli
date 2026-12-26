@@ -23,7 +23,7 @@ const popsDao = require("../../features/admin/services/dao-pops");
 const CF = "[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]";
 const TELEFONO = "\\+39\\s?[0-9]{9,10}";
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
-const TIPI_UTENTE = ["Utente", "Admin", "Presidente", "Vice Presidente", "Dirigente", "Segretario", "Gestore Campo"].map((nome, id) => ({ id, nome }));
+const TIPI_UTENTE = ["Utente", "Admin", "Presidente", "Vice Presidente", "Dirigente", "Segretario", "Gestore Campo", "Redattore"].map((nome, id) => ({ id, nome }));
 
 const giorno = (d) => {
   if (!d) return "";

@@ -26,7 +26,7 @@
 <div class="as-registro" tabindex="0" role="region" aria-label="Foglio presenze di <%= nomeMese %>">
     <table>
         <thead><tr><th scope="col">Giocatore</th>
-            <% colonne.forEach((s) => { %><th scope="col"<% if (s.id) { %> id="s<%= s.id %>"<% } %> class="<%= s.tipo === 'partita' ? 'is-partita' : '' %><%= s.id ? '' : ' is-vuota' %>"><a href="<%= apri(s) %>" title="<%= s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento') %>, <%= cal.dataEstesa(s.data) %> ore <%= s.ora_inizio %>"><span><%= cal.dataEstesa(s.data, { weekday: 'short' }) %></span><b><%= Number(s.data.slice(8)) %></b><small><%= !s.segnati ? 'Da fare' : s.tipo === 'partita' ? 'Partita' : s.ora_inizio %></small></a></th><% }) %>
+            <% colonne.forEach((s) => { %><th scope="col"<% if (s.id) { %> id="s<%= s.id %>"<% } %> class="<%= s.tipo === 'partita' ? 'is-partita' : '' %><%= s.id ? '' : ' is-vuota' %>"><a href="<%= apri(s) %>" title="<%= s.titolo || cal.TIPI[s.tipo] %>, <%= cal.dataEstesa(s.data) %> ore <%= s.ora_inizio %>"><span><%= cal.dataEstesa(s.data, { weekday: 'short' }) %></span><b><%= Number(s.data.slice(8)) %></b><small><%= !s.segnati ? 'Da fare' : s.tipo === 'allenamento' ? s.ora_inizio : cal.TIPI[s.tipo] %></small></a></th><% }) %>
             <th scope="col" class="is-totale">Mese</th><th scope="col" class="is-totale">Stagione</th><th scope="col" class="is-totale">Voto</th></tr></thead>
         <tbody>
             <% rosa.forEach((g) => { const mie = colonne.map((s) => casella.get(`${s.id}-${g.id}`)); const viste = mie.filter(Boolean); const si = viste.filter((c) => c.stato === 'presente' || c.stato === 'ritardo').length; %>

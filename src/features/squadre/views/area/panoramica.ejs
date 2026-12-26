@@ -1,8 +1,8 @@
 <%- include('_testa', { scheda: '' }) %>
 <%
   const prossimo = prossimi[0];
-  const link = (s) => (s.id ? `${radice}/appello/${s.id}` : `${radice}/appello/nuovo?data=${s.data}&ora=${s.ora_inizio}`);
-  const nomeDi = (s) => s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento');
+  const link = (s) => (s.id ? `${radice}/appello/${s.id}` : s.evento_id ? `${radice}/eventi/${s.evento_id}/convocati` : `${radice}/appello/nuovo?data=${s.data}&ora=${s.ora_inizio}`);
+  const nomeDi = (s) => s.titolo || cal.TIPI[s.tipo];
   const quando = (d) => (d === oggi ? 'Oggi' : d === cal.sommaGiorni(oggi, 1) ? 'Domani' : cal.dataEstesa(d));
   const ultime = fatte.slice(-14);
   const segnati = fatte.reduce((n, s) => n + s.segnati, 0);
@@ -63,7 +63,7 @@
 <div class="as-numeri">
     <section aria-labelledby="andamentoTitolo">
         <h2 id="andamentoTitolo"><b><%= media %>%</b> di presenze in stagione</h2>
-        <p><%= fatte.filter((s) => s.tipo === 'allenamento').length %> allenamenti e <%= fatte.filter((s) => s.tipo === 'partita').length %> partite con l'appello fatto</p>
+        <p><%= [['allenamento', 'allenamenti'], ['partita', 'partite'], ['evento', 'eventi']].map(([t, nome]) => [fatte.filter((s) => s.tipo === t).length, nome]).filter(([n, nome]) => n || nome === 'allenamenti').map((x) => x.join(' ')).join(', ') %> con l'appello fatto</p>
         <ol class="as-barre">
             <% ultime.forEach((s) => { const q = Math.round((s.presenti / s.segnati) * 100); %>
             <li><a href="<%= link(s) %>" aria-label="<%= nomeDi(s) %> del <%= cal.dataEstesa(s.data) %>: <%= s.presenti %> presenti su <%= s.segnati %>"><b><%= s.presenti %></b><span class="<%= s.tipo === 'partita' ? 'is-partita' : '' %>" style="--q: <%= q %>"></span><small><%= Number(s.data.slice(8)) %>/<%= Number(s.data.slice(5, 7)) %></small></a></li>

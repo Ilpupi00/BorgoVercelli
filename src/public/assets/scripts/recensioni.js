@@ -135,7 +135,7 @@ class Reviews {
                         <div class="flex-grow-1">
                             <h6 class="mb-1 fw-bold">${esc(
                               review.nome_utente || "Utente"
-                            )} ${esc(review.cognome_utente || "")}</h6>
+                            )} ${esc(review.cognome_utente || "")}${review.badge ? ` ${scudetto(review.badge)}` : ""}</h6>
                             <div class="review-stars mb-2">
                                 ${this.generateStars(review.valutazione)}
                             </div>
@@ -181,3 +181,6 @@ class Reviews {
 document.addEventListener("DOMContentLoaded", () => {
   new Reviews();
 });
+
+/** Lo stesso scudetto di partials/badge.ejs */
+const scudetto = (b) => `<span class="bdg bdg-${Number(b.metallo)}" role="img" title="${esc(b.nome)}" aria-label="Badge ${esc(b.nome)}"><svg viewBox="0 0 64 72" focusable="false"><path class="bdg-bordo" d="M32 1 61 9v29c0 17-12 28-29 33C15 66 3 55 3 38V9z"/><path class="bdg-luce" d="M32 1v70C15 66 3 55 3 38V9z"/><path class="bdg-campo" d="M32 8 55 14v24c0 13-9 21-23 26C18 59 9 51 9 38V14z"/></svg><i class="bi ${esc(b.icona)}"></i></span>`;

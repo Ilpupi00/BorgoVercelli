@@ -21,7 +21,7 @@ function foglio(wb, { nome, titolo, sottotitolo, sedute, rosa, valore, totali, c
   ws.columns = [2, 6, 28, ...sedute.map(() => 7.5), ...totali.map(() => 12)].map((width) => ({ width }));
   intestazione(ws, Math.max(colonne, 8), titolo, sottotitolo);
   const testata = ws.getRow(5);
-  testataTabella(testata, 2, ["N.", "Giocatore", ...sedute.map((s) => `${s.data.slice(8)}/${s.data.slice(5, 7)}${s.tipo === "partita" ? "\nPart." : ""}`), ...totali.map((t) => t.nome)], Infinity);
+  testataTabella(testata, 2, ["N.", "Giocatore", ...sedute.map((s) => `${s.data.slice(8)}/${s.data.slice(5, 7)}${{ partita: "\nPart.", evento: "\nEv." }[s.tipo] || ""}`), ...totali.map((t) => t.nome)], Infinity);
   testata.height = 30;
   for (let c = prima; c <= colonne; c++) testata.getCell(c).alignment = { vertical: "middle", horizontal: "center", wrapText: true };
   rosa.forEach((g, i) => {

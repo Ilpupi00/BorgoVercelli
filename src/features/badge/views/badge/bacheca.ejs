@@ -1,0 +1,93 @@
+<%
+  const miei = stato ? stato.ottenuti : {};
+  const scrive = utente && [1, 2, 3, 4, 5, 7].includes(utente.tipo_utente_id);
+  // "In redazione" ha senso solo per chi può scrivere (o l'ha già fatto)
+  const famiglie = Object.entries(FAMIGLIE).filter(([f]) => f !== 'penna' || scrive || miei['penna-1']);
+  const tutti = famiglie.flatMap(([f]) => [...BADGE.values()].filter((b) => b.famiglia === f));
+  const presi = tutti.filter((b) => miei[b.codice]);
+  const nuovi = presi.filter((b) => miei[b.codice].nuovo);
+  const scelto = stato && miei[stato.vetrina] ? BADGE.get(stato.vetrina) : null;
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badge - A.S.D. BorgoVercelli 2022</title>
+    <meta name="description" content="La raccolta di badge del BorgoVercelli: gioca, partecipa agli eventi e completa il tuo album.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/assets/scripts/badge.js?v=1" defer></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap alb">
+        <header class="ui-page-head ui-page-head-row">
+            <div>
+                <h1><%= utente ? 'Il tuo album' : "L'album dei badge" %></h1>
+                <p>Gioca, partecipa e scrivi: ogni volta che raggiungi un traguardo si attacca una figurina.</p>
+            </div>
+            <% if (stato) { %><p class="alb-conto"><b><%= presi.length %></b> su <%= tutti.length %></p><% } else if (!utente) { %><a class="btn btn-band" href="/login">Accedi e inizia</a><% } %>
+        </header>
+
+        <% if (stato) { %>
+        <section class="alb-nome" aria-labelledby="alb-nome-titolo">
+            <div>
+                <h2 id="alb-nome-titolo">Accanto al tuo nome</h2>
+                <p>Scegli una figurina: chi legge le tue recensioni vedrà il suo scudetto.</p>
+            </div>
+            <p class="alb-prova"><span><%= utente.nome %> <%= utente.cognome %></span><span data-prova><% if (scelto) { %><%- include('partials/badge', { b: { ...scelto, numero: null } }) %><% } %></span></p>
+            <button type="button" class="btn btn-soft" data-vetrina="" <%= scelto ? '' : 'hidden' %>>Non mostrare niente</button>
+        </section>
+        <p class="alb-errore" role="alert" hidden></p>
+        <% } %>
+
+        <%
+           // I traguardi con una sola figurina stanno insieme, gli altri hanno la loro riga
+           const righe = famiglie.filter(([, f]) => f.livelli.length > 1);
+           righe.push(['', { titolo: 'Imprese', livelli: [] }]);
+           righe.forEach(([codice, f]) => {
+             const livelli = tutti.filter((b) => (codice ? b.famiglia === codice : FAMIGLIE[b.famiglia].livelli.length === 1));
+             const prossimo = stato && livelli.find((b) => !miei[b.codice]);
+             const ora = stato ? Math.min(stato.numeri[f.conta] || 0, prossimo ? prossimo.soglia : Infinity) : 0;
+        %>
+        <section class="alb-famiglia">
+            <header>
+                <h2><%= f.titolo %></h2>
+                <% if (prossimo && f.unita) { %>
+                <p><%= ora %> <%= f.unita %> su <%= prossimo.soglia %></p>
+                <progress max="<%= prossimo.soglia %>" value="<%= ora %>" aria-label="Verso <%= prossimo.nome %>"></progress>
+                <% } else if (stato && !prossimo && livelli.length > 1) { %><p>Completata</p><% } %>
+            </header>
+            <ul>
+                <% livelli.forEach((b) => { const mio = miei[b.codice]; %>
+                <li class="fig<%= mio ? ' is-mia fig-' + b.metallo : '' %>">
+                    <div class="fig-foto"><%- include('partials/badge', { b }) %></div>
+                    <h3><%= b.nome %></h3>
+                    <p><%= mio ? new Date(mio.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : b.come %></p>
+                    <% if (mio) { %><button type="button" data-vetrina="<%= b.codice %>" aria-pressed="<%= Boolean(scelto && scelto.codice === b.codice) %>" aria-label="Mostra <%= b.nome %> accanto al nome"></button><% } %>
+                </li>
+                <% }) %>
+            </ul>
+        </section>
+        <% }) %>
+    </main>
+
+    <% if (nuovi.length) { %>
+    <dialog class="alb-festa" aria-labelledby="festa-titolo" data-nuovi="<%= nuovi.map((b) => b.codice).join(' ') %>">
+        <h2 id="festa-titolo" tabindex="-1" autofocus><%= nuovi.length === 1 ? 'Nuova figurina' : `${nuovi.length} nuove figurine` %></h2>
+        <ul>
+            <% nuovi.forEach((b, i) => { %>
+            <li class="fig is-mia fig-<%= b.metallo %>" style="--i:<%= Math.min(i, 8) %>"><div class="fig-foto"><%- include('partials/badge', { b }) %></div><h3><%= b.nome %></h3><p><%= b.come %></p></li>
+            <% }) %>
+        </ul>
+        <form method="dialog"><button class="btn btn-band">Attacca nell'album</button></form>
+    </dialog>
+    <% } %>
+    <%- include('partials/footer') %>
+</body>
+</html>

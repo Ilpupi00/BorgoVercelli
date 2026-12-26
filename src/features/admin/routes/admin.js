@@ -14,6 +14,7 @@ const {
 } = require("../../../core/middlewares/auth");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 const daoAllegati = require("../../allegati/services/dao-allegati");
+const revisione = require("../../revisione/services/revisione");
 const {
   handleValidation,
   validateNotizia,
@@ -61,13 +62,16 @@ router.get("/admin", isLoggedIn, isAdmin, async (req, res) => {
   }
 });
 
+/** Lo staff vede tutto, il redattore solo ciò che ha scritto */
+const suoi = (req, voci) => (req.user.tipo_utente_id === revisione.REDATTORE ? voci.filter((v) => String(v.autore_id) === String(req.user.id)) : voci);
+
 /**
  * Routes per aprire la pagina di gestione notizie
  */
-router.get("/admin/notizie", isLoggedIn, isStaffOrAdmin, async (req, res) => {
+router.get("/admin/notizie", isLoggedIn, revisione.seRedattore(isStaffOrAdmin), async (req, res) => {
   try {
-    const [notizie, documenti] = await Promise.all([notizieDao.getNotizie(), daoAllegati.conteggi("notizia")]);
-    res.render("Contenuti/Gestione_Notizie.ejs", { user: req.user, notizie, documenti });
+    const [notizie, documenti, revisioni] = await Promise.all([notizieDao.getNotizie(), daoAllegati.conteggi("notizia"), revisione.stati("notizia")]);
+    res.render("Contenuti/Gestione_Notizie.ejs", { user: req.user, notizie: suoi(req, notizie), documenti, revisioni });
   } catch (err) {
     console.error("Errore nel caricamento delle notizie:", err);
     res.status(500).send("Errore interno del server");
@@ -77,10 +81,10 @@ router.get("/admin/notizie", isLoggedIn, isStaffOrAdmin, async (req, res) => {
 /**
  * Routes per aprire la pagina di gestione eventi
  */
-router.get("/admin/eventi", isLoggedIn, isStaffOrAdmin, async (req, res) => {
+router.get("/admin/eventi", isLoggedIn, revisione.seRedattore(isStaffOrAdmin), async (req, res) => {
   try {
-    const [eventi, documenti] = await Promise.all([eventiDao.getEventiAll(), daoAllegati.conteggi("evento")]);
-    res.render("Contenuti/Gestione_Eventi.ejs", { user: req.user, eventi, documenti });
+    const [eventi, documenti, revisioni] = await Promise.all([eventiDao.getEventiAll(), daoAllegati.conteggi("evento"), revisione.stati("evento")]);
+    res.render("Contenuti/Gestione_Eventi.ejs", { user: req.user, eventi: suoi(req, eventi), documenti, revisioni });
   } catch (err) {
     console.error("Errore nel caricamento degli eventi:", err);
     res.status(500).send("Errore interno del server");
@@ -92,6 +96,7 @@ router.put(
   "/evento/:id/publish",
   isLoggedIn,
   isStaffOrAdmin,
+  revisione.puoPubblicare("evento"),
   async (req, res) => {
     try {
       await eventiDao.togglePubblicazioneEvento(req.params.id);
@@ -112,10 +117,10 @@ router.put(
 );
 
 // Route per aggiornare una notizia
-router.put("/notizia/:id", isLoggedIn, canEditNotizia, ...validateNotizia(true), handleValidation, async (req, res) => {
+router.put("/notizia/:id", isLoggedIn, revisione.soloSuo("notizia", canEditNotizia), ...validateNotizia(true), handleValidation, async (req, res) => {
   try {
-    const pubblicata =
-      req.body.pubblicato === "true" || req.body.pubblicato === true;
+    const esito = await revisione.decidi("notizia", req.params.id, req.user, req.body.pubblicato === "true" || req.body.pubblicato === true);
+    const pubblicata = esito.pubblica;
     const notiziaData = {
       titolo: req.body.titolo,
       sottotitolo: req.body.sottotitolo || null,
@@ -127,6 +132,7 @@ router.put("/notizia/:id", isLoggedIn, canEditNotizia, ...validateNotizia(true),
     };
 
     await notizieDao.updateNotizia(req.params.id, notiziaData);
+    await esito.dopo(req.params.id, notiziaData.titolo);
     res.json({ success: true, message: "Notizia aggiornata con successo" });
   } catch (error) {
     console.error("Errore nell'aggiornamento della notizia:", error);
@@ -161,6 +167,7 @@ router.put(
   "/notizia/:id/publish",
   isLoggedIn,
   canEditNotizia,
+  revisione.puoPubblicare("notizia"),
   async (req, res) => {
     try {
       await notizieDao.togglePubblicazioneNotizia(req.params.id);
@@ -427,6 +434,7 @@ router.put(
       const { nome, cognome, email, telefono, tipo_utente_id } = req.body;
       const fields = { nome, cognome, email, telefono, tipo_utente_id };
       await userDao.updateUser(userId, fields);
+      if (tipo_utente_id !== undefined) await revisione.togliFidato(userId);
       res.json({ message: "Utente aggiornato con successo" });
     } catch (err) {
       console.error("Errore nell'aggiornamento dell'utente:", err);

@@ -21,6 +21,16 @@ Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/c
 ![Foglio presenze di novembre con presenze e voti dei giocatori](/assets/images/changelog/2.6.0-presenze.jpg)
 
 - Scheda di ogni giocatore: presenze, andamento dei voti e note dello staff.
+- Tornei sul sito: gironi con la classifica che si aggiorna da sola, calendario delle partite e fase finale fino alla coppa.
+
+![Pagina di un torneo con le classifiche dei gironi e il tabellone delle finali](/assets/images/changelog/2.6.0-torneo.jpg)
+
+- Agli eventi ci si iscrive con un tocco, finché ci sono posti.
+- Convocati per partite e tornei: l'allenatore sceglie chi gioca, copia l'elenco e fa l'appello il giorno stesso.
+- Badge: un album di figurine da completare giocando, partecipando e scrivendo. Quella che preferisci può comparire accanto al tuo nome nelle recensioni.
+
+![Album dei badge con le figurine ottenute e quelle ancora da conquistare](/assets/images/changelog/2.6.0-badge.jpg)
+
 
 ### Migliorato
 - La gestione della squadra ha pagine separate per rosa, allenamenti e staff, comode anche da telefono.
@@ -34,6 +44,12 @@ Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/c
 ### Solo per gli admin
 - Solo la dirigenza può aggiungere o togliere persone dallo staff di una squadra.
 - Nome, categoria e logo della squadra si cambiano da una pagina dedicata.
+- Nuovo ruolo Redattore: scrive solo notizie ed eventi e vede solo i propri. Quello che scrive va online dopo l'approvazione di un admin.
+- Pagina "Da approvare": leggi, pubblichi o chiedi una correzione con una nota. Quando ti fidi di un redattore attivi "Fidato" e pubblica da solo.
+
+![Pagina Da approvare con una notizia in attesa e l'elenco dei redattori](/assets/images/changelog/2.6.0-revisione.jpg)
+
+- Tornei: squadre, sorteggio dei gironi, calendario automatico, risultati e registro degli iscritti.
 
 ## [2.5.0] - 2026-12-25
 
