@@ -25,6 +25,7 @@ app.use("/prenotazione", router);
 beforeEach(() => {
   utente = reso = null;
   dao.getCampiAttivi.mockResolvedValue([{ id: 3, nome: "Campo a 5" }]);
+  dao.getCampiDelSito.mockResolvedValue({ campi: [{ id: 3, attivo: true }, { id: 4, attivo: false }], nascosti: ["Campo a 9"] });
   dao.oggiInItalia.mockReturnValue("2026-12-24");
 });
 
@@ -38,6 +39,11 @@ describe("pagina per prenotare un campo", () => {
   test("404 per un campo non attivo o inesistente", async () => {
     await request(app).get("/prenotazione/campo/99").expect(404);
     expect(reso.vista).toBe("error");
+  });
+
+  test("un campo visibile ma non prenotabile riporta all'elenco", async () => {
+    const res = await request(app).get("/prenotazione/campo/4").expect(302);
+    expect(res.headers.location).toBe("/prenotazione#campo-4");
   });
 
   test("alla pagina vanno solo telefono e ruolo, non tutto l'utente", async () => {

@@ -1081,6 +1081,7 @@ router.post(
     try {
       const campoData = req.body;
       const result = await campiDao.createCampo(campoData);
+      await campiDao.impostaVisibile(result.id, campoData.visibile == "1");
 
       // Se c'è un'immagine, salvala nella tabella IMMAGINI
       if (req.file) {
@@ -1216,6 +1217,7 @@ router.put(
       if (updated) {
         await campiDao.updateCampo(campoId, updateData);
       }
+      if (campoData.visibile !== undefined) await campiDao.impostaVisibile(campoId, campoData.visibile == "1");
 
       // Se c'è un'immagine, aggiorna o inserisci nella tabella IMMAGINI
       if (req.file) {

@@ -8,7 +8,7 @@ jest.mock("../src/features/recensioni/services/dao-recensioni", () => ({ getRece
 jest.mock("../src/features/squadre/services/dao-membri-societa", () => ({ getMembriSocieta: jest.fn() }));
 jest.mock("../src/features/squadre/services/dao-squadre", () => ({ getSquadre: jest.fn() }));
 jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({ getCampoById: jest.fn() }));
-jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({ getCampiAttivi: jest.fn().mockResolvedValue([]), getDisponibilitaCampo: jest.fn().mockResolvedValue([]) }));
+jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({ getCampiAttivi: jest.fn().mockResolvedValue([]), getCampiDelSito: jest.fn().mockResolvedValue({ campi: [], nascosti: [] }), getDisponibilitaCampo: jest.fn().mockResolvedValue([]) }));
 jest.mock("../src/features/campionati/services/dao-campionati", () => ({ getCampionati: jest.fn(), getClassificaByCampionatoId: jest.fn() }));
 jest.mock("../src/shared/services/email-service", () => ({ verifyTransporter: jest.fn(), sendTestViaResend: jest.fn(), sendEmail: jest.fn() }));
 jest.mock("../src/core/config/database", () => ({ all: jest.fn((sql, params, cb) => cb(null, [])) }));

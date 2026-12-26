@@ -1,13 +1,15 @@
 <%
-// Un campo è prenotabile se fra quelli attivi ce n'è uno con quel numero nel nome (es. "Calcio a 5"), come in mappa-campi.ejs
-const campoDa = (n) => campi.find((c) => new RegExp(`\\b${n}\\b`).test(c.nome || '')) || null;
+// Ogni campo si riconosce dal numero nel nome (es. "Calcio a 5"), come in mappa-campi.ejs. Quelli nascosti dall'admin non sono in elenco
+const conNumero = (n) => (nome) => new RegExp(`\\b${n}\\b`).test(nome || '');
+const campoDa = (n) => campi.find((c) => c.attivo !== false && conNumero(n)(c.nome)) || null;
+const visibile = (n) => campi.some((c) => conNumero(n)(c.nome)) || !(locals.nascosti || []).some(conNumero(n));
 const luoghi = [
   { id: 'c11', nome: 'Campo a 11', testo: 'Il campo grande, davanti alla tribuna.', campo: campoDa(11) },
   { id: 'c9', nome: 'Campo a 9', testo: 'Poco più piccolo, dietro la tribuna.', campo: campoDa(9) },
   { id: 'c5', nome: 'Campo a 5', testo: 'Al coperto, sotto il tendone: si gioca anche quando piove.', campo: campoDa(5) },
   { id: 'tribuna', nome: 'Bar e segreteria', testo: 'Sono nella tribuna del campo a 11.', link: ['/contatti', 'Contatta la segreteria'] },
   { id: 'spogliatoi', nome: 'Spogliatoi', testo: "Nell'edificio con il tetto rosso, accanto al tendone." },
-];
+].filter((l) => !('campo' in l) || visibile(l.id.slice(1)));
 %>
 <!DOCTYPE html>
 <html lang="it">

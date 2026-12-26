@@ -123,6 +123,18 @@
                                         </div>
                                     </div>
                                 </div>
+                                <% if (user.tipo_utente_id === 1) { const quanti = Number(locals.daApprovare) || 0; %>
+                                <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
+                                    <div class="card action-card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-check2-square display-4 text-success mb-3"></i>
+                                            <h5 class="card-title">Da approvare</h5>
+                                            <p class="card-text text-muted"><%= quanti === 1 ? '1 contenuto aspetta la tua approvazione' : quanti ? `${quanti} contenuti aspettano la tua approvazione` : 'Notizie ed eventi dei redattori: ora non ce ne sono' %></p>
+                                            <a href="/admin/revisioni" class="btn btn-success btn-modern w-100 text-white">Gestisci</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% } %>
                                 <!-- Seconda riga: 2 card -->
                                 <% if ([1, 2, 3].includes(user.tipo_utente_id)) { %>
                                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 mb-3">
@@ -255,6 +267,16 @@
                                             <h5 class="card-title">Changelog</h5>
                                             <p class="card-text text-muted">Scrivi le novità di ogni versione</p>
                                             <a href="/admin/changelog" class="btn btn-primary btn-modern w-100">Gestisci</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
+                                    <div class="card action-card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-award display-4 text-warning mb-3"></i>
+                                            <h5 class="card-title">Badge</h5>
+                                            <p class="card-text text-muted">Crea e modifica le figurine dell'album</p>
+                                            <a href="/admin/badge" class="btn btn-warning btn-modern w-100 text-white">Gestisci</a>
                                         </div>
                                     </div>
                                 </div>

@@ -4,6 +4,21 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.7.0] - 2026-12-26
+
+### Novità
+- I campi che non si prenotano online ora si vedono lo stesso nel sito, con l'invito a contattare la segreteria.
+
+### Corretto
+- Il titolo della pagina "Modifica campo" si legge anche con il tema chiaro.
+
+### Solo per gli admin
+- "Da approvare" è anche nel pannello, con il numero di contenuti in attesa.
+- Campi: "Visibile sul sito" e "Prenotabile online" sono due scelte separate.
+- Badge: dal pannello modifichi quelli che ci sono, ne crei di nuovi e scegli nome, icona, metallo e regola. Alcuni puoi assegnarli tu a mano.
+
+![Pagina per modificare un badge, con la scelta dell'icona e l'anteprima della figurina](/assets/images/changelog/2.7.0-badge.jpg)
+
 ## [2.6.0] - 2026-12-26
 
 ### Novità

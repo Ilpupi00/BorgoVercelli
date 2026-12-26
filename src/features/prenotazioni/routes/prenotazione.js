@@ -32,6 +32,12 @@ const isSelfOrCanManageCampi = (req, res, next) =>
     ? next()
     : canManageCampi(req, res, next);
 
+const NON_PRENOTABILE = { error: "Questo campo non si prenota online. Contatta la segreteria." };
+const campoPrenotabile = async (id) => {
+  const campo = await daoCampi.getCampoById(id).catch(() => null);
+  return Boolean(campo) && campo.attivo !== false && campo.visibile !== false;
+};
+
 // 1. Lista campi attivi
 router.get("/campi", async (req, res) => {
   try {
@@ -48,6 +54,8 @@ router.get("/campo/:id(\\d+)", async (req, res) => {
     const campi = await daoPrenotazione.getCampiAttivi();
     const campo = campi.find((c) => String(c.id) === req.params.id);
     if (!campo) {
+      const { campi: visibili } = await daoPrenotazione.getCampiDelSito();
+      if (visibili.some((c) => String(c.id) === req.params.id)) return res.redirect(`/prenotazione#campo-${req.params.id}`);
       return res.status(404).render("error", { message: "Questo campo non esiste o non si può prenotare", error: { status: 404 } });
     }
     const loggato = Boolean(req.isAuthenticated && req.isAuthenticated());
@@ -228,6 +236,8 @@ router.post("/prenotazioni", prenotazioneLimiter, isLoggedIn, validatePrenotazio
     console.error("[PRENOTAZIONE] Errore validazione data/ora:", validationErr);
     return res.status(400).json({ error: "Data o ora non valida" });
   }
+
+  if (!isAdmin && !(await campoPrenotabile(campo_id))) return res.status(409).json(NON_PRENOTABILE);
 
   // Validazione server-side: controlla duplicati e sovrapposizioni
   try {
@@ -724,6 +734,7 @@ router.put("/prenotazioni/:id", isLoggedIn, validatePrenotazioneUpdate, async (r
     if (!isAdmin && String(prenotazioneCorrente.utente_id) !== String(req.user.id)) {
       return res.status(403).json({ error: "Non puoi modificare questa prenotazione" });
     }
+    if (!isAdmin && !(await campoPrenotabile(campo_id))) return res.status(409).json(NON_PRENOTABILE);
     // Solo l'admin può assegnarla a un altro utente
     const utente_id = isAdmin && req.body.utente_id ? req.body.utente_id : prenotazioneCorrente.utente_id;
 

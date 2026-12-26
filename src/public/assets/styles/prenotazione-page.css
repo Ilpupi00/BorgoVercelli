@@ -23,6 +23,8 @@
 .pren-giorno a { display: grid; place-items: center; min-width: 66px; min-height: 40px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r); color: var(--ui-text); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
 .pren-giorno a:hover { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
 .pren-altri { font-size: 14px; color: var(--ui-muted); }
+.pren-chiuso { display: flex; gap: 12px; margin: 0; padding: 14px 16px; border-radius: var(--ui-r); background: var(--ui-surface-2); }
+.pren-chiuso i { color: var(--ui-primary); }
 .pren-vai { align-self: flex-start; margin-top: auto; }
 
 /* ---------- Pagina per prenotare ---------- */

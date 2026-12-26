@@ -40,15 +40,6 @@
     --mc-text-muted: #495057;
 }
 
-/* L'header admin ha sempre sfondo blu scuro — tutti i testi SEMPRE bianchi */
-.admin-page-header,
-.admin-page-header h1,
-.admin-page-header p,
-.admin-page-header .admin-page-subtitle,
-.admin-page-header span {
-    color: #ffffff !important;
-}
-
 /* Label degli switch/checkbox in light mode: sempre scure */
 :root:not([data-theme="dark"]) .form-check-label {
     color: #111827 !important;

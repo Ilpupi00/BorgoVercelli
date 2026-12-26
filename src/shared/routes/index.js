@@ -290,13 +290,13 @@ router.get("/societa", async (req, res) => {
 router.get("/prenotazione", async (req, res) => {
   try {
     const daoPrenotazione = require("../../features/prenotazioni/services/dao-prenotazione");
-    const campi = (await daoPrenotazione.getCampiAttivi()) || [];
+    const { campi, nascosti } = await daoPrenotazione.getCampiDelSito();
     await Promise.all(
-      campi.map(async (campo) => {
+      campi.filter((campo) => campo.attivo).map(async (campo) => {
         campo.primiLiberi = await daoPrenotazione.getPrimiLiberi(campo.id).catch(() => []);
       })
     );
-    res.render("prenotazione", { campi, isLoggedIn: req.isAuthenticated() });
+    res.render("prenotazione", { campi, nascosti, isLoggedIn: req.isAuthenticated() });
   } catch (error) {
     console.error("Errore nel caricamento della prenotazione:", error);
     res.status(500).send("Internal Server Error");
@@ -307,8 +307,7 @@ router.get("/prenotazione", async (req, res) => {
 router.get("/centro-sportivo", async (req, res) => {
   try {
     const daoPrenotazione = require("../../features/prenotazioni/services/dao-prenotazione");
-    const campi = (await daoPrenotazione.getCampiAttivi()) || [];
-    res.render("centro-sportivo", { campi });
+    res.render("centro-sportivo", await daoPrenotazione.getCampiDelSito());
   } catch (error) {
     console.error("Errore nel caricamento della mappa del centro:", error);
     res.status(500).render("error", { message: "Non riusciamo ad aprire la mappa. Riprova tra poco.", error: { status: 500 } });

@@ -186,7 +186,10 @@ router.get("/admin/campi/nuovo", isLoggedIn, canManageCampi, pagina(async () => 
     ] },
     { titolo: "Servizi", campi: [
       { etichetta: "Cosa offre", tipo: "spunte", voci: [["illuminazione", "Illuminazione"], ["coperto", "Coperto"], ["spogliatoi", "Spogliatoi"], ["docce", "Docce"]].map(([nome, testo]) => ({ nome, testo })) },
-      { nome: "attivo", etichetta: "Prenotabile dal sito", tipo: "interruttore", valore: true },
+    ] },
+    { titolo: "Sul sito", nota: "Un campo visibile ma non prenotabile compare con l'invito a contattare la segreteria.", campi: [
+      { nome: "visibile", etichetta: "Visibile sul sito", tipo: "interruttore", valore: true },
+      { nome: "attivo", etichetta: "Prenotabile online", tipo: "interruttore", valore: true, aiuto: "Se il campo è nascosto non si può prenotare." },
     ] },
     { titolo: "Foto", campi: [{ nome: "immagine", etichetta: "Scegli una foto", tipo: "foto" }] },
   ],

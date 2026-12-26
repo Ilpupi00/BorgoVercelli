@@ -90,36 +90,36 @@ const normalizeDate = (dateStr) => {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
 };
 
-exports.getCampiAttivi = async () => {
-  return new Promise((resolve, reject) => {
-    db.all("SELECT * FROM CAMPI WHERE attivo = true", [], async (err, rows) => {
-      if (err) return reject(err);
-      // Per ogni campo, recupera le immagini associate
-      const campi = await Promise.all(
-        rows.map(async (row) => {
-          const campo = makeCampo(row);
-          // Query immagini associate al campo
-          return new Promise((resImg, rejImg) => {
-            db.all(
-              "SELECT * FROM IMMAGINI WHERE entita_id = ? AND tipo = ?",
-              [row.id, "Campo"],
-              (errImg, imgRows) => {
-                if (errImg) {
-                  campo.immagini = [];
-                  return resImg(campo); // Se errore, restituisci solo il campo
-                }
-                campo.immagini = Array.isArray(imgRows)
-                  ? imgRows.map(makeImmagini)
-                  : [];
-                resImg(campo);
-              },
-            );
-          });
-        }),
-      );
-      resolve(campi);
-    });
+// Letta così la colonna "visibile" può anche non esserci ancora (vedi dao-campi)
+const VISIBILE = "COALESCE((to_jsonb(C)->>'visibile')::boolean, C.attivo, FALSE)";
+
+const leggiCampi = (dove) => new Promise((resolve, reject) => {
+  db.all(`SELECT C.*, ${VISIBILE} AS si_vede FROM CAMPI C ${dove} ORDER BY C.id`, [], async (err, rows) => {
+    if (err) return reject(err);
+    // Per ogni campo, recupera le immagini associate
+    resolve(await Promise.all(rows.map((row) => {
+      const campo = makeCampo(row);
+      campo.visibile = row.si_vede;
+      return new Promise((resImg) => {
+        db.all("SELECT * FROM IMMAGINI WHERE entita_id = ? AND tipo = ?", [row.id, "Campo"], (errImg, imgRows) => {
+          campo.immagini = !errImg && Array.isArray(imgRows) ? imgRows.map(makeImmagini) : [];
+          resImg(campo); // Se le immagini non si leggono, resta il campo senza foto
+        });
+      });
+    })));
   });
+});
+
+/** Campi che si possono prenotare dal sito: visibili e attivi */
+exports.getCampiAttivi = () => leggiCampi(`WHERE C.attivo = TRUE AND ${VISIBILE}`);
+
+/** Per le pagine del sito: i campi da mostrare (prima i prenotabili) e i nomi di quelli nascosti apposta */
+exports.getCampiDelSito = async () => {
+  const tutti = await leggiCampi("");
+  return {
+    campi: tutti.filter((c) => c.visibile).sort((a, b) => Number(Boolean(b.attivo)) - Number(Boolean(a.attivo))),
+    nascosti: tutti.filter((c) => !c.visibile).map((c) => c.nome || ""),
+  };
 };
 
 /**

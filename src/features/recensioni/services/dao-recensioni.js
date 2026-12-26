@@ -9,6 +9,7 @@
 
 const sqlite = require("../../../core/config/database");
 const { vetrina } = require("../../../shared/utils/badge");
+const { carica: caricaBadge } = require("../../badge/services/dao-badge");
 
 /**
  * Recupera le recensioni visibili più recenti
@@ -45,7 +46,7 @@ exports.getRecensioni = async () => {
       if (err) {
         return reject({ error: "Error retrieving reviews: " + err.message });
       }
-      resolve((reviews || []).map((r) => ({ ...r, badge: vetrina(r.badge) })));
+      caricaBadge().then(() => resolve((reviews || []).map((r) => ({ ...r, badge: vetrina(r.badge) }))));
     });
   });
 };
