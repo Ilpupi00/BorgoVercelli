@@ -6,6 +6,7 @@
  */
 const { body, param, query, validationResult } = require("express-validator");
 const { CATEGORIE } = require("../../shared/utils/categorie-squadra");
+const calendario = require("../../shared/utils/calendario-allenamenti");
 
 // ============================================================
 // Helper: middleware che controlla gli errori di validazione
@@ -537,6 +538,111 @@ const validateSquadraAlias = [
   handleValidation,
 ];
 
+/** Area allenatori: appello, giorni di allenamento, note */
+const ORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const oraDopo = (fine, inizio) => {
+  if (fine <= inizio) throw new Error("L'ora di fine deve venire dopo quella di inizio.");
+  return true;
+};
+const testoBreve = (campo, massimo, etichetta) =>
+  body(campo).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: massimo }).withMessage(`${etichetta}: al massimo ${massimo} caratteri.`);
+const validateAppello = [
+  body("data").isString().bail().custom((v) => calendario.dataValida(v) && v >= "2000-01-01" && v <= calendario.sommaGiorni(calendario.oggi(), 366)).withMessage("Scegli una data valida."),
+  body("ora_inizio").isString().bail().matches(ORA).withMessage("Scegli l'ora di inizio."),
+  body("ora_fine").optional({ values: "falsy" }).isString().bail().matches(ORA).withMessage("L'ora di fine non è valida.").bail().custom((v, { req }) => oraDopo(v, req.body.ora_inizio)),
+  body("tipo").isIn(Object.keys(calendario.TIPI)).withMessage("Scegli allenamento, partita o evento."),
+  body("evento_id").optional({ values: "falsy" }).isInt({ min: 1, max: 2147483647 }).withMessage("Evento non valido.").toInt(),
+  body("annullata").optional().isBoolean({ strict: true }).withMessage("Valore non valido."),
+  testoBreve("titolo", 120, "Titolo"),
+  testoBreve("luogo", 120, "Luogo"),
+  testoBreve("note", 2000, "Appunti"),
+  body("presenze").optional().isArray({ max: 100 }).withMessage("Elenco delle presenze non valido."),
+  body("presenze.*.id").isInt({ min: 1, max: 2147483647 }).withMessage("Giocatore non valido.").toInt(),
+  body("presenze.*.stato").isIn(Object.keys(calendario.STATI)).withMessage("Presenza non valida."),
+  body("presenze.*.voto").optional({ values: "null" }).custom((v) => typeof v === "number" && v >= 1 && v <= 10 && Number.isInteger(v * 2)).withMessage("Il voto va da 1 a 10, anche con il mezzo."),
+  body("presenze.*.nota").optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 300 }).withMessage("Nota: al massimo 300 caratteri."),
+  body("presenze").custom((v) => !Array.isArray(v) || new Set(v.map((p) => p && p.id)).size === v.length).withMessage("Un giocatore compare due volte."),
+  handleValidation,
+];
+const ID = { min: 1, max: 2147483647 };
+const validateConvocati = [
+  body("giocatori").isArray({ max: 100 }).withMessage("Elenco dei convocati non valido."),
+  body("giocatori.*").isInt(ID).withMessage("Giocatore non valido.").toInt(),
+  handleValidation,
+];
+
+/* ---------- Tornei e iscritti ---------- */
+const nomiDiversi = (v) => !Array.isArray(v) || new Set(v.map((s) => String(s && s.nome).trim().toLowerCase())).size === v.length;
+const validateSquadreTorneo = [
+  body("finaliste").isIn([0, 2, 4, 8, 16]).withMessage("Scegli quante squadre passano alla fase finale.").toInt(),
+  body("terzo_posto").isBoolean({ strict: true }).withMessage("Valore non valido."),
+  body("squadre").isArray({ min: 2, max: 32 }).withMessage("Servono da 2 a 32 squadre."),
+  body("squadre.*.id").optional({ values: "falsy" }).isInt(ID).withMessage("Squadra non valida.").toInt(),
+  body("squadre.*.nome").isString().bail().trim().isLength({ min: 1, max: 80 }).withMessage("Scrivi il nome di ogni squadra, al massimo 80 caratteri."),
+  body("squadre.*.girone").isString().bail().matches(/^[A-H]$/).withMessage("Scegli il girone di ogni squadra."),
+  body("squadre.*.squadra_id").optional({ values: "falsy" }).isInt(ID).withMessage("Squadra non valida.").toInt(),
+  body("squadre").custom(nomiDiversi).withMessage("Due squadre hanno lo stesso nome."),
+  body("squadre").custom((v) => {
+    const quante = (girone) => v.filter((s) => s && s.girone === girone).length;
+    if (Array.isArray(v) && v.some((s) => s && quante(s.girone) < 2)) throw new Error("In ogni girone servono almeno 2 squadre.");
+    return true;
+  }),
+  body("finaliste").custom((n, { req }) => {
+    const squadre = Array.isArray(req.body.squadre) ? req.body.squadre : [];
+    const gironi = new Set(squadre.map((s) => s && s.girone));
+    const dirette = Math.floor(n / gironi.size);
+    const corte = [...gironi].filter((g) => squadre.filter((s) => s.girone === g).length < dirette + (n % gironi.size ? 1 : 0));
+    if (n && corte.length) throw new Error(`Il girone ${corte[0]} ha troppo poche squadre per una fase finale a ${n}.`);
+    return true;
+  }),
+  handleValidation,
+];
+const validateCalendarioTorneo = [
+  body("dal").isString().bail().custom(calendario.dataValida).withMessage("Scegli il primo giorno."),
+  body(["dalle", "alle"]).isString().bail().matches(ORA).withMessage("Scegli l'orario di inizio e di fine."),
+  body("alle").custom((v, { req }) => oraDopo(v, String(req.body.dalle))),
+  body("durata").isInt({ min: 5, max: 240 }).withMessage("Minuti per partita: da 5 a 240.").toInt(),
+  body("campi").isArray({ min: 1, max: 12 }).withMessage("Scrivi almeno un campo, al massimo 12."),
+  body("campi.*").isString().bail().trim().isLength({ min: 1, max: 80 }).withMessage("Nome del campo: al massimo 80 caratteri."),
+  body("campi").custom((v) => !Array.isArray(v) || new Set(v).size === v.length).withMessage("Due campi hanno lo stesso nome."),
+  handleValidation,
+];
+const gol = (campo) => body(campo).optional({ values: "null" }).custom((v) => Number.isInteger(v) && v >= 0 && v <= 99).withMessage("I gol vanno da 0 a 99.");
+const insieme = (a, b, testo) => body(a).custom((v, { req }) => (v ?? null) === null === ((req.body[b] ?? null) === null)).withMessage(testo);
+const validatePartitaTorneo = [
+  body("data").optional({ values: "falsy" }).isString().bail().custom(calendario.dataValida).withMessage("Data non valida."),
+  body("ora").optional({ values: "falsy" }).isString().bail().matches(ORA).withMessage("Ora non valida."),
+  testoBreve("campo", 80, "Campo"),
+  ...["gol_casa", "gol_ospite", "rigori_casa", "rigori_ospite"].map(gol),
+  insieme("gol_casa", "gol_ospite", "Scrivi i gol di tutte e due le squadre."),
+  insieme("rigori_casa", "rigori_ospite", "Scrivi i rigori di tutte e due le squadre."),
+  body("rigori_casa").custom((v, { req }) => (v ?? null) === null || ((req.body.gol_casa ?? null) !== null && req.body.gol_casa === req.body.gol_ospite && v !== req.body.rigori_ospite)).withMessage("I rigori servono solo se la partita finisce pari, e non possono finire pari."),
+  body(["casa_id", "ospite_id"]).optional({ values: "falsy" }).isInt(ID).withMessage("Squadra non valida.").toInt(),
+  body("casa_id").custom((v, { req }) => !v || Number(v) !== Number(req.body.ospite_id)).withMessage("Una squadra non può giocare contro se stessa."),
+  handleValidation,
+];
+const validateRegistro = [
+  body("iscritti").isArray({ max: 5000 }).withMessage("Elenco non valido."),
+  body("iscritti.*.id").isInt(ID).withMessage("Iscritto non valido.").toInt(),
+  body("iscritti.*.stato").isIn(["iscritto", "presente", "assente"]).withMessage("Valore non valido."),
+  handleValidation,
+];
+
+const validateOrari = [
+  body("orari").isArray({ max: 14 }).withMessage("Elenco dei giorni non valido."),
+  body("orari.*.giorno").isInt({ min: 1, max: 7 }).withMessage("Giorno non valido.").toInt(),
+  body("orari.*.ora_inizio").isString().bail().matches(ORA).withMessage("Scegli l'ora di inizio di ogni giorno."),
+  body("orari.*.ora_fine").isString().bail().matches(ORA).withMessage("Scegli l'ora di fine di ogni giorno."),
+  body("orari.*.luogo").optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 120 }).withMessage("Luogo: al massimo 120 caratteri."),
+  body("orari").custom((v) => !Array.isArray(v) || v.every((o) => o && oraDopo(o.ora_fine, o.ora_inizio))),
+  body("orari").custom((v) => !Array.isArray(v) || new Set(v.map((o) => o && `${o.giorno} ${o.ora_inizio}`)).size === v.length).withMessage("Due allenamenti hanno lo stesso giorno e la stessa ora."),
+  handleValidation,
+];
+const validateNotaGiocatore = [
+  body("testo").isString().bail().trim().isLength({ min: 1, max: 2000 }).withMessage("Scrivi una nota, al massimo 2000 caratteri."),
+  handleValidation,
+];
+
 /** POST /squadre/:id/dirigenti */
 const validateAddDirigente = [
   body("userId")
@@ -792,6 +898,27 @@ const validateSendEmail = [
 ];
 
 // ============================================================
+// REVISIONI, REDATTORI E BADGE
+// ============================================================
+
+const versione = body("versione").isInt({ min: 1, max: 2147483647 }).withMessage("Ricarica la pagina e riprova").toInt();
+/** POST /admin/revisioni/:entita/:id/approva */
+const validateApprova = [versione, handleValidation];
+/** POST /admin/revisioni/:entita/:id/rimanda */
+const validateRimanda = [
+  versione,
+  body("nota").isString().bail().trim().isLength({ min: 3, max: 1000 }).withMessage("Scrivi cosa va corretto (al massimo 1000 caratteri)"),
+  handleValidation,
+];
+/** PUT /admin/redattori/:id/fidato */
+const validateFidato = [body("fidato").isBoolean({ strict: true }).withMessage("Valore non valido"), handleValidation];
+/** PUT /badge/vetrina: null toglie il badge dal nome */
+const validateVetrina = [
+  body("badge").custom((v) => v === null || (typeof v === "string" && /^[a-z]+-[1-9]$/.test(v))).withMessage("Badge non valido"),
+  handleValidation,
+];
+
+// ============================================================
 // ESPORTAZIONE
 // ============================================================
 
@@ -825,6 +952,14 @@ module.exports = {
   validateAddDirigente,
   validateUpdateDirigente,
   validateGiocatore,
+  validateAppello,
+  validateConvocati,
+  validateSquadreTorneo,
+  validateCalendarioTorneo,
+  validatePartitaTorneo,
+  validateRegistro,
+  validateOrari,
+  validateNotaGiocatore,
   // Eventi
   validateEvento,
   // Admin
@@ -835,6 +970,11 @@ module.exports = {
   validateAddOrario,
   validateCampoModifica,
   validateCampionato,
+  // Revisioni, redattori, badge
+  validateApprova,
+  validateRimanda,
+  validateFidato,
+  validateVetrina,
   // Email
   validateSendEmail,
 };

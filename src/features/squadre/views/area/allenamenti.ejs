@@ -1,0 +1,14 @@
+<%- include('_testa', { scheda: '/allenamenti' }) %>
+<div class="as-barra"><div><h2>Giorni di allenamento</h2><p>Scegli quando ci si allena di solito. Il sito prepara l'appello di ogni giorno; partite, recuperi e giorni annullati li gestisci a parte.</p></div></div>
+<form class="as-orari" data-modulo="orari" data-azione="<%= radice %>/allenamenti" data-metodo="PUT" novalidate>
+    <% cal.GIORNI.forEach((nome, i) => { %>
+    <fieldset data-giorno="<%= i + 1 %>">
+        <legend><%= nome %></legend>
+        <div class="as-turni"><% orari.filter((o) => o.giorno === i + 1).forEach((o) => { %><%- include('_turno', { o, nome }) %><% }) %></div>
+        <button type="button" class="btn btn-outline-secondary" data-aggiungi aria-label="Aggiungi un allenamento il <%= nome.toLowerCase() %>"><i class="bi bi-plus-lg" aria-hidden="true"></i>Aggiungi</button>
+    </fieldset>
+    <% }) %>
+    <template><%- include('_turno', { o: { ora_inizio: '18:00', ora_fine: '19:30', luogo: '' }, nome: '' }) %></template>
+    <div class="as-salva"><p class="as-errore" role="alert" hidden></p><button type="submit" class="btn btn-lg btn-primary">Salva i giorni</button></div>
+</form>
+<%- include('_coda') %>

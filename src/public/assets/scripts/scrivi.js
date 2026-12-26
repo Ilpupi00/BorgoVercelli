@@ -14,6 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let id = form.dataset.id || null;
   let pubblicata = form.dataset.pubblicata === "true";
+  const approva = form.dataset.approva === "true"; // redattore non ancora fidato: decide un admin
+  let attesa = form.dataset.attesa === "true";
   let modificato = false;
   let salvataggio = false;
   let copertina = null; // undefined = da togliere, Blob = da caricare, null = invariata
@@ -337,7 +339,8 @@ document.addEventListener("DOMContentLoaded", () => {
       history.replaceState(null, "", evento ? `/evento/crea-evento/${id}` : `/notizie/edit/${id}`);
       Object.assign($(".scr-anteprima"), { href: `/${tipo}/${id}`, hidden: false });
     }
-    pubblicata = pubblica;
+    pubblicata = pubblica && !approva;
+    attesa = pubblica && approva;
   }
 
   async function salvaFile() {
@@ -362,9 +365,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const tasti = [...form.querySelectorAll("[data-salva]")];
   function aggiornaBarra() {
-    $("[data-stato]").textContent = pubblicata ? (evento ? "Pubblicato" : "Pubblicata") : "Bozza";
-    $('[data-salva="bozza"]').textContent = pubblicata ? "Riporta in bozza" : "Salva bozza";
-    $('[data-salva="pubblica"]').textContent = pubblicata ? "Aggiorna" : "Pubblica";
+    $("[data-stato]").textContent = pubblicata ? (evento ? "Pubblicato" : "Pubblicata") : attesa ? "In revisione" : "Bozza";
+    $('[data-salva="bozza"]').textContent = pubblicata || attesa ? "Riporta in bozza" : "Salva bozza";
+    $('[data-salva="pubblica"]').textContent = approva ? "Manda in revisione" : pubblicata ? "Aggiorna" : "Pubblica";
   }
 
   async function salva(pubblica) {
@@ -377,10 +380,11 @@ document.addEventListener("DOMContentLoaded", () => {
     salvato("Salvo…");
     try {
       const file = copertina !== null || documenti.some((d) => d.file || d.via);
-      const era = pubblicata;
-      await salvaTesto(pubblica && (era || !file));
+      // Ciò che è già online resta online mentre arrivano i file; una revisione invece parte solo completa
+      const subito = pubblica && ((pubblicata && !approva) || !file);
+      await salvaTesto(subito);
       if (file) await salvaFile();
-      if (pubblica && !pubblicata) await salvaTesto(true);
+      if (pubblica && !subito) await salvaTesto(true);
       dimentica();
       modificato = false;
       if (pubblica) return void (location.href = `/${tipo}/${id}`);
@@ -400,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Invio in un campo non deve pubblicare
   $(".scr-lato").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input:not([type=file])")) e.preventDefault(); });
   addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); salva(pubblicata); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); salva(pubblicata || attesa); }
   });
   addEventListener("beforeunload", (e) => { if (modificato || salvataggio) e.preventDefault(); });
 });

@@ -48,3 +48,5 @@
   .gc-azioni { gap: 2px; }
   .gc-azioni .btn { flex: 1; padding-inline: 10px; margin-right: 4px; }
 }
+
+.gc-testo .gc-nota { display: block; padding: 8px 12px; border-radius: var(--ui-r-sm); background: var(--ui-warning-soft); color: var(--ui-text); overflow-wrap: anywhere; }

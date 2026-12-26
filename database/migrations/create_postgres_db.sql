@@ -19,6 +19,16 @@ DROP TABLE IF EXISTS UTENTI_PREFERENZE CASCADE;
 DROP TABLE IF EXISTS UTENTI_RESET_TOKEN CASCADE;
 DROP TABLE IF EXISTS UTENTI_SOSPENSIONI CASCADE;
 DROP TABLE IF EXISTS ORARI_CAMPI CASCADE;
+DROP TABLE IF EXISTS BADGE_UTENTI CASCADE;
+DROP TABLE IF EXISTS REVISIONI CASCADE;
+DROP TABLE IF EXISTS TORNEO_PARTITE CASCADE;
+DROP TABLE IF EXISTS TORNEO_SQUADRE CASCADE;
+DROP TABLE IF EXISTS TORNEI CASCADE;
+DROP TABLE IF EXISTS CONVOCATI CASCADE;
+DROP TABLE IF EXISTS NOTE_GIOCATORI CASCADE;
+DROP TABLE IF EXISTS PRESENZE CASCADE;
+DROP TABLE IF EXISTS SEDUTE CASCADE;
+DROP TABLE IF EXISTS ORARI_ALLENAMENTO CASCADE;
 DROP TABLE IF EXISTS DIRIGENTI_SQUADRE CASCADE;
 DROP TABLE IF EXISTS RECENSIONI CASCADE;
 DROP TABLE IF EXISTS PARTECIPAZIONI_EVENTI CASCADE;
@@ -608,3 +618,141 @@ DROP TRIGGER IF EXISTS trg_tema_preferenza_update ON tema_preferenza_utente;
 CREATE TRIGGER trg_tema_preferenza_update
     BEFORE UPDATE ON tema_preferenza_utente
     FOR EACH ROW EXECUTE FUNCTION update_data_aggiornamento_tema();
+
+-- ===================== AREA ALLENATORI =====================
+-- Area allenatori: giorni di allenamento tipici, foglio presenze con voti, note sui giocatori.
+CREATE TABLE IF NOT EXISTS ORARI_ALLENAMENTO (
+    id SERIAL PRIMARY KEY,
+    squadra_id INTEGER NOT NULL REFERENCES SQUADRE(id) ON DELETE CASCADE,
+    giorno SMALLINT NOT NULL CHECK (giorno BETWEEN 1 AND 7), -- 1 = lunedì
+    ora_inizio TIME NOT NULL,
+    ora_fine TIME NOT NULL,
+    luogo VARCHAR(120),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (ora_fine > ora_inizio),
+    UNIQUE (squadra_id, giorno, ora_inizio)
+);
+
+-- Un allenamento o una partita di cui si è fatto l'appello (o che è stato annullato)
+CREATE TABLE IF NOT EXISTS SEDUTE (
+    id SERIAL PRIMARY KEY,
+    squadra_id INTEGER NOT NULL REFERENCES SQUADRE(id) ON DELETE CASCADE,
+    data DATE NOT NULL,
+    ora_inizio TIME NOT NULL,
+    ora_fine TIME,
+    tipo VARCHAR(20) NOT NULL DEFAULT 'allenamento' CHECK (tipo IN ('allenamento', 'partita')),
+    titolo VARCHAR(120),
+    luogo VARCHAR(120),
+    note TEXT,
+    annullata BOOLEAN NOT NULL DEFAULT FALSE,
+    creata_da INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (squadra_id, data, ora_inizio)
+);
+
+CREATE TABLE IF NOT EXISTS PRESENZE (
+    seduta_id INTEGER NOT NULL REFERENCES SEDUTE(id) ON DELETE CASCADE,
+    giocatore_id INTEGER NOT NULL REFERENCES GIOCATORI(id) ON DELETE CASCADE,
+    stato VARCHAR(12) NOT NULL CHECK (stato IN ('presente', 'ritardo', 'assente', 'giustificato')),
+    voto NUMERIC(3,1) CHECK (voto BETWEEN 1 AND 10),
+    nota VARCHAR(300),
+    PRIMARY KEY (seduta_id, giocatore_id)
+);
+CREATE INDEX IF NOT EXISTS idx_presenze_giocatore ON PRESENZE(giocatore_id);
+
+CREATE TABLE IF NOT EXISTS NOTE_GIOCATORI (
+    id SERIAL PRIMARY KEY,
+    giocatore_id INTEGER NOT NULL REFERENCES GIOCATORI(id) ON DELETE CASCADE,
+    autore_id INTEGER REFERENCES UTENTI(id) ON DELETE SET NULL,
+    testo VARCHAR(2000) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_note_giocatori ON NOTE_GIOCATORI(giocatore_id, created_at);
+
+-- ===================== EVENTI: CONVOCATI, ISCRITTI, TORNEI =====================
+-- Presenze agli eventi (convocati, iscritti) e tornei con gironi, partite e fase finale.
+-- Richiede add_area_allenatori.sql. Si può rieseguire.
+ALTER TABLE SEDUTE DROP CONSTRAINT IF EXISTS sedute_tipo_check;
+ALTER TABLE SEDUTE ADD CONSTRAINT sedute_tipo_check CHECK (tipo IN ('allenamento', 'partita', 'evento'));
+ALTER TABLE SEDUTE ADD COLUMN IF NOT EXISTS evento_id INTEGER REFERENCES EVENTI(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sedute_evento ON SEDUTE(squadra_id, evento_id) WHERE evento_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS CONVOCATI (
+    seduta_id INTEGER NOT NULL REFERENCES SEDUTE(id) ON DELETE CASCADE,
+    giocatore_id INTEGER NOT NULL REFERENCES GIOCATORI(id) ON DELETE CASCADE,
+    PRIMARY KEY (seduta_id, giocatore_id)
+);
+CREATE INDEX IF NOT EXISTS idx_convocati_giocatore ON CONVOCATI(giocatore_id);
+
+-- Eliminando un evento se ne vanno anche le iscrizioni (prima l'eliminazione falliva)
+ALTER TABLE PARTECIPAZIONI_EVENTI DROP CONSTRAINT IF EXISTS partecipazioni_eventi_evento_id_fkey;
+ALTER TABLE PARTECIPAZIONI_EVENTI ADD CONSTRAINT partecipazioni_eventi_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES EVENTI(id) ON DELETE CASCADE;
+
+CREATE TABLE IF NOT EXISTS TORNEI (
+    evento_id INTEGER PRIMARY KEY REFERENCES EVENTI(id) ON DELETE CASCADE,
+    finaliste SMALLINT NOT NULL DEFAULT 0 CHECK (finaliste IN (0, 2, 4, 8, 16)), -- squadre che passano i gironi
+    terzo_posto BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS TORNEO_SQUADRE (
+    id SERIAL PRIMARY KEY,
+    evento_id INTEGER NOT NULL REFERENCES TORNEI(evento_id) ON DELETE CASCADE,
+    nome VARCHAR(80) NOT NULL,
+    girone CHAR(1) NOT NULL CHECK (girone BETWEEN 'A' AND 'H'),
+    squadra_id INTEGER REFERENCES SQUADRE(id) ON DELETE SET NULL -- solo per le squadre della società
+);
+CREATE INDEX IF NOT EXISTS idx_torneo_squadre ON TORNEO_SQUADRE(evento_id);
+CREATE INDEX IF NOT EXISTS idx_torneo_squadre_nostre ON TORNEO_SQUADRE(squadra_id);
+
+-- Nella fase finale casa_id/ospite_id sono vuoti: la squadra si ricava da da_casa/da_ospite
+-- (1A = prima del girone A, M1 = migliore tra le escluse, V:quarti:1 = vincente, P:semifinale:1 = perdente)
+CREATE TABLE IF NOT EXISTS TORNEO_PARTITE (
+    id SERIAL PRIMARY KEY,
+    evento_id INTEGER NOT NULL REFERENCES TORNEI(evento_id) ON DELETE CASCADE,
+    fase VARCHAR(12) NOT NULL CHECK (fase IN ('girone', 'ottavi', 'quarti', 'semifinale', 'terzo', 'finale')),
+    numero SMALLINT NOT NULL,
+    casa_id INTEGER REFERENCES TORNEO_SQUADRE(id) ON DELETE SET NULL,
+    ospite_id INTEGER REFERENCES TORNEO_SQUADRE(id) ON DELETE SET NULL,
+    da_casa VARCHAR(20),
+    da_ospite VARCHAR(20),
+    data DATE,
+    ora TIME,
+    campo VARCHAR(80),
+    gol_casa SMALLINT CHECK (gol_casa BETWEEN 0 AND 99),
+    gol_ospite SMALLINT CHECK (gol_ospite BETWEEN 0 AND 99),
+    rigori_casa SMALLINT CHECK (rigori_casa BETWEEN 0 AND 99),
+    rigori_ospite SMALLINT CHECK (rigori_ospite BETWEEN 0 AND 99),
+    CHECK ((gol_casa IS NULL) = (gol_ospite IS NULL)),
+    CHECK ((rigori_casa IS NULL) = (rigori_ospite IS NULL)),
+    UNIQUE (evento_id, fase, numero)
+);
+
+-- ===================== REDATTORI E BADGE =====================
+-- Ruolo Redattore con revisione dei contenuti, e badge degli utenti.
+-- Si può rieseguire.
+INSERT INTO TIPI_UTENTE (id, nome, descrizione) VALUES
+  (7, 'Redattore', 'Scrive solo notizie ed eventi. Finché non è fidato, li approva un admin.')
+ON CONFLICT (id) DO UPDATE SET nome = EXCLUDED.nome, descrizione = EXCLUDED.descrizione;
+
+ALTER TABLE UTENTI ADD COLUMN IF NOT EXISTS fidato BOOLEAN NOT NULL DEFAULT FALSE; -- redattore che pubblica da solo
+ALTER TABLE UTENTI ADD COLUMN IF NOT EXISTS badge_vetrina VARCHAR(30);            -- badge mostrato accanto al nome
+
+-- Una riga solo mentre il contenuto aspetta un admin o va corretto: approvato o pubblicato, sparisce
+CREATE TABLE IF NOT EXISTS REVISIONI (
+    entita VARCHAR(10) NOT NULL CHECK (entita IN ('notizia', 'evento')),
+    entita_id INTEGER NOT NULL,
+    stato VARCHAR(12) NOT NULL CHECK (stato IN ('attesa', 'correggere')),
+    nota VARCHAR(1000),
+    versione INTEGER NOT NULL DEFAULT 1, -- cresce a ogni modifica: si approva solo ciò che si è letto
+    inviata_il TIMESTAMP NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (entita, entita_id)
+);
+
+CREATE TABLE IF NOT EXISTS BADGE_UTENTI (
+    utente_id INTEGER NOT NULL REFERENCES UTENTI(id) ON DELETE CASCADE,
+    badge VARCHAR(30) NOT NULL,
+    ottenuto_il TIMESTAMP NOT NULL DEFAULT NOW(),
+    visto BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (utente_id, badge)
+);

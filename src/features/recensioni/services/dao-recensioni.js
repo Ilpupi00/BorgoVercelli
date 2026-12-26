@@ -8,6 +8,7 @@
 "use strict";
 
 const sqlite = require("../../../core/config/database");
+const { vetrina } = require("../../../shared/utils/badge");
 
 /**
  * Recupera le recensioni visibili più recenti
@@ -24,6 +25,7 @@ exports.getRecensioni = async () => {
     RECENSIONI.visibile,
     UTENTI.nome AS nome_utente,
     UTENTI.cognome AS cognome_utente,
+    to_jsonb(UTENTI)->>'badge_vetrina' AS badge, -- letta così non dà errore se la colonna non c'è ancora
     IMMAGINI.url AS immagine_utente
     FROM
         RECENSIONI
@@ -43,7 +45,7 @@ exports.getRecensioni = async () => {
       if (err) {
         return reject({ error: "Error retrieving reviews: " + err.message });
       }
-      resolve(reviews);
+      resolve((reviews || []).map((r) => ({ ...r, badge: vetrina(r.badge) })));
     });
   });
 };

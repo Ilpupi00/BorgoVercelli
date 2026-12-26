@@ -3,7 +3,7 @@ const request = require("supertest");
 
 // Mock database FIRST!
 jest.mock("../src/core/config/database", () => ({
-  query: jest.fn(),
+  query: jest.fn(() => Promise.resolve({ rows: [], rowCount: 0 })),
   get: jest.fn(),
   all: jest.fn(),
   run: jest.fn()

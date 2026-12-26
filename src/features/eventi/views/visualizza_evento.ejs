@@ -19,13 +19,14 @@
     <meta property="og:url" content="/evento/<%= evento.id %>">
     <meta property="og:type" content="article">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/articolo.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/articolo.css?v=5">
     <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
+    <% if (torneo) { %><link rel="stylesheet" href="/assets/styles/torneo.css?v=1"><% } %>
 </head>
 <body>
     <%- include('partials/navbar') %>
 
-    <main class="ui-wrap art art-evento">
+    <main class="ui-wrap art art-evento<%= torneo ? ' has-torneo' : '' %>">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -33,7 +34,8 @@
                 <li class="breadcrumb-item active" aria-current="page"><%= evento.titolo %></li>
             </ol>
         </nav>
-        <% if (!evento.pubblicato) { %><p class="art-bozza"><span><b>Bozza.</b> La vedi solo tu e lo staff.</span> <a class="btn btn-soft btn-sm" href="/evento/crea-evento/<%= evento.id %>">Modifica</a></p><% } %>
+        <% if (!evento.pubblicato) { %><p class="art-bozza"><span><% if (locals.revisione && revisione.stato === 'attesa') { %><b>In revisione.</b> Va online quando un admin la approva.<% } else if (locals.revisione) { %><b>Da correggere.</b> <%= revisione.nota %><% } else { %><b>Bozza.</b> La vedi solo tu e lo staff.<% } %></span> <a class="btn btn-soft btn-sm" href="/evento/crea-evento/<%= evento.id %>">Modifica</a></p><% } %>
+        <% if (staff) { %><p class="art-staff"><% if (evento.tipo_evento === 'Torneo') { %><a class="btn btn-soft btn-sm" href="/evento/<%= evento.id %>/torneo">Squadre e gironi</a><% if (torneo) { %><a class="btn btn-soft btn-sm" href="/evento/<%= evento.id %>/torneo/partite">Partite e risultati</a><% } %><% } %><% if (iscrizione) { %><a class="btn btn-soft btn-sm" href="/evento/<%= evento.id %>/iscritti">Iscritti (<%= iscrizione.iscritti %>)</a><% } %></p><% } %>
         <% const giorno = new Date(evento.data_inizio); %>
         <header class="art-head">
             <time class="art-foglio" datetime="<%= evento.data_inizio %>"><span><%= giorno.toLocaleDateString('it-IT', { month: 'long' }) %></span><b><%= giorno.getDate() %></b><small><%= giorno.toLocaleDateString('it-IT', { weekday: 'long' }) %></small></time>
@@ -63,10 +65,18 @@
             <% if (evento.max_partecipanti) { %>
             <div>
                 <dt><i class="bi bi-people" aria-hidden="true"></i> Partecipanti</dt>
-                <dd>Massimo <%= evento.max_partecipanti %></dd>
+                <dd><%= iscrizione ? `${iscrizione.iscritti} su ${evento.max_partecipanti}` : `Massimo ${evento.max_partecipanti}` %></dd>
             </div>
             <% } %>
         </dl>
+        <% if (iscrizione && iscrizione.aperte) { %>
+        <section class="art-iscrizione" data-iscrizione="/evento/<%= evento.id %>/iscrizione" aria-label="Iscrizione">
+            <p><% if (iscrizione.mia) { %><b>Sei iscritto.</b> Se non puoi venire, libera il posto.<% } else if (!iscrizione.liberi) { %><b>Posti finiti.</b> Se qualcuno rinuncia, il posto torna disponibile qui.<% } else { %><b><%= iscrizione.liberi === 1 ? 'Resta un posto' : `Restano ${iscrizione.liberi} posti` %>.</b> <%= utente ? 'Conferma che ci sarai.' : 'Entra con il tuo account per iscriverti.' %><% } %></p>
+            <% if (iscrizione.mia) { %><button type="button" class="btn btn-soft" data-metodo="DELETE">Annulla l'iscrizione</button><% } else if (iscrizione.liberi && utente) { %><button type="button" class="btn btn-primary" data-metodo="POST">Partecipo</button><% } else if (iscrizione.liberi) { %><a class="btn btn-primary" href="/login">Accedi</a><% } %>
+            <p role="alert" hidden></p>
+        </section>
+        <% } %>
+        <% if (torneo) { %><%- include('torneo/_tabelle') %><% } %>
         <% if (evento.descrizione) { %>
             <article class="art-body event-description">
                 <%- pulisciHtml(evento.descrizione) %>
@@ -85,5 +95,6 @@
 
         new EventoView(document.body);
     </script>
+    <% if (iscrizione) { %><script type="module" src="/assets/scripts/iscrizione-evento.js?v=1"></script><% } %>
 </body>
 </html>

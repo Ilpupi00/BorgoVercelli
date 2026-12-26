@@ -1,0 +1,26 @@
+<%- include('_testa', { scheda: '/eventi' }) %>
+<%
+  const futuri = eventi.filter((e) => e.data >= oggi);
+  const passati = eventi.filter((e) => e.data < oggi).reverse();
+%>
+<div class="as-barra"><div><h2>Eventi della squadra</h2><p>Partite, tornei e altri appuntamenti creati per questa squadra. Scegli i convocati prima e fai l'appello il giorno dell'evento.</p></div></div>
+<% if (!eventi.length) { %><div class="ui-empty"><p>Nessun evento in questa stagione. Compaiono qui quando la società crea un evento per la squadra o la iscrive a un torneo.</p></div><% } %>
+<% [['In programma', futuri], ['Già passati', passati]].forEach(([nome, elenco]) => { if (!elenco.length) return; %>
+<section class="as-eventi">
+    <h3><%= nome %></h3>
+    <ul>
+        <% elenco.forEach((e) => { %>
+        <li>
+            <time datetime="<%= e.data %>"><b><%= Number(e.data.slice(8)) %></b><span><%= cal.dataEstesa(e.data, { month: 'short' }) %></span></time>
+            <div class="as-chi"><b><%= e.titolo %></b><small><%= [e.tipo_evento === 'Evento Sociale' ? 'Sociale' : e.tipo_evento, `ore ${e.ora_inizio}`, e.luogo].filter(Boolean).join(', ') %><% if (!e.pubblicato) { %>, bozza<% } %></small></div>
+            <p><% if (e.annullata) { %>Annullato<% } else if (e.segnati) { %><b><%= e.presenti %></b> presenti su <%= e.segnati %><% } else if (e.convocati) { %><b><%= e.convocati %></b> <%= e.convocati === 1 ? 'convocato' : 'convocati' %><% } else { %>Nessun convocato<% } %></p>
+            <div class="as-azioni">
+                <a class="btn btn-outline-secondary" href="<%= radice %>/eventi/<%= e.id %>/convocati">Convocati</a>
+                <a class="btn <%= e.data <= oggi && !e.segnati ? 'btn-primary' : 'btn-outline-secondary' %>" href="<%= radice %>/appello/<%= e.seduta_id || `nuovo?evento=${e.id}` %>">Appello</a>
+            </div>
+        </li>
+        <% }) %>
+    </ul>
+</section>
+<% }) %>
+<%- include('_coda') %>

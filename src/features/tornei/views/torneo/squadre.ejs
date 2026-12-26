@@ -1,0 +1,28 @@
+<%- include('_testa', { scheda: '/torneo' }) %>
+<div class="as-barra"><div><h2>Squadre e gironi</h2><p>Scrivi le squadre una per riga. Puoi anche incollare un elenco intero nella prima casella.</p></div></div>
+<form data-modulo="squadre" data-azione="<%= radice %>/torneo" data-metodo="PUT" novalidate>
+    <div class="tg-sorteggio">
+        <p class="as-conto" aria-live="polite"><b data-conto>0</b> squadre<span data-gironi></span></p>
+        <div>
+            <label>Numero di gironi<select class="form-select" data-quanti><% for (let i = 1; i <= 8; i++) { %><option<%= i === Math.max(1, new Set(torneo.squadre.map((s) => s.girone)).size) ? ' selected' : '' %>><%= i %></option><% } %></select></label>
+            <button type="button" class="btn btn-outline-secondary" data-sorteggia><i class="bi bi-shuffle" aria-hidden="true"></i> Sorteggia i gironi</button>
+        </div>
+    </div>
+    <ul class="tg-squadre">
+        <% (torneo.squadre.length ? torneo.squadre : [1, 2, 3, 4].map(() => ({ nome: '', girone: 'A' }))).forEach((s) => { %><%- include('_squadra', { s, nostre }) %><% }) %>
+    </ul>
+    <template><%- include('_squadra', { s: { nome: '', girone: 'A' }, nostre }) %></template>
+    <button type="button" class="btn btn-outline-secondary tg-aggiungi" data-aggiungi><i class="bi bi-plus-lg" aria-hidden="true"></i> Aggiungi una squadra</button>
+
+    <fieldset class="tg-finale">
+        <legend>Fase finale</legend>
+        <label>Squadre che passano i gironi
+            <select class="form-select" name="finaliste">
+                <% [[0, 'Nessuna: conta la classifica'], [2, '2, solo la finale'], [4, '4, dalle semifinali'], [8, '8, dai quarti'], [16, '16, dagli ottavi']].forEach(([n, testo]) => { %><option value="<%= n %>"<%= torneo.finaliste === n ? ' selected' : '' %>><%= testo %></option><% }) %>
+            </select></label>
+        <label class="as-annullata"><input class="form-check-input" type="checkbox" name="terzo_posto"<%= torneo.terzo_posto ? ' checked' : '' %>>Si gioca anche per il terzo posto</label>
+        <p data-spiega></p>
+    </fieldset>
+    <div class="as-salva"><p class="as-errore" role="alert" hidden></p><button type="submit" class="btn btn-lg btn-primary">Salva e vai alle partite</button></div>
+</form>
+<%- include('_coda') %>

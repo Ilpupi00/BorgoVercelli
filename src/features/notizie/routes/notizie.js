@@ -14,6 +14,7 @@ const {
 const daoAllegati = require("../../allegati/services/dao-allegati");
 const { pulisciHtml } = require("../../../shared/utils/html-sicuro");
 const { puoVedereBozza } = require("../../../shared/utils/bozze");
+const revisione = require("../../revisione/services/revisione");
 const multer = require("multer");
 const { upload } = require("../../../core/config/multer");
 const {
@@ -21,6 +22,10 @@ const {
   handleValidationRender,
   handleValidation,
 } = require("../../../core/middlewares/validators");
+
+const puoCreare = revisione.seRedattore(isAdminOrDirigente);
+const puoModificare = revisione.soloSuo("notizia", canEditNotizia);
+const puoCambiareFile = revisione.soloSuo("notizia", canEditNotizia, { file: true });
 
 function parseIdParam(param) {
   const id = parseInt(param, 10);
@@ -106,7 +111,7 @@ router.get("/notizia/:id", async (req, res) => {
     }
 
     const allegati = await daoAllegati.elenco("notizia", id);
-    res.render("visualizza_notizia", { notizia, allegati });
+    res.render("visualizza_notizia", { notizia, allegati, revisione: notizia.pubblicata ? null : await revisione.trova("notizia", id) });
   } catch (error) {
     console.error("Errore nel caricamento della notizia:", error);
     res
@@ -148,7 +153,9 @@ router.get("/notizie/mie", isLoggedIn, async (req, res) => {
 });
 
 // Forms: create/edit
-router.get("/crea-notizie", isAdminOrDirigente, async (req, res) => {
+router.get("/crea-notizie", puoCreare, async (req, res) => {
+  // Il redattore apre una notizia esistente solo dalla rotta che controlla se è sua
+  if (req.query.id && req.user.tipo_utente_id === revisione.REDATTORE) return res.redirect(`/notizie/edit/${parseIdParam(req.query.id) || 0}`);
   try {
     const id = req.query.id;
     let notizia = null;
@@ -168,7 +175,7 @@ router.get("/crea-notizie", isAdminOrDirigente, async (req, res) => {
 // Create new news
 router.post(
   "/notizie/nuova",
-  isAdminOrDirigente,
+  puoCreare,
   isLoggedIn,
   upload.single("immagine"),
   ...validateNotizia(),
@@ -198,10 +205,12 @@ router.post(
         sottotitolo: sottotitolo || "",
         immagine_principale_id: immagineId,
         autore_id: req.user ? req.user.id : 1, // default to user 1 if not logged in
-        pubblicata: pubblicata ? true : false,
       };
+      const esito = await revisione.decidi("notizia", null, req.user, Boolean(pubblicata));
+      notiziaData.pubblicata = esito.pubblica;
 
       const result = await dao.createNotizia(notiziaData);
+      await esito.dopo(result.id, titolo);
 
       // Se abbiamo caricato un'immagine, aggiorniamo entita_id
       if (req.file && immagineId) {
@@ -286,10 +295,12 @@ router.post(
         contenuto: pulisciHtml(contenuto),
         sottotitolo: sottotitolo || "",
         immagine_principale_id: immagineId,
-        pubblicata: pubblicata ? true : false,
       };
+      const esito = await revisione.decidi("notizia", id, req.user, Boolean(pubblicata));
+      notiziaData.pubblicata = esito.pubblica;
 
       await dao.updateNotizia(id, notiziaData);
+      await esito.dopo(id, titolo);
       if (req.user.tipo_utente_id === 1) {
         res.redirect("/admin/notizie");
       } else {
@@ -338,7 +349,7 @@ router.post("/notizia/:id/publish", isLoggedIn, isAdmin, async (req, res) => {
 });
 
 // Delete
-router.delete("/notizia/:id", isLoggedIn, isAdmin, async (req, res) => {
+router.delete("/notizia/:id", isLoggedIn, revisione.soloSuo("notizia", isAdmin, { elimina: true }), async (req, res) => {
   try {
     const id = parseIdParam(req.params.id);
     if (!id)
@@ -363,7 +374,7 @@ router.delete("/notizia/:id", isLoggedIn, isAdmin, async (req, res) => {
 });
 
 // Copia una notizia in una nuova bozza (senza foto e documenti)
-router.post("/notizia/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, res) => {
+router.post("/notizia/:id/duplica", isLoggedIn, revisione.soloSuo("notizia", isAdminOrDirigente), async (req, res) => {
   try {
     const id = parseIdParam(req.params.id);
     const notizia = id ? await dao.getNotiziaById(id) : null;
@@ -380,7 +391,7 @@ router.post("/notizia/:id/duplica", isLoggedIn, isAdminOrDirigente, async (req, 
 });
 
 // Edit news
-router.get("/notizie/edit/:id", canEditNotizia, async (req, res) => {
+router.get("/notizie/edit/:id", puoModificare, async (req, res) => {
   const id = parseIdParam(req.params.id);
   if (!id)
     return res
@@ -395,7 +406,7 @@ router.get("/notizie/edit/:id", canEditNotizia, async (req, res) => {
     if (!notizia)
       return res.status(404).render("error", { message: "Notizia non trovata", error: { status: 404 } });
     const allegati = await daoAllegati.elenco("notizia", id);
-    res.render("notizia", { user: req.user, notizia, allegati, error: null });
+    res.render("notizia", { user: req.user, notizia, allegati, error: null, revisione: await revisione.trova("notizia", id) });
   } catch (error) {
     console.error("Errore nel caricamento della notizia da modificare:", error);
     res.status(500).render("error", { message: "Errore nel caricamento della notizia", error: { status: 500 } });
@@ -406,7 +417,7 @@ router.get("/notizie/edit/:id", canEditNotizia, async (req, res) => {
 router.post(
   "/notizia/:id/upload-immagine",
   isLoggedIn,
-  canEditNotizia,
+  puoCambiareFile,
   (req, res, next) => {
     upload.single("immagine")(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -425,6 +436,7 @@ router.post(
       next();
     });
   },
+  puoCambiareFile, // di nuovo: durante un caricamento lento può essere stata approvata
   async (req, res) => {
     try {
       const notiziaId = parseIdParam(req.params.id);
@@ -521,7 +533,7 @@ router.post(
 router.delete(
   "/notizia/:id/immagine",
   isLoggedIn,
-  canEditNotizia,
+  puoCambiareFile,
   async (req, res) => {
     try {
       const notiziaId = parseIdParam(req.params.id);

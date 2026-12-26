@@ -1,0 +1,63 @@
+<%
+  /* Classifiche, tabellone e partite: pagina pubblica dell'evento e gestione */
+  const segno = (n) => (n > 0 ? `+${n}` : String(n));
+  const punteggio = (p, chi) => (p.giocata ? p[`gol_${chi}`] : '');
+  const vince = (p, chi) => (p.vincente && p.vincente === p[chi] ? 'is-vince' : '');
+  const nostra = (s) => (s && s.squadra_id ? ' is-nostra' : '');
+  const breve = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('it-IT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+%>
+<section class="tn<%= torneo.gironi.length === 1 ? ' is-uno' : '' %>" aria-label="Torneo">
+    <% if (torneo.campione) { %><p class="tn-campione"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>Vince il torneo</span><b><%= torneo.campione.nome %></b></p><% } %>
+    <h2><%= torneo.gironi.length === 1 ? 'Classifica' : 'Gironi' %></h2>
+    <div class="tn-gironi">
+        <% torneo.gironi.forEach((g) => { %>
+        <table>
+            <caption><%= torneo.gironi.length === 1 ? 'Tutte le squadre' : `Girone ${g.lettera}` %></caption>
+            <thead><tr><th scope="col"><span class="visually-hidden">Posizione</span></th><th scope="col">Squadra</th><th scope="col"><abbr title="Giocate">G</abbr></th><th scope="col" class="tn-largo"><abbr title="Vinte">V</abbr></th><th scope="col" class="tn-largo"><abbr title="Pareggiate">N</abbr></th><th scope="col" class="tn-largo"><abbr title="Perse">P</abbr></th><th scope="col"><abbr title="Differenza reti">DR</abbr></th><th scope="col">Punti</th></tr></thead>
+            <tbody>
+                <% g.righe.forEach((r) => { %>
+                <tr class="<%= r.posizione <= torneo.dirette ? 'is-passa' : '' %><%= nostra(r.squadra) %>"><td><%= r.posizione %></td><th scope="row"><%= r.squadra.nome %></th><td><%= r.giocate %></td><td class="tn-largo"><%= r.vinte %></td><td class="tn-largo"><%= r.pari %></td><td class="tn-largo"><%= r.perse %></td><td><%= segno(r.differenza) %></td><td><b><%= r.punti %></b></td></tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <% }) %>
+    </div>
+    <% if (torneo.dirette) { %><p class="tn-nota"><span></span>Passano alla fase finale</p><% } %>
+
+    <% if (torneo.finali.length) { const colonne = torneo.finali.filter((f) => f.fase !== 'terzo'); const terzo = torneo.finali.find((f) => f.fase === 'terzo'); %>
+    <h2>Fase finale</h2>
+    <div class="tn-tabellone" tabindex="0" role="region" aria-label="Tabellone della fase finale">
+        <% [...colonne, ...(terzo ? [terzo] : [])].forEach((f) => { %>
+        <section class="tn-fase is-<%= f.fase %>"<% if (f.fase === 'terzo') { %> style="grid-column: <%= colonne.length %>"<% } %>>
+            <h3><%= f.nome %></h3>
+            <ol>
+                <% f.partite.forEach((p) => { %>
+                <li><div class="tn-sfida">
+                    <% ['casa', 'ospite'].forEach((chi) => { %><p class="<%= vince(p, chi) %><%= nostra(p[chi]) %><%= p[chi] ? '' : ' is-attesa' %>"><span><%= chi === 'casa' ? p.nomeCasa : p.nomeOspite %></span><b><%= punteggio(p, chi) %><% if (p.giocata && p[`rigori_${chi}`] !== null) { %><small title="Rigori">(<%= p[`rigori_${chi}`] %>)</small><% } %></b></p><% }) %>
+                    <% if (!p.giocata && p.data) { %><small><%= breve(p.data) %><%= p.ora ? `, ${p.ora}` : '' %><%= p.campo ? `, ${p.campo}` : '' %></small><% } %>
+                </div></li>
+                <% }) %>
+            </ol>
+        </section>
+        <% }) %>
+    </div>
+    <% } %>
+
+    <% if (typeof soloClassifiche === 'undefined' && torneo.partite.length) { %>
+    <h2>Partite</h2>
+    <% [...new Set(torneo.partite.map((p) => p.data))].forEach((g) => { %>
+    <h3><%= g ? breve(g) : 'Data da decidere' %></h3>
+    <ol class="tn-partite">
+        <% torneo.partite.filter((p) => p.data === g).forEach((p) => { %>
+        <li class="<%= p.giocata ? 'is-giocata' : '' %><%= nostra(p.casa) || nostra(p.ospite) %>">
+            <time><%= p.ora || '' %></time>
+            <span class="<%= vince(p, 'casa') %>"><%= p.nomeCasa %></span>
+            <b><%= p.giocata ? `${p.gol_casa} - ${p.gol_ospite}` : 'vs' %></b>
+            <span class="<%= vince(p, 'ospite') %>"><%= p.nomeOspite %></span>
+            <small><%= [p.fase === 'girone' ? (torneo.gironi.length > 1 ? `Girone ${p.casa.girone}` : '') : FASI[p.fase].replace('Semifinali', 'Semifinale'), p.campo].filter(Boolean).join(', ') %></small>
+        </li>
+        <% }) %>
+    </ol>
+    <% }) %>
+    <% } %>
+</section>

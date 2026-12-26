@@ -12,9 +12,10 @@
         <script>
             window.reviews = <%- JSON.stringify(reviews || []).replace(/</g, '\\u003c') %>;
         </script>
-        <script src="/assets/scripts/recensioni.js" type="module" defer></script>
+        <script src="/assets/scripts/recensioni.js?v=2" type="module" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/recensioni-page.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
     <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
 </head>
 <body>

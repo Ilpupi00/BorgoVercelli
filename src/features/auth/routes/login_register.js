@@ -8,6 +8,14 @@ const daoDatiPersonali = require("../../users/services/dao-dati-personali");
 const dirigenteDao = require("../../squadre/services/dao-dirigenti-squadre");
 const notizieDao = require("../../notizie/services/dao-notizie");
 const eventiDao = require("../../eventi/services/dao-eventi");
+const daoBadge = require("../../badge/services/dao-badge");
+const { BADGE } = require("../../../shared/utils/badge");
+
+/** I badge arricchiscono il profilo: se non si leggono, la pagina si apre lo stesso */
+const badgeDi = (id) => daoBadge.situazione(id).catch((err) => {
+  console.error("[badge]", err && err.message);
+  return null;
+});
 const fs = require("fs");
 const path = require("path");
 const { isLoggedIn } = require("../../../core/middlewares/auth");
@@ -113,7 +121,7 @@ router.get("/me", async (req, res) => {
     // Recupera notizie ed eventi personali per utenti con ruoli che creano contenuti
     let notiziePersonali = [];
     let eventiPersonali = [];
-    if ([2, 3, 4, 5].includes(user.tipo_utente_id)) {
+    if ([2, 3, 4, 5, 7].includes(user.tipo_utente_id)) {
       try {
         notiziePersonali = await notizieDao.getNotiziePersonali(user.id);
       } catch (err) {
@@ -128,6 +136,8 @@ router.get("/me", async (req, res) => {
 
     res.render("profilo", {
       user,
+      BADGE,
+      badge: await badgeDi(user.id),
       imageUrl,
       giocatore,
       dirigente,
@@ -212,7 +222,7 @@ router.get("/profilo", async (req, res) => {
     const isDirigenteArray = Array.isArray(dirigente)
       ? dirigente.length > 0
       : !!dirigente;
-    if (isDirigenteArray || [1, 2, 3, 4, 5].includes(user.tipo_utente_id)) {
+    if (isDirigenteArray || [1, 2, 3, 4, 5, 7].includes(user.tipo_utente_id)) {
       try {
         notiziePersonali = await notizieDao.getNotiziePersonali(user.id);
       } catch (err) {
@@ -227,6 +237,8 @@ router.get("/profilo", async (req, res) => {
 
     res.render("profilo", {
       user,
+      BADGE,
+      badge: await badgeDi(user.id),
       imageUrl,
       giocatore,
       dirigente,

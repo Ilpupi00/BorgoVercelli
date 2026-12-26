@@ -1,0 +1,23 @@
+<%- include('_testa', { scheda: '/iscritti' }) %>
+<div class="as-barra"><div><h2><%= iscritti.length === 1 ? 'Un iscritto' : `${iscritti.length} iscritti` %><% if (evento.max_partecipanti) { %> su <%= evento.max_partecipanti %> posti<% } %></h2>
+<p><% if (evento.max_partecipanti) { %>Segna chi è venuto. Ci si iscrive dalla pagina dell'evento, fino all'inizio.<% } else { %>Per aprire le iscrizioni scrivi quanti posti ci sono nella modifica dell'evento.<% } %></p></div>
+<% if (!evento.max_partecipanti && [1, 2].includes(user.tipo_utente_id)) { %><a class="btn btn-primary" href="/evento/crea-evento/<%= evento.id %>">Modifica l'evento</a><% } %></div>
+<% if (!iscritti.length) { %><div class="ui-empty"><p>Non si è ancora iscritto nessuno.</p></div><% } else { %>
+<form data-modulo="registro" data-azione="<%= radice %>/iscritti" data-metodo="PUT" novalidate>
+    <div class="as-strumenti"><p class="as-conto" aria-live="polite"><b data-conto>0</b> presenti</p></div>
+    <ul class="as-lista tg-iscritti">
+        <% iscritti.forEach((p) => { %>
+        <li data-id="<%= p.id %>">
+            <div class="as-chi"><b><%= p.cognome %></b> <%= p.nome %><small>Iscrizione del <%= new Date(p.created_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) %></small></div>
+            <fieldset class="as-stati"><legend class="visually-hidden">Presenza di <%= p.nome %> <%= p.cognome %></legend>
+                <label><input type="radio" name="s<%= p.id %>" value="iscritto"<%= ['presente', 'assente'].includes(p.stato) ? '' : ' checked' %>><span>Da segnare</span></label>
+                <label class="is-P"><input type="radio" name="s<%= p.id %>" value="presente"<%= p.stato === 'presente' ? ' checked' : '' %>><span>Presente</span></label>
+                <label class="is-A"><input type="radio" name="s<%= p.id %>" value="assente"<%= p.stato === 'assente' ? ' checked' : '' %>><span>Assente</span></label>
+            </fieldset>
+        </li>
+        <% }) %>
+    </ul>
+    <div class="as-salva"><p class="as-errore" role="alert" hidden></p><button type="submit" class="btn btn-lg btn-primary">Salva le presenze</button></div>
+</form>
+<% } %>
+<%- include('_coda') %>

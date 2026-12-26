@@ -14,15 +14,16 @@ const daoEventi = require("../../eventi/services/dao-eventi");
 const { isLoggedIn, isAdminOrDirigente, canEditNotizia } = require("../../../core/middlewares/auth");
 const { upload } = require("../../../core/config/multer");
 const { puoVedereBozza, puoScrivere } = require("../../../shared/utils/bozze");
+const { soloSuo } = require("../../revisione/services/revisione");
 
 const router = express.Router();
 
 const intero = (v) => (/^\d{1,9}$/.test(v) ? Number(v) : null);
 
 const ENTITA = {
-  notizia: { permesso: canEditNotizia, trova: (id) => daoNotizie.getNotiziaById(id), pubblica: (n) => n.pubblicata },
+  notizia: { permesso: soloSuo("notizia", canEditNotizia, { file: true }), trova: (id) => daoNotizie.getNotiziaById(id), pubblica: (n) => n.pubblicata },
   evento: {
-    permesso: isAdminOrDirigente,
+    permesso: soloSuo("evento", isAdminOrDirigente, { file: true }),
     trova: (id) => daoEventi.getEventoById(id).catch((e) => { if (e && e.error === "Event not found") return null; throw e; }),
     pubblica: (e) => e.pubblicato,
   },
@@ -44,6 +45,7 @@ for (const [entita, { permesso, trova }] of Object.entries(ENTITA)) {
           ? res.status(400).json({ error: err.code === "LIMIT_FILE_SIZE" ? "Il file è troppo grande: massimo 15 MB." : "Caricamento non riuscito, riprova." })
           : next()
       ),
+    permesso, // di nuovo: durante un caricamento lento il contenuto può essere stato approvato
     async (req, res) => {
       try {
         const id = intero(req.params.id);

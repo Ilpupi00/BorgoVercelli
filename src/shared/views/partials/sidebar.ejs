@@ -5,8 +5,9 @@
   const attivo = (test) => (typeof test === 'string' ? path.startsWith(test) : test.test(path));
   const gruppi = [
     { titolo: 'Contenuti', voci: [
-      { href: '/admin/notizie', icona: 'bi-newspaper', testo: 'Notizie', ruoli: [1, 2, 3, 5], match: '/admin/notizie' },
-      { href: '/admin/eventi', icona: 'bi-calendar-event', testo: 'Eventi', ruoli: [1, 2, 3, 5], match: '/admin/eventi' },
+      { href: '/admin/notizie', icona: 'bi-newspaper', testo: 'Notizie', ruoli: [1, 2, 3, 5, 7], match: '/admin/notizie' },
+      { href: '/admin/eventi', icona: 'bi-calendar-event', testo: 'Eventi', ruoli: [1, 2, 3, 5, 7], match: '/admin/eventi' },
+      { href: '/admin/revisioni', icona: 'bi-check2-square', testo: 'Da approvare', ruoli: [1], match: '/admin/revisioni', quanti: locals.daApprovare },
       { href: '/admin/galleria', icona: 'bi-images', testo: 'Galleria', ruoli: [1, 2, 3], match: '/admin/galleria' },
       { href: '/admin/squadre', icona: 'bi-people', testo: 'Squadre', ruoli: [1, 2, 3, 4], match: '/admin/squadre' },
       { href: '/admin/campi', icona: 'bi-geo-alt', testo: 'Campi', ruoli: [1, 2, 3, 5, 6], match: /^\/admin\/campi(\/|$)/ },
@@ -18,7 +19,7 @@
       { href: '/admin/recensioni', icona: 'bi-star', testo: 'Recensioni', ruoli: [1], match: '/admin/recensioni' }
     ] },
     { titolo: 'Strumenti', voci: [
-      { href: '/admin/prenotazioni', icona: 'bi-card-checklist', testo: 'Prenotazioni', ruoli: null, match: '/admin/prenotazioni' },
+      { href: '/admin/prenotazioni', icona: 'bi-card-checklist', testo: 'Prenotazioni', ruoli: [0, 1, 2, 3, 4, 5, 6], match: '/admin/prenotazioni' },
       { href: '/admin/statistiche', icona: 'bi-bar-chart', testo: 'Statistiche', ruoli: [1], match: '/admin/statistiche' },
       { href: '/admin/temi', icona: 'bi-palette', testo: 'Temi', ruoli: [1], match: '/admin/temi' },
       { href: '/admin/changelog', icona: 'bi-journal-text', testo: 'Changelog', ruoli: [1], match: '/admin/changelog' }
@@ -40,7 +41,7 @@
                     <% voci.forEach(v => { const on = attivo(v.match); %>
                         <li class="nav-item">
                             <a class="nav-link submenu<%= on ? ' active' : '' %>" href="<%= v.href %>"<%- on ? ' aria-current="page"' : '' %>>
-                                <i class="bi <%= v.icona %>" aria-hidden="true"></i> <%= v.testo %>
+                                <i class="bi <%= v.icona %>" aria-hidden="true"></i> <%= v.testo %><% if (v.quanti) { %> <span class="badge text-bg-warning ms-auto" data-quanti><%= v.quanti %></span><% } %>
                             </a>
                         </li>
                     <% }); %>

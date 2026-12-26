@@ -26,6 +26,7 @@
     <script src="/assets/scripts/Profilo.js?v=2" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
 </head>
   <body>
     <%- include('partials/navbar') %>
@@ -106,13 +107,13 @@
             <span class="role-badge gestore"
               ><i class="bi bi-clipboard-check"></i> Gestore Campo</span
             >
+            <% } else if (user.tipo_utente_id === 7) { %>
+            <span class="role-badge segretario"
+              ><i class="bi bi-pencil"></i> Redattore</span
+            >
             <% } else { %>
             <span class="role-badge utente"
               ><i class="bi bi-person-check"></i> Utente</span
-            >
-            <% } %> <% if (stats && stats.prenotazioni_totali > 10) { %>
-            <span class="badge bg-warning text-dark px-3 py-2 fs-6"
-              ><i class="bi bi-trophy me-1"></i> Giocatore Attivo</span
             >
             <% } %>
           </div>
@@ -208,6 +209,20 @@
       <div class="row mt-4">
         <!-- Sezione sinistra: Statistiche e Link Rapidi -->
         <aside class="col-lg-4">
+          <% if (locals.badge) { const miei = Object.keys(badge.ottenuti).map((c) => BADGE.get(c)).filter(Boolean); const nuovi = Object.values(badge.ottenuti).filter((b) => b.nuovo).length; %>
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <i class="bi bi-shield-check fs-4"></i>
+              <h5>I tuoi badge</h5>
+            </div>
+            <div class="modern-card-body">
+              <div class="bdg-striscia">
+                <% miei.slice(-6).forEach((b) => { %><%- include('partials/badge', { b, conNome: true }) %><% }) %>
+                <a href="/badge"><%= nuovi === 1 ? 'Hai una nuova figurina' : nuovi ? `Hai ${nuovi} nuove figurine` : "Apri l'album" %></a>
+              </div>
+            </div>
+          </div>
+          <% } %>
           <!-- Card Statistiche Modern -->
           <div class="modern-card reveal reveal--slide-left">
             <div class="modern-card-header">
@@ -360,6 +375,21 @@
                   <span class="action-menu-left"
                     ><i class="bi bi-pin-map"></i
                     ><span>Gestione Campi</span></span
+                  >
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+                <% } %> <% if (user.tipo_utente_id === 7) { %>
+                <div class="action-menu-sep" aria-hidden="true"></div>
+                <div class="action-menu-title">Redazione</div>
+                <a href="/admin/notizie" class="action-menu-item">
+                  <span class="action-menu-left"
+                    ><i class="bi bi-newspaper"></i><span>Le mie notizie</span></span
+                  >
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="/admin/eventi" class="action-menu-item">
+                  <span class="action-menu-left"
+                    ><i class="bi bi-calendar-event"></i><span>I miei eventi</span></span
                   >
                   <i class="bi bi-chevron-right"></i>
                 </a>
@@ -653,7 +683,7 @@
           <% } %>
 
           <!-- Card Ruolo Dirigenziale Modern -->
-          <% if (user.tipo_utente_id >= 1) { %>
+          <% if (user.tipo_utente_id >= 1 && user.tipo_utente_id !== 7) { %>
           <div class="modern-card reveal reveal--slide-right reveal--delay-2">
             <div class="modern-card-header warning-gradient">
               <i class="bi bi-briefcase fs-4"></i>

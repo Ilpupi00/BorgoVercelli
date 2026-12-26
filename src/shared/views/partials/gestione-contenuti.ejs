@@ -3,10 +3,13 @@
   const isEvento = tipo === 'evento';
   const ruolo = user.tipo_utente_id;
   const puo = {
-    scrivere: ruolo === 1 || ruolo === 2,
-    modificare: isEvento ? ruolo === 1 || ruolo === 2 : true,
-    eliminare: isEvento ? ruolo === 1 || ruolo === 2 : ruolo === 1,
+    scrivere: [1, 2, 7].includes(ruolo),
+    modificare: isEvento ? [1, 2, 7].includes(ruolo) : true,
+    eliminare: isEvento ? [1, 2, 7].includes(ruolo) : ruolo === 1 || ruolo === 7,
   };
+  const redattore = ruolo === 7; // vede solo i suoi contenuti
+  const inRevisione = typeof revisioni !== 'undefined' && revisioni ? revisioni : {};
+  const STATI = { attesa: 'In revisione', correggere: 'Da correggere' };
   const docs = typeof documenti !== 'undefined' && documenti ? documenti : {};
   const adesso = new Date();
   const fineDi = (v) => { const d = new Date(v.data_fine || v.data_inizio); if (!v.data_fine) d.setHours(23, 59, 59); return d; };
@@ -15,9 +18,9 @@
     const passato = isEvento && fineDi(v) < adesso;
     const foto = isEvento ? v.immagine_url : v.immagine && v.immagine.url;
     return {
-      v, pubblica, passato, evidenza: Boolean(v.is_pinned),
+      v, pubblica, passato, evidenza: Boolean(v.is_pinned), rev: pubblica ? null : inRevisione[v.id],
       foto: foto && !foto.endsWith('/Campo.png') ? foto : '',
-      gruppi: isEvento ? [passato ? 'passati' : 'prossimi', pubblica ? '' : 'bozze'] : [pubblica ? 'pubblicate' : 'bozze', v.is_pinned ? 'evidenza' : ''],
+      gruppi: isEvento ? [passato ? 'passati' : 'prossimi', pubblica ? '' : 'bozze', !pubblica && inRevisione[v.id] ? 'revisione' : ''] : [pubblica ? 'pubblicate' : 'bozze', v.is_pinned ? 'evidenza' : '', !pubblica && inRevisione[v.id] ? 'revisione' : ''],
       testo: [v.titolo, isEvento ? v.luogo : v.sottotitolo, isEvento ? v.tipo_evento : v.autore].filter(Boolean).join(' ').toLowerCase(),
     };
   });
@@ -26,7 +29,8 @@
   const quanti = (g) => righe.filter((r) => r.gruppi.includes(g)).length;
   const schede = isEvento
     ? [['prossimi', 'Prossimi'], ['passati', 'Passati'], ['bozze', 'Bozze']]
-    : [['pubblicate', 'Pubblicate'], ['bozze', 'Bozze'], ['evidenza', 'In evidenza']];
+    : [['pubblicate', 'Pubblicate'], ['bozze', 'Bozze'], ...(redattore ? [] : [['evidenza', 'In evidenza']])];
+  if (quanti('revisione')) schede.push(['revisione', 'In revisione']);
   const iniziale = isEvento && quanti('prossimi') ? 'prossimi' : 'tutti';
   const tipiEvento = isEvento ? [...new Set(voci.map((v) => v.tipo_evento).filter(Boolean))].sort() : [];
 %>
@@ -42,7 +46,7 @@
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
-    <link rel="stylesheet" href="/assets/styles/gestione-contenuti.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/gestione-contenuti.css?v=2">
 </head>
 <body>
     <div class="container-fluid">
@@ -78,7 +82,7 @@
                     </div>
 
                     <ul class="gc-elenco">
-                        <% righe.forEach(({ v, pubblica, passato, evidenza, foto, gruppi, testo }) => {
+                        <% righe.forEach(({ v, pubblica, passato, evidenza, foto, gruppi, testo, rev }) => {
                              const d = isEvento ? new Date(v.data_inizio) : null;
                              const url = `/${tipo}/${v.id}`;
                              const modifica = isEvento ? `/evento/crea-evento/${v.id}` : `/notizie/edit/${v.id}`;
@@ -93,7 +97,7 @@
                             <div class="gc-testo">
                                 <h2><a href="<%= mia ? modifica : url %>"><%= v.titolo %></a></h2>
                                 <p>
-                                    <b class="gc-stato<%= pubblica ? ' is-pubblica' : '' %>" data-stato><%= pubblica ? (isEvento ? 'Pubblicato' : 'Pubblicata') : 'Bozza' %></b>
+                                    <b class="gc-stato<%= pubblica ? ' is-pubblica' : '' %>" data-stato><%= pubblica ? (isEvento ? 'Pubblicato' : 'Pubblicata') : rev ? STATI[rev.stato] : 'Bozza' %></b>
                                     <% if (isEvento) { %>
                                     <span><%= d.toLocaleDateString('it-IT', { weekday: 'long' }) %>, ore <%= d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) %></span>
                                     <% if (v.luogo) { %><span><%= v.luogo %></span><% } %>
@@ -105,16 +109,18 @@
                                     <% } %>
                                     <% if (n) { %><span><i class="bi bi-paperclip" aria-hidden="true"></i> <%= n %> <%= n === 1 ? 'documento' : 'documenti' %></span><% } %>
                                 </p>
+                                <% if (rev && rev.stato === 'correggere' && rev.nota) { %><p class="gc-nota"><%= rev.nota %></p><% } %>
                             </div>
                             <div class="gc-azioni">
                                 <% if (mia) { %><a class="btn btn-soft" href="<%= modifica %>">Modifica</a><% } %>
-                                <% if (mia || isEvento) { %><button type="button" class="btn btn-soft" data-azione="pubblica"><%= pubblica ? 'Ritira' : 'Pubblica' %></button><% } %>
-                                <% if (!isEvento && ruolo !== 4) { %>
+                                <% if (redattore) { /* gironi e iscritti restano allo staff */ } else if (isEvento && v.tipo_evento === 'Torneo') { %><a class="btn btn-soft" href="/evento/<%= v.id %>/torneo">Gironi e partite</a><% } else if (isEvento && v.max_partecipanti) { %><a class="btn btn-soft" href="/evento/<%= v.id %>/iscritti">Iscritti</a><% } %>
+                                <% if ((mia || isEvento) && !redattore && (!rev || ruolo === 1)) { %><button type="button" class="btn btn-soft" data-azione="pubblica"><%= pubblica ? 'Ritira' : 'Pubblica' %></button><% } %>
+                                <% if (!isEvento && ruolo !== 4 && !redattore) { %>
                                 <button type="button" class="gc-icona" data-azione="evidenza" aria-pressed="<%= evidenza %>" title="In evidenza" aria-label="In evidenza: <%= v.titolo %>"><i class="bi bi-star<%= evidenza ? '-fill' : '' %>" aria-hidden="true"></i></button>
                                 <% } %>
                                 <a class="gc-icona" href="<%= url %>" target="_blank" rel="noopener" title="Vedi" aria-label="Vedi <%= v.titolo %>"><i class="bi bi-eye" aria-hidden="true"></i></a>
                                 <% if (puo.scrivere) { %><button type="button" class="gc-icona" data-azione="duplica" title="Duplica" aria-label="Duplica <%= v.titolo %>"><i class="bi bi-copy" aria-hidden="true"></i></button><% } %>
-                                <% if (puo.eliminare) { %><button type="button" class="gc-icona is-elimina" data-azione="elimina" title="Elimina" aria-label="Elimina <%= v.titolo %>"><i class="bi bi-trash3" aria-hidden="true"></i></button><% } %>
+                                <% if (puo.eliminare && (!redattore || user.fidato || !pubblica)) { %><button type="button" class="gc-icona is-elimina" data-azione="elimina" title="Elimina" aria-label="Elimina <%= v.titolo %>"><i class="bi bi-trash3" aria-hidden="true"></i></button><% } %>
                             </div>
                         </li>
                         <% }) %>

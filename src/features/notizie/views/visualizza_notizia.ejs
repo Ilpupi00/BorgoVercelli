@@ -12,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/scripts/visualizza_notizia.js" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/articolo.css?v=4">
+    <link rel="stylesheet" href="/assets/styles/articolo.css?v=5">
     <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
 </head>
 <body>
@@ -26,7 +26,7 @@
                 <li class="breadcrumb-item active" aria-current="page"><%= notizia.titolo %></li>
             </ol>
         </nav>
-        <% if (!notizia.pubblicata) { %><p class="art-bozza"><span><b>Bozza.</b> La vedi solo tu e lo staff.</span> <a class="btn btn-soft btn-sm" href="/notizie/edit/<%= notizia.id %>">Modifica</a></p><% } %>
+        <% if (!notizia.pubblicata) { %><p class="art-bozza"><span><% if (locals.revisione && revisione.stato === 'attesa') { %><b>In revisione.</b> Va online quando un admin la approva.<% } else if (locals.revisione) { %><b>Da correggere.</b> <%= revisione.nota %><% } else { %><b>Bozza.</b> La vedi solo tu e lo staff.<% } %></span> <a class="btn btn-soft btn-sm" href="/notizie/edit/<%= notizia.id %>">Modifica</a></p><% } %>
         <header class="art-head">
             <h1 class="art-title display-4"><%= notizia.titolo %></h1>
             <% if (notizia.sottotitolo) { %>

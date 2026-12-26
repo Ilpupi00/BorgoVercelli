@@ -1,0 +1,26 @@
+<%- include('_testa', { scheda: '/rosa' }) %>
+<% const num = (v) => v.toLocaleString('it-IT', { maximumFractionDigits: 1 }); %>
+<div class="as-barra">
+    <h2><%= rosa.length === 1 ? 'Un giocatore' : `${rosa.length} giocatori` %></h2>
+    <div class="as-azioni">
+        <% if (rosa.length > 8) { %><input type="search" class="form-control" placeholder="Cerca un giocatore" aria-label="Cerca un giocatore" data-cerca><% } %>
+        <a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a>
+    </div>
+</div>
+<% if (!rosa.length) { %><div class="ui-empty"><p>La rosa è vuota.</p></div><% } %>
+<ul class="as-rosa">
+    <% rosa.forEach((g) => { %>
+    <li data-testo="<%= `${g.nome || ''} ${g.cognome || ''} ${g.numero_maglia || ''} ${g.ruolo || ''}`.toLowerCase() %>">
+        <%- include('_faccia', { g }) %>
+        <div class="as-chi"><a href="<%= radice %>/giocatori/<%= g.id %>/scheda"><b><%= g.cognome %></b> <%= g.nome %></a><small><%= [g.ruolo, g.data_nascita && g.data_nascita.slice(0, 4)].filter(Boolean).join(', ') %></small></div>
+        <div class="as-quota"><% if (g.percentuale !== null) { %><span style="--q: <%= g.percentuale %>"></span><b><%= g.percentuale %>%</b><small>presenze</small><% } else { %><small>Nessun appello</small><% } %></div>
+        <div class="as-media"><% if (g.media !== null) { %><b><%= num(g.media) %></b><small>voto medio</small><% } %></div>
+        <div class="as-icone">
+            <a href="<%= radice %>/giocatori/<%= g.id %>" aria-label="Modifica <%= g.nome %> <%= g.cognome %>" title="Modifica"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <button type="button" aria-label="Togli <%= g.nome %> <%= g.cognome %> dalla rosa" title="Togli dalla rosa" data-elimina="/squadre/<%= squadra.id %>/giocatori/<%= g.id %>" data-titolo="Togliere <%= g.nome %> <%= g.cognome %> dalla rosa?" data-testo="Non comparirà più nella pagina Squadre e negli appelli." data-si="Togli"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        </div>
+    </li>
+    <% }) %>
+</ul>
+<p class="ui-empty" data-vuoto hidden>Nessun giocatore con questo nome.</p>
+<%- include('_coda') %>

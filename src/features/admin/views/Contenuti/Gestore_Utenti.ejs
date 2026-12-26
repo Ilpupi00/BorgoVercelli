@@ -108,6 +108,8 @@
                                                         <span class="mobile-badge mobile-badge-segretario">Segretario</span>
                                                     <% } else if (utente.tipo_utente_id === 6) { %>
                                                         <span class="mobile-badge mobile-badge-gestore">Gestore Campo</span>
+                                                    <% } else if (utente.tipo_utente_id === 7) { %>
+                                                        <span class="mobile-badge mobile-badge-segretario">Redattore</span>
                                                     <% } else { %>
                                                         <span class="mobile-badge mobile-badge-utente">Utente</span>
                                                     <% } %>
@@ -207,6 +209,8 @@
                                                         <span class="badge bg-secondary">Segretario</span>
                                                     <% } else if (utente.tipo_utente_id === 6) { %>
                                                         <span class="badge bg-info text-dark">Gestore Campo</span>
+                                                    <% } else if (utente.tipo_utente_id === 7) { %>
+                                                        <span class="badge bg-dark">Redattore</span>
                                                     <% } else { %>
                                                         <span class="badge bg-info">Utente</span>
                                                     <% } %>
