@@ -19,6 +19,7 @@ const campiDao = require("../../features/prenotazioni/services/dao-campi");
 const prenotazioniDao = require("../../features/prenotazioni/services/dao-prenotazione");
 const campionatiDao = require("../../features/campionati/services/dao-campionati");
 const popsDao = require("../../features/admin/services/dao-pops");
+const { PAGINE, DESTINATARI } = require("../utils/avvisi");
 
 const CF = "[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]";
 const TELEFONO = "\\+39\\s?[0-9]{9,10}";
@@ -147,7 +148,15 @@ const suUtente = (descrivi) => pagina(async (req, res) => {
 router.get("/admin/utenti/:id(\\d+)/modifica", isLoggedIn, isAdmin, suUtente(async (u, nome) => ({
   titolo: nome, sottotitolo: "Dati e ruolo dell'utente.",
   azione: `/admin/utenti/${u.id}`, metodo: "PUT", salva: "Salva modifiche",
+  altro: { href: `/admin/utenti/${u.id}/disconnetti`, testo: "Disconnetti da tutti i dispositivi" },
   sezioni: [{ titolo: "Dati", campi: await campiUtente(u) }],
+})));
+
+router.get("/admin/utenti/:id(\\d+)/disconnetti", isLoggedIn, isAdmin, suUtente((u, nome) => ({
+  titolo: `Disconnetti ${nome}`,
+  sottotitolo: "Esce da ogni telefono e computer e dovrà rientrare con la sua password. Utile se ha perso il telefono o qualcuno usa il suo account.",
+  azione: `/api/admin/utenti/${u.id}/disconnetti`, salva: "Disconnetti ovunque", pericolo: true,
+  sezioni: [],
 })));
 
 const motivo = (esempio) => ({ nome: "motivo", etichetta: "Motivo", tipo: "area", obbligatorio: true, righe: 4, esempio, aiuto: "Lo legge anche l'utente, nell'email di avviso." });
@@ -167,6 +176,25 @@ router.get("/admin/utenti/:id(\\d+)/banna", isLoggedIn, isAdmin, suUtente((u, no
   azione: `/api/admin/utenti/${u.id}/banna`, salva: "Blocca l'utente", pericolo: true,
   altro: { href: `/admin/utenti/${u.id}/sospendi`, testo: "Sospendi solo per un periodo" },
   sezioni: [{ titolo: "Blocco", campi: [motivo("Es. violazioni ripetute dopo una sospensione")] }],
+})));
+
+/* ---------- Avvisi push ---------- */
+
+router.get("/admin/avvisi", isLoggedIn, isAdmin, pagina(async () => ({
+  titolo: "Invia un avviso",
+  sottotitolo: "Arriva subito come notifica a chi le ha attivate. Una volta partito non si può ritirare.",
+  indietro: "/admin", indietroTesto: "Pannello", admin: true, dopo: "/admin?avviso=inviato",
+  azione: "/admin/avvisi", salva: "Invia l'avviso",
+  sezioni: [
+    { titolo: "Messaggio", campi: [
+      { nome: "titolo", etichetta: "Titolo", obbligatorio: true, min: 3, max: 60, esempio: "Es. Campo chiuso per pioggia" },
+      { nome: "testo", etichetta: "Testo", tipo: "area", obbligatorio: true, min: 3, max: 180, righe: 3, aiuto: "Al massimo 180 caratteri" },
+      { nome: "pagina", etichetta: "Toccandolo si apre", tipo: "scelta", valore: "/homepage", opzioni: opzioni(...Object.entries(PAGINE)) },
+    ] },
+    { titolo: "A chi", nota: "Prova prima su di te: ti arriva se hai le notifiche attive.", campi: [
+      { nome: "a", etichetta: "Destinatari", tipo: "opzioni", valore: "io", obbligatorio: true, opzioni: opzioni(...Object.entries(DESTINATARI)) },
+    ] },
+  ],
 })));
 
 /* ---------- Campi, prenotazioni ---------- */

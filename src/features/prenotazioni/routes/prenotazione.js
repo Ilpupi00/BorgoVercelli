@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const ics = require("../../../shared/utils/ics");
 const daoPrenotazione = require("../services/dao-prenotazione");
 const daoCampi = require("../services/dao-campi");
 const { creaReportPrenotazioni, creaElencoPrenotazioni } = require("../services/report-prenotazioni");
@@ -568,6 +569,26 @@ router.get("/prenotazioni/:id(\\d+)", isLoggedIn, async (req, res) => {
     canManageCampi(req, res, () => res.json(prenotazione));
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+/** L'appuntamento per il calendario: solo per chi ha prenotato o gestisce i campi */
+router.get("/prenotazioni/:id(\\d{1,9})/calendario.ics", isLoggedIn, async (req, res) => {
+  try {
+    const p = await daoPrenotazione.getPrenotazioneById(req.params.id);
+    const invia = () => {
+      if (!["confermata", "in_attesa"].includes(p.stato)) return res.status(404).json({ error: "Prenotazione non attiva" });
+      ics.invia(res, `prenotazione-${p.id}`, {
+        uid: `prenotazione-${p.id}`, titolo: `${p.tipo_attivita || "Partita"}: ${p.campo_nome || "campo"}`, luogo: "Centro sportivo BorgoVercelli, Via Repubblica, Borgo Vercelli (VC)",
+        inizio: ics.daGiornoOra(p.data_prenotazione, p.ora_inizio), fine: ics.daGiornoOra(p.data_prenotazione, p.ora_fine), provvisorio: p.stato === "in_attesa",
+      });
+    };
+    if (!p) return res.status(404).json({ error: "Prenotazione non trovata" });
+    if (String(p.utente_id) === String(req.user.id)) return invia();
+    canManageCampi(req, res, invia);
+  } catch (err) {
+    console.error("Errore nel file calendario della prenotazione:", err);
+    res.status(500).json({ error: "Errore nella creazione del file" });
   }
 });
 

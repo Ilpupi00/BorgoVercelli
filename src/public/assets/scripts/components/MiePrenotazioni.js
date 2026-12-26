@@ -328,6 +328,16 @@ class MiePrenotazioni {
             `);
     }
 
+    const fine = new Date(prenotazione.data_prenotazione);
+    const [h, m] = String(prenotazione.ora_fine).split(":");
+    fine.setHours(Number(h), Number(m), 0, 0);
+    const attiva = ["confermata", "in_attesa"].includes(prenotazione.stato) && fine > new Date();
+    buttons.push(
+      attiva
+        ? `<a class="btn btn-outline-primary btn-sm" href="/prenotazione/prenotazioni/${Number(prenotazione.id)}/calendario.ics"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Aggiungi al calendario</a>`
+        : `<a class="btn btn-outline-primary btn-sm" href="/prenotazione/campo/${Number(prenotazione.campo_id)}"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Prenota di nuovo</a>`
+    );
+
     return buttons.join("");
   }
 

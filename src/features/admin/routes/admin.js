@@ -37,10 +37,10 @@ const squadreDao = require("../../squadre/services/dao-squadre");
 const campiDao = require("../../prenotazioni/services/dao-campi");
 const recensioniDao = require("../../recensioni/services/dao-recensioni");
 const prenotazioniDao = require("../../prenotazioni/services/dao-prenotazione");
-const dirigenteDao = require("../../squadre/services/dao-dirigenti-squadre");
 const campionatiDao = require("../../campionati/services/dao-campionati");
 const adminDao = require("../services/dao-admin");
 const popsDao = require("../services/dao-pops");
+const operazioni = require("../services/operazioni");
 const notifications = require("../../../shared/services/notifications");
 const emailService = require("../../../shared/services/email-service");
 
@@ -55,7 +55,11 @@ router.get("/admin", isLoggedIn, isAdmin, async (req, res) => {
     // Temporaneamente disabilitato per evitare errori di recupero squadra
     // const imageUrl = await userDao.getImmagineProfiloByUserId(req.user.id);
     const imageUrl = req.user.immagine_profilo || null;
-    res.render("admin.ejs", { user: req.user, imageUrl });
+    const oggi = await operazioni.oggi().catch((err) => {
+      console.error("[admin] riepilogo di oggi non riuscito:", err && err.message);
+      return null;
+    });
+    res.render("admin.ejs", { user: req.user, imageUrl, oggi, avvisoInviato: req.query.avviso === "inviato" });
   } catch (err) {
     console.error("Errore nel caricamento della pagina admin:", err);
     res.status(500).send("Errore interno del server");
@@ -1238,107 +1242,8 @@ router.put(
   }
 );
 
-// Route per il profilo admin
-router.get("/admin/profilo", isLoggedIn, isAdmin, async (req, res) => {
-  try {
-    const user = await userDao.getUserById(req.user.id);
-    const imageUrl = await userDao.getImmagineProfiloByUserId(user.id);
-    // const giocatore = await userDao.getGiocatoreByUserId(user.id);
-    const giocatore = null; // Temporaneamente disabilitato per incompatibilità schema DB
-    let dirigente = null;
-    try {
-      dirigente = await dirigenteDao.getDirigenteByUserId(user.id);
-    } catch (dirErr) {
-      console.error("Errore recupero dirigente:", dirErr);
-    }
-
-    // Recupera preferenze sportive dalla tabella dedicata
-    try {
-      const preferenze = await daoPreferenze.getByUtenteId(user.id);
-      user.ruolo_preferito = (preferenze && preferenze.ruolo_preferito) || "";
-      user.piede_preferito = (preferenze && preferenze.piede_preferito) || "";
-    } catch (e) {
-      console.error("Errore recupero preferenze:", e);
-      user.ruolo_preferito = "";
-      user.piede_preferito = "";
-    }
-
-    // Recupera dati personali (data_nascita, codice_fiscale)
-    try {
-      const datiP = await daoDatiPersonali.getByUtenteId(user.id);
-      // Normalizza data_nascita a stringa "YYYY-MM-DD" (pg può restituire oggetto Date)
-      const rawDateAdmin = (datiP && datiP.data_nascita) || null;
-      user.data_nascita =
-        rawDateAdmin instanceof Date
-          ? rawDateAdmin.toISOString().split("T")[0]
-          : rawDateAdmin
-          ? String(rawDateAdmin).split("T")[0]
-          : "";
-      user.codice_fiscale = (datiP && datiP.codice_fiscale) || "";
-    } catch (e) {
-      console.error("Errore recupero dati personali:", e);
-      user.data_nascita = "";
-      user.codice_fiscale = "";
-    }
-
-    // Recupera statistiche e attività recenti
-    let stats = {
-      prenotazioni_totali: 0,
-      recensioni_totali: 0,
-      prenotazioni_mese: 0,
-      recensioni_mese: 0,
-    };
-    let activity = { prenotazioni: [], recensioni: [] };
-
-    try {
-      stats = (await userDao.getUserStats(user.id)) || stats;
-    } catch (statsErr) {
-      console.error("Errore recupero statistiche:", statsErr);
-    }
-
-    try {
-      activity = (await userDao.getUserRecentActivity(user.id)) || activity;
-    } catch (activityErr) {
-      console.error("Errore recupero attività:", activityErr);
-    }
-
-    // Recupera notizie ed eventi personali per dirigenti e admin
-    let notiziePersonali = [];
-    let eventiPersonali = [];
-    const isDirigenteArray = Array.isArray(dirigente)
-      ? dirigente.length > 0
-      : !!dirigente;
-    if (isDirigenteArray || user.isAdmin) {
-      try {
-        notiziePersonali = await notizieDao.getNotiziePersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero notizie personali:", err);
-      }
-      try {
-        eventiPersonali = await eventiDao.getEventiPersonali(user.id);
-      } catch (err) {
-        console.error("Errore recupero eventi personali:", err);
-      }
-    }
-
-    res.render("profilo", {
-      user,
-      imageUrl,
-      giocatore,
-      dirigente,
-      stats,
-      activity,
-      notiziePersonali,
-      eventiPersonali,
-      isLogged: true,
-    });
-  } catch (err) {
-    console.error("Errore nel caricamento del profilo admin:", err);
-    res.status(500).render("error", {
-      error: { message: "Errore nel caricamento del profilo" },
-    });
-  }
-});
+// Il profilo è uno solo
+router.get("/admin/profilo", (req, res) => res.redirect("/profilo"));
 
 // Route per la gestione campionati
 router.get("/admin/campionati", isLoggedIn, isAdmin, async (req, res) => {

@@ -29,7 +29,7 @@
             <% if (p.sottotitolo) { %><p><%= p.sottotitolo %></p><% } %>
         </header>
 
-        <form class="fp<%= p.anteprima ? ' con-anteprima' : '' %>" id="formPagina" method="post" novalidate data-azione="<%= p.azione %>" data-metodo="<%= p.metodo %>" data-formato="<%= p.formato %>" data-indietro="<%= p.indietro %>" data-fissi="<%= JSON.stringify(p.fissi || {}) %>"<% if (p.prepara) { %> data-prepara="<%= p.prepara %>"<% } %>>
+        <form class="fp<%= p.anteprima ? ' con-anteprima' : '' %>" id="formPagina" method="post" novalidate data-azione="<%= p.azione %>" data-metodo="<%= p.metodo %>" data-formato="<%= p.formato %>" data-indietro="<%= p.dopo || p.indietro %>" data-fissi="<%= JSON.stringify(p.fissi || {}) %>"<% if (p.prepara) { %> data-prepara="<%= p.prepara %>"<% } %>>
             <div class="fp-sezioni">
                 <% if (p.foto) { %><img class="fp-foto" src="<%= p.foto %>" alt=""><% } %>
                 <% p.sezioni.forEach((s, i) => { %>

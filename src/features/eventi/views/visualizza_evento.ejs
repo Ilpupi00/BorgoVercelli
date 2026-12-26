@@ -83,6 +83,15 @@
             </article>
         <% } %>
         <%- include('partials/documenti') %>
+        <% if (evento.pubblicato) { %>
+        <div class="art-share">
+            <% if (new Date(evento.data_fine || evento.data_inizio) > new Date()) { %><a class="btn btn-primary btn-sm" href="/evento/<%= evento.id %>/calendario.ics"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Aggiungi al calendario</a><% } %>
+            <span>Condividi</span>
+            <button type="button" class="btn btn-soft btn-sm share-btn" data-platform="whatsapp"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</button>
+            <button type="button" class="btn btn-soft btn-sm share-btn" data-platform="facebook"><i class="bi bi-facebook" aria-hidden="true"></i> Facebook</button>
+            <button type="button" class="btn btn-soft btn-sm share-btn" data-platform="copy"><i class="bi bi-link-45deg" aria-hidden="true"></i> Copia link</button>
+        </div>
+        <% } %>
         <a href="/eventi" class="art-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tutti gli eventi</a>
     </main>
 

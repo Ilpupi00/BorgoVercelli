@@ -4,6 +4,22 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.8.0] - 2026-12-26
+
+### Novità
+- Profilo tutto nuovo: le prossime partite in cima, poi badge, dati, sicurezza, notifiche e tema in una pagina sola, comoda anche da telefono.
+
+![Pagina del profilo con le prossime partite, i badge e i dati personali](/assets/images/changelog/2.8.0-profilo.jpg)
+
+- "Aggiungi al calendario" per le tue prenotazioni e per gli eventi: finiscono nell'agenda del telefono o del computer.
+- Gli eventi si condividono su WhatsApp e Facebook, oppure copiando il link.
+- "Prenota di nuovo" sulle prenotazioni passate: riapre subito lo stesso campo.
+
+### Solo per gli admin
+- In cima al pannello trovi le partite di oggi, le prenotazioni da confermare, gli eventi vicini e i nuovi utenti.
+- Avvisi: mandi una notifica a tutti o solo allo staff, dopo averla provata su di te.
+- Dalla scheda di un utente puoi disconnetterlo da tutti i suoi dispositivi.
+
 ## [2.7.0] - 2026-12-26
 
 ### Novità
