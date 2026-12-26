@@ -9,11 +9,20 @@
     ['/prenotazione', 'Prenotazione'],
     ['/notizie/all', 'Notizie'],
     ['/eventi', 'Eventi'],
-    ['/contatti', 'Contatti'],
+  ];
+  // Voci del menu "Altro": pagina, nome, cosa ci trovi, icona
+  const _altro = [
+    ['/badge', 'Badge', 'L\'album di figurine da completare', 'bi-shield-check'],
+    ['/changelog', 'Novità', 'Cosa cambia sul sito', 'bi-stars'],
+    ['/recensioni', 'Recensioni', 'Cosa dicono di noi', 'bi-chat-quote'],
+    ['/regolamento', 'Regolamento', 'Le regole di sito e campi', 'bi-journal-text'],
+    ['/contatti', 'Contatti', 'Scrivici o chiamaci', 'bi-envelope'],
   ];
   // La voce resta accesa anche nelle pagine interne (es. /prenotazione/campo/1)
   const attiva = (href) => currentPath === href || String(currentPath).startsWith(href + '/');
+  const _inAltro = _altro.some(([href]) => attiva(href));
 %>
+<link rel="stylesheet" href="/assets/styles/menu-altro.css?v=1">
 <header class="ui-nav<%= _overHero ? ' is-over-hero' : '' %>" id="site-nav">
   <div class="ui-wrap">
     <nav class="ui-nav-in" aria-label="Menu principale">
@@ -27,6 +36,14 @@
           <% _links.forEach(([href, label], i) => { %>
             <li style="--i:<%= i %>"><a class="ui-nav-link<%= attiva(href) ? ' active' : '' %>" href="<%= href %>"<%- attiva(href) ? ' aria-current="page"' : '' %>><%= label %></a></li>
           <% }) %>
+          <li class="ui-altro" style="--i:<%= _links.length %>">
+            <button type="button" class="ui-nav-link ui-altro-apri<%= _inAltro ? ' active' : '' %>" id="menu-altro" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">Altro <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+            <ul class="dropdown-menu ui-altro-menu" aria-labelledby="menu-altro">
+              <% _altro.forEach(([href, label, cosa, icona], i) => { %>
+                <li style="--i:<%= _links.length + i %>"><a class="dropdown-item" href="<%= href === '/recensioni' ? '/recensioni/all' : href %>"<%- attiva(href) ? ' aria-current="page"' : '' %>><i class="bi <%= icona %>" aria-hidden="true"></i><span><b><%= label %></b><small><%= cosa %></small></span></a></li>
+              <% }) %>
+            </ul>
+          </li>
         </ul>
         <form class="ui-nav-search" role="search" action="/search" method="GET">
           <i class="bi bi-search" aria-hidden="true"></i>
