@@ -496,4 +496,8 @@ function creaElencoPrenotazioni(prenotazioni, { oggi, giorniConservazione }) {
   return wb;
 }
 
-module.exports = { creaReportPrenotazioni, creaElencoPrenotazioni, STATI };
+module.exports = {
+  creaReportPrenotazioni, creaElencoPrenotazioni, STATI,
+  // Stile comune agli altri file Excel del sito
+  stile: { FONT, TESTO, GRIGIO, riempi, bordoSotto, impostaStampa, intestazione, testataTabella },
+};

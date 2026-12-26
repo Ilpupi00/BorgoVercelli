@@ -277,6 +277,7 @@ exports.getDirigenteByUserId = function (userId) {
       FROM DIRIGENTI_SQUADRE ds
       LEFT JOIN SQUADRE s ON ds.squadra_id = s.id
       WHERE ds.utente_id = ? AND ds.attivo = true
+        AND (ds.data_scadenza IS NULL OR ds.data_scadenza >= CURRENT_DATE)
     `;
     db.all(sql, [userId], (err, dirigenti) => {
       if (err)

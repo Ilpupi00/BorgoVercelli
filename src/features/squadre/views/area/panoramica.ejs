@@ -1,0 +1,86 @@
+<%- include('_testa', { scheda: '' }) %>
+<%
+  const prossimo = prossimi[0];
+  const link = (s) => (s.id ? `${radice}/appello/${s.id}` : `${radice}/appello/nuovo?data=${s.data}&ora=${s.ora_inizio}`);
+  const nomeDi = (s) => s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento');
+  const quando = (d) => (d === oggi ? 'Oggi' : d === cal.sommaGiorni(oggi, 1) ? 'Domani' : cal.dataEstesa(d));
+  const ultime = fatte.slice(-14);
+  const segnati = fatte.reduce((n, s) => n + s.segnati, 0);
+  const media = segnati ? Math.round((fatte.reduce((n, s) => n + s.presenti, 0) / segnati) * 100) : null;
+  const contati = rosa.filter((g) => g.segnati >= 3);
+  const assidui = [...contati].sort((a, b) => b.percentuale - a.percentuale || b.presenti - a.presenti).slice(0, 5);
+  const lontani = contati.filter((g) => g.percentuale < 60).sort((a, b) => a.percentuale - b.percentuale).slice(0, 5);
+%>
+<div class="as-inizio">
+    <section class="as-prossimo" aria-labelledby="prossimoTitolo">
+        <% if (prossimo) { %>
+        <time datetime="<%= prossimo.data %>"><span><%= cal.dataEstesa(prossimo.data, { weekday: 'long' }) %></span><b><%= Number(prossimo.data.slice(8)) %></b><span><%= cal.dataEstesa(prossimo.data, { month: 'long' }) %></span></time>
+        <div>
+            <p><%= quando(prossimo.data) === cal.dataEstesa(prossimo.data) ? 'Prossimo appuntamento' : quando(prossimo.data) %></p>
+            <h2 id="prossimoTitolo"><%= nomeDi(prossimo) %></h2>
+            <p>Dalle <%= prossimo.ora_inizio %><% if (prossimo.ora_fine) { %> alle <%= prossimo.ora_fine %><% } %><% if (prossimo.luogo) { %>, <%= prossimo.luogo %><% } %></p>
+            <a class="btn btn-lg btn-primary" href="<%= link(prossimo) %>"><%= prossimo.data === oggi ? "Fai l'appello" : 'Apri' %></a>
+        </div>
+        <% } else { %>
+        <div>
+            <h2 id="prossimoTitolo">Nessun allenamento in programma</h2>
+            <p>Scegli i giorni in cui la squadra si allena di solito: gli appelli si preparano da soli.</p>
+            <a class="btn btn-lg btn-primary" href="<%= radice %>/allenamenti">Scegli i giorni</a>
+        </div>
+        <% } %>
+    </section>
+
+    <section class="as-settimana" aria-labelledby="settimanaTitolo">
+        <div class="as-riga-titolo"><h2 id="settimanaTitolo">La settimana tipo</h2><a href="<%= radice %>/allenamenti">Modifica</a></div>
+        <ol>
+            <% cal.GIORNI.forEach((nome, i) => { const del = orari.filter((o) => o.giorno === i + 1); %>
+            <li class="<%= del.length ? 'is-pieno' : '' %><%= cal.giornoSettimana(oggi) === i + 1 ? ' is-oggi' : '' %>"><span aria-hidden="true"><%= nome.slice(0, 3) %></span><span class="visually-hidden"><%= nome %>:</span>
+                <% if (!del.length) { %><small>Riposo</small><% } %>
+                <% del.forEach((o) => { %><b><%= o.ora_inizio %></b><small><%= o.ora_fine %></small><% }) %></li>
+            <% }) %>
+        </ol>
+        <div class="as-veloci">
+            <a class="btn btn-outline-secondary" href="<%= radice %>/appello/nuovo">Allenamento extra</a>
+            <a class="btn btn-outline-secondary" href="<%= radice %>/appello/nuovo?tipo=partita">Partita</a>
+        </div>
+    </section>
+</div>
+
+<% if (!rosa.length) { %>
+<div class="ui-empty as-vuoto"><p>La rosa è vuota. Aggiungi i giocatori per iniziare a segnare le presenze.</p><a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a></div>
+<% } %>
+
+<% if (daFare.length) { %>
+<section class="as-dafare" aria-labelledby="dafareTitolo">
+    <h2 id="dafareTitolo"><%= daFare.length === 1 ? 'Un appello da fare' : `${daFare.length} appelli da fare` %></h2>
+    <ul>
+        <% daFare.slice(0, 6).forEach((s) => { %><li><a href="<%= link(s) %>"><b><%= quando(s.data) %></b><span><%= nomeDi(s) %>, ore <%= s.ora_inizio %></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li><% }) %>
+    </ul>
+</section>
+<% } %>
+
+<% if (fatte.length) { %>
+<div class="as-numeri">
+    <section aria-labelledby="andamentoTitolo">
+        <h2 id="andamentoTitolo"><b><%= media %>%</b> di presenze in stagione</h2>
+        <p><%= fatte.filter((s) => s.tipo === 'allenamento').length %> allenamenti e <%= fatte.filter((s) => s.tipo === 'partita').length %> partite con l'appello fatto</p>
+        <ol class="as-barre">
+            <% ultime.forEach((s) => { const q = Math.round((s.presenti / s.segnati) * 100); %>
+            <li><a href="<%= link(s) %>" aria-label="<%= nomeDi(s) %> del <%= cal.dataEstesa(s.data) %>: <%= s.presenti %> presenti su <%= s.segnati %>"><b><%= s.presenti %></b><span class="<%= s.tipo === 'partita' ? 'is-partita' : '' %>" style="--q: <%= q %>"></span><small><%= Number(s.data.slice(8)) %>/<%= Number(s.data.slice(5, 7)) %></small></a></li>
+            <% }) %>
+        </ol>
+        <% if (ultime.some((s) => s.tipo === 'partita')) { %><p class="as-legenda"><span></span>Allenamento <span class="is-partita"></span>Partita</p><% } %>
+    </section>
+    <% if (contati.length) { %>
+    <section aria-labelledby="assiduiTitolo">
+        <h2 id="assiduiTitolo">I più presenti</h2>
+        <ul class="as-elenchetto"><% assidui.forEach((g) => { %><li><a href="<%= radice %>/giocatori/<%= g.id %>/scheda"><%= g.nome %> <%= g.cognome %></a><b><%= g.percentuale %>%</b></li><% }) %></ul>
+        <% if (lontani.length) { %>
+        <h2>Vengono poco</h2>
+        <ul class="as-elenchetto is-poco"><% lontani.forEach((g) => { %><li><a href="<%= radice %>/giocatori/<%= g.id %>/scheda"><%= g.nome %> <%= g.cognome %></a><b><%= g.percentuale %>%</b></li><% }) %></ul>
+        <% } %>
+    </section>
+    <% } %>
+</div>
+<% } %>
+<%- include('_coda') %>

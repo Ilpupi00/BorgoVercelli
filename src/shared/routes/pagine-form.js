@@ -248,6 +248,7 @@ const suSquadra = (descrivi) => [isLoggedIn, isSquadraDirigente, pagina(async (r
 })];
 
 const paginaGiocatore = (squadra, g = {}, foto = "") => ({
+  indietro: g.id ? `/squadre/gestione/${squadra.id}/giocatori/${g.id}/scheda` : `/squadre/gestione/${squadra.id}/rosa`, indietroTesto: g.id ? "Scheda" : "Rosa",
   titolo: g.id ? `${g.nome} ${g.cognome}` : "Nuovo giocatore", sottotitolo: squadra.nome,
   azione: `/squadre/${squadra.id}/giocatori${g.id ? `/${g.id}` : ""}`, metodo: g.id ? "PUT" : "POST", formato: "multipart",
   salva: g.id ? "Salva modifiche" : "Aggiungi alla rosa",
@@ -277,6 +278,7 @@ router.get("/squadre/gestione/:id(\\d+)/giocatori/:voce(\\d+)", ...suSquadra(asy
 }));
 
 const paginaDirigente = (squadra, d) => ({
+  indietro: `/squadre/gestione/${squadra.id}/staff`, indietroTesto: "Staff",
   titolo: d ? `${d.nome} ${d.cognome}` : "Nuovo dirigente", sottotitolo: squadra.nome,
   azione: `/squadre/${squadra.id}/dirigenti${d ? `/${d.id}` : ""}`, metodo: d ? "PUT" : "POST",
   salva: d ? "Salva modifiche" : "Aggiungi allo staff",
@@ -295,9 +297,25 @@ const paginaDirigente = (squadra, d) => ({
 
 router.get("/squadre/gestione/:id(\\d+)/dirigenti/nuovo", isLoggedIn, isStaffOrAdmin, ...suSquadra((squadra) => paginaDirigente(squadra)));
 
-router.get("/squadre/gestione/:id(\\d+)/dirigenti/:voce(\\d+)", ...suSquadra(async (squadra, req, res) => {
+router.get("/squadre/gestione/:id(\\d+)/dirigenti/:voce(\\d+)", isLoggedIn, isStaffOrAdmin, ...suSquadra(async (squadra, req, res) => {
   const d = (await dirigentiDao.getDirigentiBySquadra(squadra.id)).find((x) => String(x.id) === req.params.voce);
   return d ? paginaDirigente(squadra, d) : nonTrovato(res, "Dirigente non trovato");
+}));
+
+router.get("/squadre/gestione/:id(\\d+)/impostazioni", isLoggedIn, isAdmin, ...suSquadra(async (squadra) => {
+  const logo = squadra.id_immagine ? await galleriaDao.getImmagineById(squadra.id_immagine) : null;
+  return {
+    titolo: "Nome, categoria e logo", sottotitolo: squadra.nome,
+    azione: `/squadre/${squadra.id}`, metodo: "PUT", formato: "multipart", salva: "Salva modifiche",
+    sezioni: [
+      { titolo: "La squadra", campi: [
+        { nome: "nome", etichetta: "Nome", valore: squadra.nome, obbligatorio: true, meta: true },
+        { nome: "categoria", etichetta: "Categoria", tipo: "scelta", valore: squadra.categoria || "", meta: true, opzioni: opzioni(["", "Ricavala dal nome"], ...CATEGORIE.map((c) => [c.nome, `${c.nome}, ${c.inCampo} in campo`])) },
+        { nome: "anno", etichetta: "Anno", tipo: "number", valore: squadra.anno_fondazione, min: 1900, max: new Date().getFullYear(), obbligatorio: true, meta: true },
+      ] },
+      { titolo: "Logo", nota: "Fino a 5 MB.", campi: [{ nome: "logo", etichetta: "Scegli un logo", tipo: "foto", anteprima: logo && logo.url }] },
+    ],
+  };
 }));
 
 /* ---------- Galleria, popup, temi, campionati ---------- */

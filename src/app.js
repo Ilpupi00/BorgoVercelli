@@ -53,6 +53,7 @@ const routesRegistrazione = require("./features/auth/routes/login_register");
 const routesOAuth = require("./features/auth/routes/oauth");
 const routesRecensioni = require("./features/recensioni/routes/recensioni");
 const routesSquadre = require("./features/squadre/routes/squadre");
+const routesAreaSquadra = require("./features/squadre/routes/area-squadra");
 const routesGalleria = require("./features/galleria/routes/galleria");
 const routesPrenotazione = require("./features/prenotazioni/routes/prenotazione");
 const routesAdmin = require("./features/admin/routes/admin");
@@ -595,6 +596,7 @@ app.use("/", routesSession); // Gestione sessioni
 app.use("/", routesRecensioni); // Sistema recensioni
 app.use("/", routesSendEmail); // Invio email
 app.use("/", routesSquadre); // Gestione squadre
+app.use("/", routesAreaSquadra); // Area allenatori: presenze, voti, note
 app.use("/", routesGalleria); // Galleria immagini
 app.use("/prenotazione", routesPrenotazione); // Sistema prenotazioni
 app.use("/", routesAdmin); // Pannello amministrazione

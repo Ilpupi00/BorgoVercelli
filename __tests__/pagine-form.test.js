@@ -92,7 +92,7 @@ describe("le vecchie finestre non tornano", () => {
   it.each([
     ["admin/views/Contenuti/Gestore_Utenti", "creaModal"], ["admin/views/Contenuti/Gestione_Campi", "addCampoModal"],
     ["admin/views/Contenuti/Gestione_Prenotazione", "modificaPrenotazioneModal"], ["admin/views/Contenuti/Gestione_Pops", "modalPop"],
-    ["admin/views/GestioneTemi", "creaTemaModal"], ["squadre/views/modifica_squadra", "modalGiocatore"], ["auth/views/profilo", "editProfileModal"],
+    ["admin/views/GestioneTemi", "creaTemaModal"], ["auth/views/profilo", "editProfileModal"],
   ])("%s", (vista, id) => {
     expect(fs.readFileSync(path.join(__dirname, "../src/features", `${vista}.ejs`), "utf8")).not.toContain(id);
   });

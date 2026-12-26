@@ -6,6 +6,7 @@
  */
 const { body, param, query, validationResult } = require("express-validator");
 const { CATEGORIE } = require("../../shared/utils/categorie-squadra");
+const calendario = require("../../shared/utils/calendario-allenamenti");
 
 // ============================================================
 // Helper: middleware che controlla gli errori di validazione
@@ -537,6 +538,46 @@ const validateSquadraAlias = [
   handleValidation,
 ];
 
+/** Area allenatori: appello, giorni di allenamento, note */
+const ORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const oraDopo = (fine, inizio) => {
+  if (fine <= inizio) throw new Error("L'ora di fine deve venire dopo quella di inizio.");
+  return true;
+};
+const testoBreve = (campo, massimo, etichetta) =>
+  body(campo).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: massimo }).withMessage(`${etichetta}: al massimo ${massimo} caratteri.`);
+const validateAppello = [
+  body("data").isString().bail().custom((v) => calendario.dataValida(v) && v >= "2000-01-01" && v <= calendario.sommaGiorni(calendario.oggi(), 366)).withMessage("Scegli una data valida."),
+  body("ora_inizio").isString().bail().matches(ORA).withMessage("Scegli l'ora di inizio."),
+  body("ora_fine").optional({ values: "falsy" }).isString().bail().matches(ORA).withMessage("L'ora di fine non è valida.").bail().custom((v, { req }) => oraDopo(v, req.body.ora_inizio)),
+  body("tipo").isIn(["allenamento", "partita"]).withMessage("Scegli allenamento o partita."),
+  body("annullata").optional().isBoolean({ strict: true }).withMessage("Valore non valido."),
+  testoBreve("titolo", 120, "Titolo"),
+  testoBreve("luogo", 120, "Luogo"),
+  testoBreve("note", 2000, "Appunti"),
+  body("presenze").optional().isArray({ max: 100 }).withMessage("Elenco delle presenze non valido."),
+  body("presenze.*.id").isInt({ min: 1, max: 2147483647 }).withMessage("Giocatore non valido.").toInt(),
+  body("presenze.*.stato").isIn(Object.keys(calendario.STATI)).withMessage("Presenza non valida."),
+  body("presenze.*.voto").optional({ values: "null" }).custom((v) => typeof v === "number" && v >= 1 && v <= 10 && Number.isInteger(v * 2)).withMessage("Il voto va da 1 a 10, anche con il mezzo."),
+  body("presenze.*.nota").optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 300 }).withMessage("Nota: al massimo 300 caratteri."),
+  body("presenze").custom((v) => !Array.isArray(v) || new Set(v.map((p) => p && p.id)).size === v.length).withMessage("Un giocatore compare due volte."),
+  handleValidation,
+];
+const validateOrari = [
+  body("orari").isArray({ max: 14 }).withMessage("Elenco dei giorni non valido."),
+  body("orari.*.giorno").isInt({ min: 1, max: 7 }).withMessage("Giorno non valido.").toInt(),
+  body("orari.*.ora_inizio").isString().bail().matches(ORA).withMessage("Scegli l'ora di inizio di ogni giorno."),
+  body("orari.*.ora_fine").isString().bail().matches(ORA).withMessage("Scegli l'ora di fine di ogni giorno."),
+  body("orari.*.luogo").optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 120 }).withMessage("Luogo: al massimo 120 caratteri."),
+  body("orari").custom((v) => !Array.isArray(v) || v.every((o) => o && oraDopo(o.ora_fine, o.ora_inizio))),
+  body("orari").custom((v) => !Array.isArray(v) || new Set(v.map((o) => o && `${o.giorno} ${o.ora_inizio}`)).size === v.length).withMessage("Due allenamenti hanno lo stesso giorno e la stessa ora."),
+  handleValidation,
+];
+const validateNotaGiocatore = [
+  body("testo").isString().bail().trim().isLength({ min: 1, max: 2000 }).withMessage("Scrivi una nota, al massimo 2000 caratteri."),
+  handleValidation,
+];
+
 /** POST /squadre/:id/dirigenti */
 const validateAddDirigente = [
   body("userId")
@@ -825,6 +866,9 @@ module.exports = {
   validateAddDirigente,
   validateUpdateDirigente,
   validateGiocatore,
+  validateAppello,
+  validateOrari,
+  validateNotaGiocatore,
   // Eventi
   validateEvento,
   // Admin

@@ -1,0 +1,40 @@
+<%
+  const schede = [['', 'Panoramica'], ['/presenze', 'Foglio presenze'], ['/rosa', 'Rosa'], ['/allenamenti', 'Allenamenti'], ['/staff', 'Staff']];
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title><%= titolo %>, <%= squadra.nome %> - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/area-squadra.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script type="module" src="/assets/scripts/area-squadra.js?v=1"></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="as">
+        <header class="as-testa">
+            <div class="ui-wrap">
+                <div class="as-nome">
+                    <div>
+                        <p><%= categoria ? `${categoria.nome}, ${categoria.inCampo} in campo` : 'Area squadra' %></p>
+                        <h1><%= squadra.nome %></h1>
+                    </div>
+                    <div class="as-altre">
+                        <% altre.forEach(([id, nome]) => { %><a href="/squadre/gestione/<%= id %>">Passa a <%= nome %></a><% }) %>
+                        <% if (direzione) { %><a href="<%= user.tipo_utente_id === 1 ? '/admin/squadre' : '/squadre' %>">Tutte le squadre</a><% } %>
+                        <% if (user.tipo_utente_id === 1) { %><a href="<%= radice %>/impostazioni">Nome, categoria e logo</a><% } %>
+                    </div>
+                </div>
+                <nav class="as-schede" aria-label="Sezioni della squadra">
+                    <% schede.forEach(([via, nome]) => { %><a href="<%= radice + via %>"<%- via === scheda ? ' aria-current="page"' : '' %>><%= nome %></a><% }) %>
+                </nav>
+            </div>
+        </header>
+        <div class="ui-wrap as-corpo">

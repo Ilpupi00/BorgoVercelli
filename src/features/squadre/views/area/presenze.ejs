@@ -1,0 +1,45 @@
+<%- include('_testa', { scheda: '/presenze' }) %>
+<%
+  const casella = new Map(caselle.map((c) => [`${c.seduta_id}-${c.giocatore_id}`, c]));
+  const nomeMese = cal.dataEstesa(mese.dal, { month: 'long', year: 'numeric' });
+  const num = (v) => v.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+  const apri = (s) => (s.id ? `${radice}/appello/${s.id}` : `${radice}/appello/nuovo?data=${s.data}&ora=${s.ora_inizio}`);
+%>
+<div class="as-barra">
+    <div class="as-mese">
+        <a class="as-freccia" href="?mese=<%= mese.prima %>" aria-label="Mese precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+        <h2><%= nomeMese %></h2>
+        <a class="as-freccia" href="?mese=<%= mese.dopo %>" aria-label="Mese successivo"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="as-azioni">
+        <a class="btn btn-outline-secondary" href="<%= radice %>/presenze/excel?mese=<%= mese.valore %>">Excel del mese</a>
+        <a class="btn btn-outline-secondary" href="<%= radice %>/presenze/excel">Excel della stagione</a>
+        <a class="btn btn-primary" href="<%= radice %>/appello/nuovo">Nuovo appello</a>
+    </div>
+</div>
+
+<% if (!rosa.length) { %>
+<div class="ui-empty"><p>La rosa è vuota. Aggiungi i giocatori per iniziare a segnare le presenze.</p><a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a></div>
+<% } else if (!colonne.length) { %>
+<div class="ui-empty"><p>Nessun allenamento e nessuna partita in questo mese.</p></div>
+<% } else { %>
+<div class="as-registro" tabindex="0" role="region" aria-label="Foglio presenze di <%= nomeMese %>">
+    <table>
+        <thead><tr><th scope="col">Giocatore</th>
+            <% colonne.forEach((s) => { %><th scope="col"<% if (s.id) { %> id="s<%= s.id %>"<% } %> class="<%= s.tipo === 'partita' ? 'is-partita' : '' %><%= s.id ? '' : ' is-vuota' %>"><a href="<%= apri(s) %>" title="<%= s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento') %>, <%= cal.dataEstesa(s.data) %> ore <%= s.ora_inizio %>"><span><%= cal.dataEstesa(s.data, { weekday: 'short' }) %></span><b><%= Number(s.data.slice(8)) %></b><small><%= !s.segnati ? 'Da fare' : s.tipo === 'partita' ? 'Partita' : s.ora_inizio %></small></a></th><% }) %>
+            <th scope="col" class="is-totale">Mese</th><th scope="col" class="is-totale">Stagione</th><th scope="col" class="is-totale">Voto</th></tr></thead>
+        <tbody>
+            <% rosa.forEach((g) => { const mie = colonne.map((s) => casella.get(`${s.id}-${g.id}`)); const viste = mie.filter(Boolean); const si = viste.filter((c) => c.stato === 'presente' || c.stato === 'ritardo').length; %>
+            <tr><th scope="row"><a href="<%= radice %>/giocatori/<%= g.id %>/scheda"><%= g.cognome %> <span><%= g.nome %></span></a></th>
+                <% mie.forEach((c) => { %><td><% if (c) { const s = cal.STATI[c.stato]; %><span class="as-casella is-<%= s.sigla %>"<% if (c.nota) { %> title="<%= c.nota %>"<% } %>><abbr title="<%= s.nome %>"><%= s.sigla %></abbr><% if (c.voto !== null) { %><small><%= num(c.voto) %></small><% } %></span><% } else { %><span class="as-casella" aria-label="Non segnato"></span><% } %></td><% }) %>
+                <td class="is-totale"><%= viste.length ? `${si}/${viste.length}` : '' %></td><td class="is-totale"><%= g.percentuale === null ? '' : g.percentuale + '%' %></td><td class="is-totale"><%= g.media === null ? '' : num(g.media) %></td></tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+<ul class="as-sigle"><% Object.values(cal.STATI).forEach((s) => { %><li><span class="as-casella is-<%= s.sigla %>"><%= s.sigla %></span><%= s.nome %></li><% }) %></ul>
+<% } %>
+<% if (annullate.length) { %>
+<p class="as-annullate">Annullati: <% annullate.forEach((s, i) => { %><%= i ? ', ' : '' %><a href="<%= apri(s) %>"><%= cal.dataEstesa(s.data) %></a><% }) %></p>
+<% } %>
+<%- include('_coda') %>

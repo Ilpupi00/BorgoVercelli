@@ -1,0 +1,70 @@
+<%- include('_testa', { scheda: '/rosa' }) %>
+<%
+  const g = giocatore;
+  const num = (v) => v.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+  const voti = storico.filter((s) => s.voto !== null).slice(0, 20).reverse();
+  const X = (i) => (voti.length < 2 ? 300 : 40 + (i * 548) / (voti.length - 1));
+  const basso = Math.min(4, ...voti.map((v) => Math.floor(v.voto)));
+  const Y = (v) => 156 - ((v - basso) / (10 - basso)) * 142;
+%>
+<div class="as-scheda">
+    <aside>
+        <a class="as-indietro" href="<%= radice %>/rosa"><i class="bi bi-chevron-left" aria-hidden="true"></i>Rosa</a>
+        <%- include('_faccia', { g }) %>
+        <h2><span><%= g.nome %></span> <%= g.cognome %></h2>
+        <p><%= [g.ruolo, g.numero_maglia && `numero ${g.numero_maglia}`, g.data_nascita && `classe ${g.data_nascita.slice(0, 4)}`].filter(Boolean).join(', ') %></p>
+        <a class="btn btn-outline-secondary" href="<%= radice %>/giocatori/<%= g.id %>">Modifica i dati</a>
+    </aside>
+    <div>
+        <section aria-labelledby="stagioneTitolo">
+            <h3 id="stagioneTitolo">Stagione</h3>
+            <% if (g.segnati) { %>
+            <p class="as-grande"><b><%= g.percentuale %>%</b> di presenze, <%= g.presenti %> su <%= g.segnati %></p>
+            <div class="as-composta" role="img" aria-label="<%= g.presenti - g.ritardi %> volte presente, <%= g.ritardi %> in ritardo, <%= g.assenze %> assente, <%= g.giustificate %> giustificato">
+                <% [['P', g.presenti - g.ritardi], ['R', g.ritardi], ['A', g.assenze], ['G', g.giustificate]].forEach(([s, n]) => { if (n) { %><span class="is-<%= s %>" style="flex-grow: <%= n %>"></span><% } }) %>
+            </div>
+            <ul class="as-sigle"><% [['P', 'In orario', g.presenti - g.ritardi], ['R', 'In ritardo', g.ritardi], ['A', 'Assente', g.assenze], ['G', 'Giustificato', g.giustificate]].forEach(([s, nome, n]) => { %><li><span class="as-casella is-<%= s %>"><%= n %></span><%= nome %></li><% }) %></ul>
+            <% } else { %><p class="as-tenue">Nessun appello in questa stagione.</p><% } %>
+        </section>
+
+        <% if (voti.length) { %>
+        <section aria-labelledby="votiTitolo">
+            <h3 id="votiTitolo">Voti</h3>
+            <p class="as-grande"><b><%= num(g.media) %></b> di media</p>
+            <svg class="as-grafico" viewBox="0 0 600 170" role="img" aria-label="Ultimi voti, dal più vecchio: <%= voti.map((v) => num(v.voto)).join(', ') %>">
+                <% [6, 10].forEach((v) => { %><line x1="26" x2="600" y1="<%= Y(v).toFixed(1) %>" y2="<%= Y(v).toFixed(1) %>"/><text x="<%= v === 6 ? 9 : 0 %>" y="<%= (Y(v) + 5).toFixed(1) %>"><%= v %></text><% }) %>
+                <polyline pathLength="1" points="<%= voti.map((v, i) => `${X(i).toFixed(1)},${Y(v.voto).toFixed(1)}`).join(' ') %>"/>
+                <% voti.forEach((v, i) => { %><circle cx="<%= X(i).toFixed(1) %>" cy="<%= Y(v.voto).toFixed(1) %>" r="6"><title><%= cal.dataEstesa(v.data) %>: <%= num(v.voto) %></title></circle><% }) %>
+            </svg>
+        </section>
+        <% } %>
+
+        <section aria-labelledby="noteTitolo">
+            <h3 id="noteTitolo">Note dello staff</h3>
+            <form class="as-nota" data-modulo="nota" data-azione="<%= radice %>/giocatori/<%= g.id %>/note" data-metodo="POST" novalidate>
+                <label class="visually-hidden" for="testoNota">Nuova nota</label>
+                <textarea class="form-control" id="testoNota" name="testo" rows="3" maxlength="2000" placeholder="Progressi, obiettivi, cose da ricordare" required></textarea>
+                <p class="as-errore" role="alert" hidden></p>
+                <div><small>La leggono solo lo staff e la dirigenza. Non scrivere informazioni sulla salute.</small><button class="btn btn-primary">Aggiungi</button></div>
+            </form>
+            <ul class="as-diario">
+                <% note.forEach((n) => { %>
+                <li><p><%= n.testo %></p><small><%= n.autore || 'Account eliminato' %>, <%= new Date(n.created_at).toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', year: 'numeric' }) %></small>
+                    <% if (direzione || n.autore_id === user.id) { %><button type="button" aria-label="Elimina questa nota" title="Elimina" data-elimina="<%= radice %>/giocatori/<%= g.id %>/note/<%= n.id %>" data-titolo="Eliminare questa nota?" data-testo="Non si può recuperare."><i class="bi bi-trash" aria-hidden="true"></i></button><% } %></li>
+                <% }) %>
+            </ul>
+        </section>
+
+        <% if (storico.length) { %>
+        <section aria-labelledby="storicoTitolo">
+            <h3 id="storicoTitolo">Tutti gli appelli</h3>
+            <ul class="as-storico">
+                <% storico.forEach((s) => { const st = cal.STATI[s.stato]; %>
+                <li><span class="as-casella is-<%= st.sigla %>"><abbr title="<%= st.nome %>"><%= st.sigla %></abbr></span><div><a href="<%= radice %>/appello/<%= s.id %>"><%= cal.dataEstesa(s.data) %></a><small><%= s.titolo || (s.tipo === 'partita' ? 'Partita' : 'Allenamento') %><% if (s.nota) { %>. <%= s.nota %><% } %></small></div><b><%= s.voto === null ? '' : num(s.voto) %></b></li>
+                <% }) %>
+            </ul>
+        </section>
+        <% } %>
+    </div>
+</div>
+<%- include('_coda') %>

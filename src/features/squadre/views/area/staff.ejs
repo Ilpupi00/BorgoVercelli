@@ -1,0 +1,20 @@
+<%- include('_testa', { scheda: '/staff' }) %>
+<div class="as-barra">
+    <h2><%= staff.length === 1 ? 'Una persona' : `${staff.length} persone` %></h2>
+    <% if (direzione) { %><div class="as-azioni"><a class="btn btn-primary" href="<%= radice %>/dirigenti/nuovo">Aggiungi allo staff</a></div><% } %>
+</div>
+<% if (!staff.length) { %><div class="ui-empty"><p>Nessuno segue ancora questa squadra.</p></div><% } %>
+<ul class="as-rosa is-staff">
+    <% staff.forEach((d) => { const scaduto = d.al && d.al < oggi; %>
+    <li>
+        <span class="as-faccia is-tonda" aria-hidden="true"><%= (String(d.nome || '').charAt(0) + String(d.cognome || '').charAt(0)).toUpperCase() %><% if (d.foto) { %><img src="<%= /^(https?:)?\//.test(d.foto) ? d.foto : '/' + d.foto %>" alt="" loading="lazy" onerror="this.remove()"><% } %></span>
+        <div class="as-chi"><b><%= d.cognome %></b> <%= d.nome %><small><%= d.ruolo %><% if (d.dal) { %>, dal <%= cal.dataEstesa(d.dal, { day: 'numeric', month: 'long', year: 'numeric' }) %><% } %></small></div>
+        <p class="as-accesso"><% if (scaduto) { %>Incarico scaduto: non entra più in quest'area<% } else if (![1, 2, 3, 4, 5].includes(d.tipo_utente_id)) { %>Non può ancora entrare: un admin deve dargli il ruolo Dirigente<% } %></p>
+        <% if (direzione) { %><div class="as-icone">
+            <a href="<%= radice %>/dirigenti/<%= d.id %>" aria-label="Modifica l'incarico di <%= d.nome %> <%= d.cognome %>" title="Modifica"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <button type="button" aria-label="Togli <%= d.nome %> <%= d.cognome %> dallo staff" title="Togli dallo staff" data-elimina="/squadre/<%= squadra.id %>/dirigenti/<%= d.id %>" data-titolo="Togliere <%= d.nome %> <%= d.cognome %> dallo staff?" data-testo="Non potrà più gestire questa squadra. Il suo account resta." data-si="Togli"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        </div><% } %>
+    </li>
+    <% }) %>
+</ul>
+<%- include('_coda') %>

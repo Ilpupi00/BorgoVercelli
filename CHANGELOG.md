@@ -4,6 +4,37 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.6.0] - 2026-12-26
+
+### Novità
+- Area della squadra per gli allenatori: il prossimo allenamento, gli appelli da fare, l'andamento delle presenze e chi viene poco, tutto in una pagina.
+
+![Panoramica della squadra con il prossimo allenamento, la settimana tipo e il grafico delle presenze](/assets/images/changelog/2.6.0-panoramica.jpg)
+
+- Giorni di allenamento tipici: li scegli una volta e gli appelli si preparano da soli. Partite, allenamenti extra e giorni annullati si gestiscono a parte.
+- Appello da bordo campo: presente, ritardo, assente o giustificato con un tocco, più voto e nota per ogni giocatore.
+
+![Appello di un allenamento con presenze, voti e note](/assets/images/changelog/2.6.0-appello.jpg)
+
+- Foglio presenze mese per mese, con i totali della stagione. Si scarica in Excel, con i totali già calcolati e un foglio per i voti.
+
+![Foglio presenze di novembre con presenze e voti dei giocatori](/assets/images/changelog/2.6.0-presenze.jpg)
+
+- Scheda di ogni giocatore: presenze, andamento dei voti e note dello staff.
+
+### Migliorato
+- La gestione della squadra ha pagine separate per rosa, allenamenti e staff, comode anche da telefono.
+- Voti e note li leggono solo lo staff di quella squadra e la dirigenza.
+
+### Corretto
+- Gli allenatori aprono di nuovo la pagina della loro squadra.
+- Chi gestisce una squadra non può modificare i giocatori di un'altra.
+- Un incarico scaduto non dà più accesso alla squadra.
+
+### Solo per gli admin
+- Solo la dirigenza può aggiungere o togliere persone dallo staff di una squadra.
+- Nome, categoria e logo della squadra si cambiano da una pagina dedicata.
+
 ## [2.5.0] - 2026-12-25
 
 ### Novità

@@ -1,0 +1,65 @@
+<%- include('_testa', { scheda: '/presenze' }) %>
+<%
+  const segnate = new Map(seduta.presenze.map((p) => [p.giocatore_id, p]));
+  const voti = Array.from({ length: 19 }, (_, i) => 10 - i / 2);
+  const partita = seduta.tipo === 'partita';
+%>
+<form class="as-appello" data-modulo="appello" data-azione="<%= radice %>/appello<%= seduta.id ? '/' + seduta.id : '' %>" data-metodo="<%= seduta.id ? 'PUT' : 'POST' %>" novalidate>
+    <div class="as-sopra">
+        <a class="as-indietro" href="<%= radice %>/presenze?mese=<%= seduta.data.slice(0, 7) %>"><i class="bi bi-chevron-left" aria-hidden="true"></i>Foglio presenze</a>
+        <h2><%= seduta.titolo || (partita ? 'Partita' : 'Allenamento') %></h2>
+        <p><%= cal.dataEstesa(seduta.data) %><% if (seduta.ora_inizio) { %>, <%= seduta.ora_inizio %><% if (seduta.ora_fine) { %>–<%= seduta.ora_fine %><% } %><% } %><% if (seduta.luogo) { %>, <%= seduta.luogo %><% } %></p>
+    </div>
+
+    <details class="as-dettagli"<%= aperta ? ' open' : '' %>>
+        <summary>Data, orario e appunti</summary>
+        <div>
+            <fieldset class="as-tipo"><legend>Tipo</legend>
+                <label><input type="radio" name="tipo" value="allenamento"<%= partita ? '' : ' checked' %>><span>Allenamento</span></label>
+                <label><input type="radio" name="tipo" value="partita"<%= partita ? ' checked' : '' %>><span>Partita</span></label>
+            </fieldset>
+            <label>Titolo <small>facoltativo</small><input class="form-control" name="titolo" maxlength="120" value="<%= seduta.titolo || '' %>" placeholder="Es. Contro la Pro Vercelli"></label>
+            <label>Giorno<input class="form-control" type="date" name="data" value="<%= seduta.data %>" required></label>
+            <label>Inizio<input class="form-control" type="time" name="ora_inizio" value="<%= seduta.ora_inizio %>" required></label>
+            <label>Fine<input class="form-control" type="time" name="ora_fine" value="<%= seduta.ora_fine || '' %>"></label>
+            <label>Luogo<input class="form-control" name="luogo" maxlength="120" value="<%= seduta.luogo || '' %>" placeholder="Es. Campo a 9"></label>
+            <label class="is-largo">Appunti <small>esercizi svolti, cosa riprendere la prossima volta</small><textarea class="form-control" name="note" rows="4" maxlength="2000"><%= seduta.note || '' %></textarea></label>
+            <label class="as-annullata is-largo"><input class="form-check-input" type="checkbox" name="annullata"<%= seduta.annullata ? ' checked' : '' %>>Annullato: non si conta nelle presenze</label>
+        </div>
+    </details>
+
+    <div class="as-rosa-appello"<%= seduta.annullata ? ' hidden' : '' %>>
+        <% if (!rosa.length) { %>
+        <div class="ui-empty"><p>La rosa è vuota.</p><a class="btn btn-primary" href="<%= radice %>/giocatori/nuovo">Aggiungi un giocatore</a></div>
+        <% } else { %>
+        <div class="as-strumenti">
+            <p class="as-conto" aria-live="polite"><b data-conto="presenti">0</b> presenti su <%= rosa.length %><span data-conto="restano"></span></p>
+            <button type="button" class="btn btn-outline-secondary" data-tutti>Segna presenti gli altri</button>
+        </div>
+        <ul class="as-lista">
+            <% rosa.forEach((g) => { const p = segnate.get(g.id) || {}; %>
+            <li data-giocatore="<%= g.id %>">
+                <%- include('_faccia', { g }) %>
+                <div class="as-chi"><b><%= g.cognome %></b> <%= g.nome %><small><%= g.ruolo || '' %></small></div>
+                <fieldset class="as-stati"><legend class="visually-hidden">Presenza di <%= g.nome %> <%= g.cognome %></legend>
+                    <% Object.entries(cal.STATI).forEach(([valore, s]) => { %><label class="is-<%= s.sigla %>"><input type="radio" name="stato-<%= g.id %>" value="<%= valore %>"<%= p.stato === valore ? ' checked' : '' %>><span><%= s.nome.replace('In r', 'R') %></span></label><% }) %>
+                </fieldset>
+                <div class="as-giudizio">
+                    <label><span class="visually-hidden">Voto di <%= g.nome %> <%= g.cognome %></span>
+                        <select class="form-select" data-voto><option value="">Voto</option><% voti.forEach((v) => { %><option value="<%= v %>"<%= p.voto === v ? ' selected' : '' %>><%= String(v).replace('.', ',') %></option><% }) %></select></label>
+                    <input class="form-control" data-nota maxlength="300" value="<%= p.nota || '' %>" placeholder="Nota" aria-label="Nota su <%= g.nome %> <%= g.cognome %>">
+                </div>
+            </li>
+            <% }) %>
+        </ul>
+        <p class="as-riservato">Voti e note li leggono solo lo staff di questa squadra e la dirigenza. Non scrivere informazioni sulla salute.</p>
+        <% } %>
+    </div>
+
+    <div class="as-salva">
+        <p class="as-errore" role="alert" hidden></p>
+        <% if (seduta.id) { %><button type="button" class="btn btn-outline-danger" data-elimina="<%= radice %>/appello/<%= seduta.id %>" data-titolo="Eliminare questo appello?" data-testo="Si perdono presenze, voti e note di questo giorno. Se non si è giocato, segnalo come annullato.">Elimina</button><% } %>
+        <button type="submit" class="btn btn-lg btn-primary">Salva l'appello</button>
+    </div>
+</form>
+<%- include('_coda') %>

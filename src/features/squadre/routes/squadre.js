@@ -13,7 +13,6 @@ const {
   isAdmin,
   isDirigente,
   isSquadraDirigente,
-  isAdminOrDirigente,
   isStaffOrAdmin,
 } = require("../../../core/middlewares/auth");
 const { uploadSquadra: upload } = require("../../../core/config/multer");
@@ -260,7 +259,7 @@ router.delete("/deletedirigente/:id", isLoggedIn, isAdmin, async (req, res) => {
 });
 
 router.put(
-  "/squadre/:id",
+  "/squadre/:id(\\d{1,9})",
   isLoggedIn,
   isAdmin,
   upload.single("logo"),
@@ -286,7 +285,7 @@ router.put(
   }
 );
 
-router.delete("/squadre/:id", isLoggedIn, isAdmin, async (req, res) => {
+router.delete("/squadre/:id(\\d{1,9})", isLoggedIn, isAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     await daoSquadre.deleteSquadra(id);
@@ -301,7 +300,7 @@ router.delete("/squadre/:id", isLoggedIn, isAdmin, async (req, res) => {
   }
 });
 
-router.get("/getsquadra/:id", async (req, res) => {
+router.get("/getsquadra/:id(\\d{1,9})", async (req, res) => {
   try {
     const { id } = req.params;
     const squadra = await daoSquadre.getSquadraById(id);
@@ -314,103 +313,7 @@ router.get("/getsquadra/:id", async (req, res) => {
   }
 });
 
-// Route per apertura pagina di gestione squadra
-router.get("/squadre/gestione/:id", isAdminOrDirigente, async (req, res) => {
-  try {
-    const squadra = await daoSquadre.getSquadraById(req.params.id);
-    if (!squadra) {
-      return res.status(404).render("error", {
-        message: "Squadra non trovata",
-        error: { status: 404 },
-      });
-    }
-
-    // Verifica che l'utente sia admin o dirigente della squadra
-    if (req.user.tipo_utente_id === 2) {
-      // dirigente
-      const dirigenti = await daoDirigenti.getDirigenteByUserId(req.user.id);
-      const gestisce =
-        Array.isArray(dirigenti) &&
-        dirigenti.some((d) => String(d.squadra_id) === String(req.params.id));
-      if (!gestisce) {
-        return res.status(403).render("error", {
-          message: "Accesso negato: non sei dirigente di questa squadra",
-          error: { status: 403 },
-        });
-      }
-    }
-
-    // Carica giocatori e dirigenti
-    try {
-      squadra.giocatori = await daoSquadre.getGiocatoriBySquadra(req.params.id);
-    } catch (err) {
-      console.error("Errore caricamento giocatori:", err);
-      squadra.giocatori = [];
-    }
-
-    try {
-      squadra.dirigenti = await daoDirigenti.getDirigentiBySquadra(
-        req.params.id
-      );
-    } catch (err) {
-      console.error("Errore caricamento dirigenti:", err);
-      squadra.dirigenti = [];
-    }
-
-    // Carica immagini se presenti
-    if (squadra.id_immagine) {
-      squadra.immagine = await daoGalleria.getImmagineById(squadra.id_immagine);
-    }
-
-    // Carica immagini per giocatori
-    for (let giocatore of squadra.giocatori) {
-      if (giocatore.id_immagine) {
-        giocatore.immagine = await daoGalleria.getImmagineById(
-          giocatore.id_immagine
-        );
-      }
-    }
-
-    // Carica immagini per dirigenti
-    for (let dirigente of squadra.dirigenti) {
-      if (!dirigente) continue;
-      // Normalizza il campo immagine: può essere una stringa (path), un oggetto {url},
-      // oppure essere presente come immagine_id (stringa/numero). Rendiamo sempre
-      // `dirigente.immagine` un oggetto { url: '...' } o null.
-      if (typeof dirigente.immagine === "string") {
-        dirigente.immagine = { url: dirigente.immagine };
-      } else if (
-        dirigente.immagine &&
-        typeof dirigente.immagine === "object" &&
-        dirigente.immagine.url
-      ) {
-        // già nella forma corretta
-      } else if (
-        dirigente.immagine_id &&
-        (typeof dirigente.immagine_id === "string" ||
-          typeof dirigente.immagine_id === "number")
-      ) {
-        dirigente.immagine = { url: String(dirigente.immagine_id) };
-      } else {
-        dirigente.immagine = null;
-      }
-    }
-
-    const isLoggedIn = req.isAuthenticated && req.isAuthenticated();
-    res.render("modifica_squadra", { squadra, isLoggedIn, user: req.user });
-  } catch (error) {
-    console.error(
-      "Errore nel caricamento della pagina modifica squadra:",
-      error
-    );
-    res.status(500).render("error", {
-      message: "Errore nel caricamento della pagina modifica squadra",
-      error: process.env.NODE_ENV === "development" ? error : {},
-    });
-  }
-});
-
-router.post("/squadre/:id/dirigenti", isSquadraDirigente, validateAddDirigente, async (req, res) => {
+router.post("/squadre/:id(\\d{1,9})/dirigenti", isLoggedIn, isStaffOrAdmin, validateAddDirigente, async (req, res) => {
   try {
     const { id: squadraIdParam } = req.params;
     // Log request for debugging (will appear in server logs on Railway)
@@ -567,8 +470,9 @@ router.post("/squadre/:id/dirigenti", isSquadraDirigente, validateAddDirigente, 
 });
 
 router.put(
-  "/squadre/:id/dirigenti/:managerId",
-  isSquadraDirigente,
+  "/squadre/:id(\\d{1,9})/dirigenti/:managerId(\\d{1,9})",
+  isLoggedIn,
+  isStaffOrAdmin,
   validateUpdateDirigente,
   async (req, res) => {
     try {
@@ -594,8 +498,9 @@ router.put(
 );
 
 router.delete(
-  "/squadre/:id/dirigenti/:managerId",
-  isSquadraDirigente,
+  "/squadre/:id(\\d{1,9})/dirigenti/:managerId(\\d{1,9})",
+  isLoggedIn,
+  isStaffOrAdmin,
   async (req, res) => {
     try {
       const { managerId } = req.params;
@@ -614,8 +519,9 @@ router.delete(
 
 // Ripristina un dirigente (annulla soft-delete)
 router.post(
-  "/squadre/:id/dirigenti/:managerId/restore",
-  isSquadraDirigente,
+  "/squadre/:id(\\d{1,9})/dirigenti/:managerId(\\d{1,9})/restore",
+  isLoggedIn,
+  isStaffOrAdmin,
   async (req, res) => {
     try {
       const { managerId } = req.params;
@@ -660,8 +566,15 @@ router.post(
   }
 );
 
+/** Chi gestisce una squadra non deve poter toccare i giocatori di un'altra cambiando il numero nell'indirizzo */
+const giocatoreDellaSquadra = async (req, res, next) => {
+  const g = await daoSquadre.getGiocatoreById(req.params.playerId).catch(() => null);
+  if (g && String(g.squadra_id) === String(req.params.id)) return next();
+  res.status(404).json({ error: "Giocatore non trovato in questa squadra" });
+};
+
 router.post(
-  "/squadre/:id/giocatori",
+  "/squadre/:id(\\d{1,9})/giocatori",
   isSquadraDirigente,
   upload.single("foto"),
   validateGiocatore,
@@ -709,8 +622,9 @@ router.post(
 );
 
 router.put(
-  "/squadre/:id/giocatori/:playerId",
+  "/squadre/:id(\\d{1,9})/giocatori/:playerId(\\d{1,9})",
   isSquadraDirigente,
+  giocatoreDellaSquadra,
   upload.single("foto"),
   validateGiocatore,
   async (req, res) => {
@@ -756,8 +670,9 @@ router.put(
 );
 
 router.delete(
-  "/squadre/:id/giocatori/:playerId",
+  "/squadre/:id(\\d{1,9})/giocatori/:playerId(\\d{1,9})",
   isSquadraDirigente,
+  giocatoreDellaSquadra,
   async (req, res) => {
     try {
       const { playerId } = req.params;
@@ -793,80 +708,10 @@ router.get("/api/search-users", isLoggedIn, isStaffOrAdmin, async (req, res) => 
   }
 });
 
-// Pagina modifica squadra
-router.get("/modifica_squadra", isLoggedIn, isAdmin, async (req, res) => {
-  try {
-    const { id } = req.query;
-    if (!id) {
-      return res.status(400).send("ID squadra richiesto");
-    }
-
-    const squadra = await daoSquadre.getSquadraById(id);
-    if (!squadra) {
-      return res.status(404).send("Squadra non trovata");
-    }
-
-    // Carica giocatori e dirigenti
-    try {
-      squadra.giocatori = await daoSquadre.getGiocatoriBySquadra(id);
-      console.log(
-        "Giocatori caricati per squadra",
-        id,
-        ":",
-        squadra.giocatori ? squadra.giocatori.length : "undefined"
-      );
-    } catch (err) {
-      console.error("Errore caricamento giocatori:", err);
-      squadra.giocatori = [];
-    }
-
-    try {
-      // Per la view di modifica vogliamo mostrare anche i dirigenti inattivi (admin)
-      squadra.dirigenti = await daoDirigenti.getDirigentiBySquadraAll(id);
-      console.log(
-        "[GET /modifica_squadra] Dirigenti (inclusi inattivi) caricati per squadra",
-        id,
-        ":",
-        squadra.dirigenti ? squadra.dirigenti.length : "undefined"
-      );
-      if (squadra.dirigenti && squadra.dirigenti.length > 0) {
-        console.log(
-          "[GET /modifica_squadra] Primo dirigente:",
-          JSON.stringify(squadra.dirigenti[0], null, 2)
-        );
-      }
-    } catch (err) {
-      console.error("Errore caricamento dirigenti:", err);
-      squadra.dirigenti = [];
-    }
-
-    // Carica immagini se presenti
-    if (squadra.id_immagine) {
-      squadra.immagine = await daoGalleria.getImmagineById(squadra.id_immagine);
-    }
-
-    // Carica immagini per giocatori e dirigenti
-    for (let giocatore of squadra.giocatori) {
-      if (giocatore.id_immagine) {
-        giocatore.immagine = await daoGalleria.getImmagineById(
-          giocatore.id_immagine
-        );
-      }
-    }
-
-    for (let dirigente of squadra.dirigenti) {
-      if (dirigente.immagine) {
-        dirigente.immagine = { url: dirigente.immagine };
-      }
-    }
-
-    const isLoggedIn = req.isAuthenticated && req.isAuthenticated();
-    res.render("modifica_squadra", { squadra, isLoggedIn });
-  } catch (err) {
-    console.error("Errore caricamento pagina modifica squadra:", err);
-    res.status(500).send("Errore interno del server");
-  }
-});
+// Vecchio indirizzo della pagina di modifica
+router.get("/modifica_squadra", (req, res) =>
+  res.redirect(/^\d+$/.test(req.query.id) ? `/squadre/gestione/${req.query.id}` : "/admin/squadre")
+);
 
 // Route per mostrare le squadre gestibili dal dirigente
 router.get("/mie-squadre", isLoggedIn, isDirigente, async (req, res) => {

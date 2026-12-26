@@ -1,0 +1,1 @@
+<span class="as-faccia" aria-hidden="true"><%- include('partials/maglia', { numero: g.numero_maglia }) %><% if (g.foto) { %><img src="<%= /^(https?:)?\//.test(g.foto) ? g.foto : '/' + g.foto %>" alt="" loading="lazy" onerror="this.remove()"><% } %></span>
