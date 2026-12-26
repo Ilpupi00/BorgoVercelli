@@ -423,7 +423,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-festa" data-bs-dismiss="modal">
-                                <i class="fas fa-heart me-2"></i>Grazie!
+                                <i class="bi bi-heart-fill me-2"></i>Grazie!
                             </button>
                         </div>
                     </div>

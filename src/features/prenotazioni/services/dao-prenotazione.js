@@ -236,17 +236,22 @@ exports.getPrimiLiberi = async (campoId, quanti = 2, entro = 7) => {
     const nome = d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
     return { d, data: d.toISOString().slice(0, 10), etichetta: ["Oggi", "Domani"][n] || nome };
   }).filter(({ d }) => ![0, 6].includes(d.getUTCDay()));
-  const liberi = await Promise.all(
-    giorni.map(async ({ data, etichetta }) => ({
-      data,
-      etichetta,
-      orari: (await exports.getDisponibilitaCampo(campoId, data)).map((o) => ({
-        inizio: o.inizio.slice(0, 5),
-        fine: o.fine.slice(0, 5),
+  const liberi = [];
+  // Pochi giorni alla volta: di solito bastano i primi, e gli altri non si chiedono al database
+  while (giorni.length && liberi.length < quanti) {
+    const blocco = await Promise.all(
+      giorni.splice(0, quanti).map(async ({ data, etichetta }) => ({
+        data,
+        etichetta,
+        orari: (await exports.getDisponibilitaCampo(campoId, data)).map((o) => ({
+          inizio: o.inizio.slice(0, 5),
+          fine: o.fine.slice(0, 5),
+        })),
       })),
-    })),
-  );
-  return liberi.filter((g) => g.orari.length).slice(0, quanti);
+    );
+    liberi.push(...blocco.filter((g) => g.orari.length));
+  }
+  return liberi.slice(0, quanti);
 };
 
 /**

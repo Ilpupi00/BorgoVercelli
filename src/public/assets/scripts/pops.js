@@ -96,7 +96,7 @@
                                border:none;border-radius:999px;
                                box-shadow:0 4px 14px rgba(0,0,0,0.18);
                                transition:all .25s;">
-                  <i class="fas fa-check me-2"></i>Capito!
+                  <i class="bi bi-check-lg me-2"></i>Capito!
                 </button>
               </div>
 

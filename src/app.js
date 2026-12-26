@@ -260,8 +260,7 @@ app.use(
  * Serve il logo come favicon per evitare 404 nella console del browser
  */
 app.get("/favicon.ico", function (req, res) {
-  console.log("Serving /favicon.ico -> Logo.png");
-  res.sendFile(path.join(__dirname, "public", "assets", "images", "Logo.png"));
+  res.sendFile(path.join(__dirname, "public", "assets", "images", "app", "favicon-64.png"), { maxAge: "7d" });
 });
 
 // Legacy/default image fallbacks: always serve Campo.png for old default image paths
@@ -290,12 +289,30 @@ app.use(["/uploads", "/src/public/uploads"], (req, res, next) => {
  * Serve i file statici dalla cartella "public"
  * Include immagini, CSS, JavaScript lato client
  */
-app.use(express.static(path.join(__dirname, "public")));
+// Stemma e foto del campo sono in ogni pagina: a chi legge il formato webp si manda la copia leggera.
+// Email e browser vecchi continuano a ricevere il png.
+app.get(/^(?:\/assets)?\/images\/(Logo|Campo)\.png$/, (req, res, next) => {
+  res.vary("Accept");
+  if (!/image\/webp/.test(req.headers.accept || "")) return next();
+  res.sendFile(path.join(__dirname, "public", "assets", "images", `${req.params[0]}.webp`), { maxAge: "7d" });
+});
+
+/**
+ * Quanto il browser può tenere un file senza richiederlo: 30 giorni se l'indirizzo ha la versione (?v=),
+ * 7 giorni per font e immagini del sito. Gli altri (service worker, script senza versione) si ricontrollano sempre.
+ */
+const cacheStatici = {
+  setHeaders(res, file) {
+    if (/[?&]v=[\w.]+/.test(res.req.originalUrl)) res.setHeader("Cache-Control", "public, max-age=2592000");
+    else if (/[\\/]assets[\\/](?:fonts|images)[\\/]/.test(file)) res.setHeader("Cache-Control", "public, max-age=604800");
+  },
+};
+app.use(express.static(path.join(__dirname, "public"), cacheStatici));
 // Support legacy and shorthand image URLs: serve /images/* from public/assets/images
 // This makes URLs like /images/default-news.jpg resolve to src/public/assets/images/default-news.jpg
 app.use(
   "/images",
-  express.static(path.join(__dirname, "public", "assets", "images")),
+  express.static(path.join(__dirname, "public", "assets", "images"), cacheStatici),
 );
 
 // ==================== CONFIGURAZIONE SESSIONI ====================
