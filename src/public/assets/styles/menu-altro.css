@@ -1,0 +1,39 @@
+/* Voce "Altro" della barra: tendina su computer, elenco già aperto nel menu del telefono */
+.ui-nav .ui-altro { position: relative; }
+.ui-nav .ui-altro-apri { display: flex; align-items: center; gap: 5px; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.ui-altro-apri i { line-height: 1; font-size: 11px; transition: rotate .25s var(--ui-ease); }
+.ui-altro-apri[aria-expanded="true"] i { rotate: 180deg; }
+.ui-altro-menu .dropdown-item { display: flex; align-items: center; gap: 14px; white-space: normal; }
+.ui-altro-menu .dropdown-item > i { flex: none; color: var(--ui-primary); }
+.ui-altro-menu b { display: block; font-weight: 600; }
+.ui-altro-menu [aria-current="page"] b { color: var(--ui-primary); }
+.ui-altro-menu .dropdown-item:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+
+@media (min-width: 1200px) {
+  .ui-nav .ui-altro-menu { top: 100%; right: 0; left: auto; width: 310px; margin: 8px 0 0; padding: 8px; box-shadow: var(--ui-shadow-lg); }
+  .ui-altro-menu .dropdown-item { padding: 10px 12px; font-size: 15px; }
+  .ui-altro-menu .dropdown-item > i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--ui-r-sm); background: var(--ui-primary-soft); font-size: 18px; transition: background .2s, color .2s; }
+  .ui-altro-menu .dropdown-item:is(:hover, :focus-visible) > i { background: var(--ui-primary); color: var(--ui-on-primary); }
+  .ui-altro-menu small { display: block; color: var(--ui-muted); font-size: 13px; line-height: 1.35; }
+  /* La riga della barra resta sotto "Altro" finché la tendina è aperta */
+  .ui-nav-links:has(.ui-altro-apri[aria-expanded="true"]) .ui-nav-link:not(.ui-altro-apri) { anchor-name: none; }
+  .ui-nav-links .ui-altro-apri[aria-expanded="true"] { color: var(--ui-text); anchor-name: --ui-voce; }
+  .ui-nav.is-over-hero .ui-altro-apri[aria-expanded="true"] { color: #fff; }
+  .ui-altro-apri[aria-expanded="true"]::after { scale: 1; }
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+  .ui-altro-menu.show { animation: ui-altro-apre .22s var(--ui-ease); }
+  .ui-altro-menu.show > li { animation: ui-altro-voce .32s var(--ui-ease) backwards; animation-delay: calc((var(--i) - 8) * 35ms); }
+}
+@keyframes ui-altro-apre { from { opacity: 0; translate: 0 -8px; } }
+@keyframes ui-altro-voce { from { opacity: 0; translate: 0 -6px; } }
+
+@media (max-width: 1199.98px) {
+  .ui-altro-apri { display: none !important; }
+  .ui-nav .ui-altro-menu { display: grid; grid-template-columns: 1fr 1fr; position: static; min-width: 0; margin: 10px 14px 6px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--ui-border); border-radius: 0; background: none !important; box-shadow: none !important; }
+  .ui-altro-menu .dropdown-item { min-height: 44px; gap: 10px; padding: 8px 0; font-size: 16px; background: none; }
+  .ui-altro-menu small { display: none; }
+  .ui-nav.is-over-hero .ui-altro-menu { border-color: rgba(255, 255, 255, .25); }
+  .ui-nav.is-over-hero .ui-altro-menu :is(.dropdown-item, .dropdown-item > i, b) { color: #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-altro-apri i { transition: none; } }

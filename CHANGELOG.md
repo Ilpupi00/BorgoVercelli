@@ -33,6 +33,7 @@ Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/c
 
 
 ### Migliorato
+- Nel menu in alto c'è "Altro": badge, novità, recensioni, regolamento e contatti in un tocco.
 - La gestione della squadra ha pagine separate per rosa, allenamenti e staff, comode anche da telefono.
 - Voti e note li leggono solo lo staff di quella squadra e la dirigenza.
 
