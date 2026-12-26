@@ -83,14 +83,16 @@ router.get("/admin/send-test-resend", async (req, res) => {
 router.get("/homepage", async (req, res) => {
   try {
     // Temporaneamente senza dao per evitare errori
-    const notizie = (await daoNotizie.getNotiziePaginated(0, 3)) || [];
-    const eventi = (await daoEventi.getEventiPubblicati()) || [];
-    const recensioni = (await daoRecensioni.getRecensioni()) || [];
+    const [notizie, eventi, recensioni] = await Promise.all([
+      daoNotizie.getNotiziePaginated(0, 3),
+      daoEventi.getEventiPubblicati(),
+      daoRecensioni.getRecensioni(),
+    ]);
     const isLoggedIn = req.isAuthenticated ? req.isAuthenticated() : false;
     res.render("homepage", {
-      notizie: notizie,
-      eventi: eventi,
-      recensioni: recensioni,
+      notizie: notizie || [],
+      eventi: eventi || [],
+      recensioni: recensioni || [],
       isLoggedIn: isLoggedIn,
     });
   } catch (error) {

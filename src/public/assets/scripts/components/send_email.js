@@ -38,7 +38,7 @@ export function setupEmailFormListener() {
     const originalHTML = submitBtn ? submitBtn.innerHTML : "";
     submitBtn.disabled = true;
     submitBtn.innerHTML =
-      '<i class="fas fa-spinner fa-spin me-2"></i>Invio in corso...';
+      '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Invio in corso...';
 
     const formData = new FormData(newForm);
     const data = {

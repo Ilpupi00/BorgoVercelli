@@ -1,0 +1,124 @@
+<%
+  // Le guide, una per dispositivo: id (lo stesso di statoNotifiche), nome, icona
+  const guide = [['iphone', 'iPhone e iPad', 'bi-apple'], ['android', 'Android', 'bi-android2'], ['computer', 'Windows e altri computer', 'bi-pc-display'], ['mac', 'Mac', 'bi-laptop']];
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attiva le notifiche - A.S.D. BorgoVercelli 2022</title>
+    <meta name="description" content="Come ricevere le notifiche dell'A.S.D. BorgoVercelli 2022 su iPhone, Android e computer, passo per passo.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/notifiche.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/assets/scripts/notifiche.js?v=1" defer></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <main class="ui-wrap nt">
+        <header class="ui-page-head">
+            <h1>Attiva le notifiche</h1>
+            <p>Ti avvisiamo quando una prenotazione è confermata o annullata e quando la società ha qualcosa da dirti.</p>
+        </header>
+
+        <section class="nt-qui" id="qui" data-accesso="<%= locals.isLogged ? 'si' : 'no' %>" aria-labelledby="t-qui" hidden>
+            <div>
+                <h2 id="t-qui">Su questo dispositivo</h2>
+                <p id="stato" role="status"></p>
+            </div>
+            <div class="nt-azioni">
+                <a class="btn btn-primary" id="accedi" href="/login" hidden>Accedi</a>
+                <button type="button" class="btn btn-primary" id="attiva" hidden>Attiva le notifiche</button>
+                <button type="button" class="btn btn-primary" id="prova" hidden>Mandami una prova</button>
+                <button type="button" class="btn btn-soft" id="disattiva" hidden>Disattiva</button>
+            </div>
+        </section>
+
+        <section aria-labelledby="t-guida">
+            <h2 id="t-guida">Come si fa</h2>
+            <nav class="nt-scelta" aria-label="Scegli il dispositivo">
+                <% guide.forEach(([id, nome, icona]) => { %><a href="#<%= id %>"><i class="bi <%= icona %>" aria-hidden="true"></i> <%= nome %></a><% }) %>
+            </nav>
+
+            <article class="nt-guida" id="iphone" aria-labelledby="t-iphone">
+                <h3 id="t-iphone">iPhone e iPad</h3>
+                <p>Apple permette le notifiche solo ai siti aggiunti alla schermata Home. Non c'è niente da scaricare dall'App Store. Serve iOS 16.4 o successivo.</p>
+                <ol>
+                    <li><b>Apri questo sito in Safari.</b> Se sei dentro Instagram, Facebook o WhatsApp, scegli prima "Apri in Safari".</li>
+                    <li><b>Tocca Condividi</b> <i class="bi bi-box-arrow-up" aria-hidden="true"></i>, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.</li>
+                    <li><b>Scegli "Aggiungi alla schermata Home"</b> <i class="bi bi-plus-square" aria-hidden="true"></i>. È più in basso nell'elenco. Se compare "Apri come app web", lascialo acceso, poi tocca Aggiungi.</li>
+                    <li><b>Apri BorgoVercelli dalla nuova icona</b> e accedi con il tuo account. L'accesso fatto in Safari non vale qui.</li>
+                    <li><b>Torna in questa pagina</b> dal menu Altro, Notifiche, tocca "Attiva le notifiche" e poi Consenti.</li>
+                </ol>
+                <h4>Se le hai bloccate</h4>
+                <p>Apri Impostazioni, Notifiche, BorgoVercelli e accendi "Consenti notifiche".</p>
+            </article>
+
+            <article class="nt-guida" id="android" aria-labelledby="t-android">
+                <h3 id="t-android">Android</h3>
+                <p>Funziona con Chrome, Edge, Firefox e Samsung Internet. Non serve installare niente.</p>
+                <ol>
+                    <li><b>Accedi al sito</b> con il tuo account.</li>
+                    <li><b>Tocca "Attiva le notifiche"</b> qui sopra.</li>
+                    <li><b>Scegli Consenti</b> quando il telefono te lo chiede.</li>
+                </ol>
+                <h4>Se le hai bloccate</h4>
+                <p>In Chrome tocca l'icona a sinistra dell'indirizzo, poi Autorizzazioni, Notifiche, Consenti. Se non basta, apri Impostazioni del telefono, App, il tuo browser, Notifiche e accendile.</p>
+            </article>
+
+            <article class="nt-guida" id="computer" aria-labelledby="t-computer">
+                <h3 id="t-computer">Windows e altri computer</h3>
+                <p>Funziona con Chrome, Edge e Firefox. Il browser deve restare aperto, anche ridotto a icona.</p>
+                <ol>
+                    <li><b>Accedi al sito</b> con il tuo account.</li>
+                    <li><b>Clicca "Attiva le notifiche"</b> qui sopra.</li>
+                    <li><b>Scegli Consenti</b> nella finestrella vicino all'indirizzo.</li>
+                </ol>
+                <h4>Se le hai bloccate</h4>
+                <p>Clicca l'icona a sinistra dell'indirizzo e consenti le notifiche. In Windows controlla anche Impostazioni, Sistema, Notifiche: il browser deve essere acceso.</p>
+            </article>
+
+            <article class="nt-guida" id="mac" aria-labelledby="t-mac">
+                <h3 id="t-mac">Mac</h3>
+                <p>Funziona con Safari 16 o successivo, Chrome, Edge e Firefox.</p>
+                <ol>
+                    <li><b>Accedi al sito</b> con il tuo account.</li>
+                    <li><b>Clicca "Attiva le notifiche"</b> qui sopra.</li>
+                    <li><b>Scegli Consenti.</b></li>
+                </ol>
+                <h4>Se le hai bloccate</h4>
+                <p>In Safari apri Impostazioni, Siti web, Notifiche e scegli Consenti per questo sito. Poi controlla in Impostazioni di Sistema, Notifiche che il browser sia acceso.</p>
+            </article>
+        </section>
+
+        <div class="nt-coppia">
+            <section aria-labelledby="t-sicure">
+                <h2 id="t-sicure">In sicurezza</h2>
+                <ul>
+                    <li>L'indirizzo giusto è <b>asdborgovercelli.app</b>. Non abbiamo app negli store: se ne trovi una, non è nostra.</li>
+                    <li>Con una notifica non ti chiederemo mai password, codici o dati della carta.</li>
+                    <li>Attivale solo sui tuoi dispositivi, non su un computer condiviso.</li>
+                    <li>Le spegni quando vuoi da qui. Quali dati usiamo è scritto nell'<a href="/privacy">informativa sulla privacy</a>.</li>
+                </ul>
+            </section>
+            <section aria-labelledby="t-aiuto">
+                <h2 id="t-aiuto">Attive, ma non arrivano</h2>
+                <ul>
+                    <li>Spegni Non disturbare o la modalità Focus.</li>
+                    <li>Su Android togli il risparmio energetico al browser.</li>
+                    <li>Non usare la navigazione in incognito o privata.</li>
+                    <li>Se hai cancellato i dati del sito o tolto l'icona dalla Home, attivale di nuovo.</li>
+                    <li>Ancora niente? <a href="/contatti">Scrivici</a> e dicci che dispositivo usi.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+</html>

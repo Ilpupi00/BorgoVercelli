@@ -32,8 +32,8 @@ self.addEventListener("push", (event) => {
   // Configurazione opzioni notifica con supporto cross-browser
   const options = {
     body: data.body || "Hai ricevuto una notifica",
-    icon: data.icon || "/assets/images/Logo.png",
-    badge: data.badge || "/assets/images/Logo.png",
+    icon: data.icon && !data.icon.endsWith("/Logo.png") ? data.icon : "/assets/images/app/icona-192.png",
+    badge: data.badge && !data.badge.endsWith("/Logo.png") ? data.badge : "/assets/images/app/favicon-64.png",
     data: {
       url: data.url || "/",
       timestamp: Date.now(),
@@ -85,18 +85,7 @@ self.addEventListener("push", (event) => {
         const msg = { type: "push", payload: data };
 
         // Invia a tutti i client in parallelo
-        await Promise.allSettled(
-          allClients.map((client) =>
-            client
-              .postMessage(msg)
-              .catch((e) =>
-                console.warn(
-                  "[Service Worker] Impossibile postMessage a client:",
-                  e
-                )
-              )
-          )
-        );
+        allClients.forEach((client) => client.postMessage(msg));
       }
 
       return allClients.length;

@@ -24,22 +24,6 @@ function makeDirigenteSquadra(row) {
 
 exports.getDirigentiBySquadra = function (squadraId) {
   return new Promise((resolve, reject) => {
-    console.log(
-      "[dao-dirigenti] getDirigentiBySquadra chiamata con squadraId:",
-      squadraId
-    );
-
-    // Prima query di debug: mostra TUTTI i dirigenti nella tabella
-    const debugSql = `SELECT id, utente_id, squadra_id, ruolo, attivo FROM DIRIGENTI_SQUADRE LIMIT 10`;
-    db.all(debugSql, [], (debugErr, debugRows) => {
-      if (!debugErr) {
-        console.log(
-          "[dao-dirigenti] DEBUG - Tutti i dirigenti in tabella:",
-          JSON.stringify(debugRows, null, 2)
-        );
-      }
-    });
-
     const sql = `
       SELECT ds.*, u.nome, u.cognome, u.email, i.url as immagine
       FROM DIRIGENTI_SQUADRE ds
@@ -54,18 +38,6 @@ exports.getDirigentiBySquadra = function (squadraId) {
           err
         );
         return reject({ error: "Error retrieving dirigenti: " + err.message });
-      }
-      console.log(
-        "[dao-dirigenti] Dirigenti trovati per squadra",
-        squadraId,
-        ":",
-        rows ? rows.length : 0
-      );
-      if (rows && rows.length > 0) {
-        console.log(
-          "[dao-dirigenti] Primo dirigente:",
-          JSON.stringify(rows[0], null, 2)
-        );
       }
       resolve((rows || []).map(makeDirigenteSquadra));
     });

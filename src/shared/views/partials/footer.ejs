@@ -53,15 +53,15 @@
     </div>
     <div class="ui-footer-bottom">
       <span>&copy; <%= new Date().getFullYear() %> <%= asd.denominazione %>, <%= asd.sede %>. C.F. <% if (asd.codiceFiscale) { %><%= asd.codiceFiscale %><% } else { %><em>da completare</em><% } %><% if (asd.partitaIva) { %>, P.IVA <%= asd.partitaIva %><% } %></span>
-      <span><a href="/privacy">Privacy</a><a href="/regolamento">Regolamento</a><a href="/badge">Badge</a><a href="/changelog">Novità</a><a href="/contatti">Contatti</a></span>
+      <span><a href="/privacy">Privacy</a> <a href="/regolamento">Regolamento</a> <a href="/badge">Badge</a> <a href="/notifiche">Notifiche</a> <a href="/changelog">Novità</a> <a href="/contatti">Contatti</a></span>
     </div>
   </div>
 </footer>
-  <script type="module" src="/assets/scripts/components/footerButtons.js" defer></script>
+  <script type="module" src="/assets/scripts/components/footerButtons.js?v=1" defer></script>
   <!-- Web Push Notifications -->
-  <script src="/assets/scripts/push-notifications.js"></script>
+  <script src="/assets/scripts/push-notifications.js?v=2"></script>
   <!-- Scroll reveal animations (vanilla) -->
-  <script src="/assets/scripts/scroll-reveal.js" defer></script>
+  <script src="/assets/scripts/scroll-reveal.js?v=1" defer></script>
   <% if (isLogged && user) { %>
   <script>
     // Una volta per utente e scheda: lega questo dispositivo all'account connesso
@@ -77,7 +77,8 @@
     // avvenire in risposta a un gesto utente per funzionare correttamente.
     document.addEventListener('DOMContentLoaded', async function() {
       try {
-        if (sessionStorage && sessionStorage.getItem('showPushPrompt') === '1') {
+        if (location.pathname !== '/notifiche' && sessionStorage && sessionStorage.getItem('showPushPrompt') === '1') {
+          const { stato } = await window.statoNotifiche();
           // Se il permesso è già concesso, verifica se esiste già una subscription attiva
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
@@ -138,6 +139,12 @@
           const skipBtn = document.getElementById('skipNotifications');
 
           enableBtn.addEventListener('click', async () => {
+            // Dove non basta un tocco (es. iPhone da Safari) la guida spiega cosa manca
+            if (stato !== 'spente') {
+              try { sessionStorage.removeItem('showPushPrompt'); } catch(e){}
+              location.href = '/notifiche';
+              return;
+            }
             bsModal.hide();
             try {
               if (window.initPushNotifications) {

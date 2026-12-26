@@ -7,6 +7,18 @@ jest.mock('../src/core/config/database');
 describe('DAO Tema', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    daoTema.azzeraMemoria();
+  });
+
+  it('tiene il tema in memoria e lo rilegge dopo una modifica', async () => {
+    db.query.mockResolvedValue({ rows: [{ tema_attivo: 'dark' }] });
+    await daoTema.getTemaAttivo();
+    await daoTema.getTemaAttivo();
+    expect(db.query).toHaveBeenCalledTimes(1);
+    await daoTema.setTemaAttivo('sport');
+    await daoTema.getTemaAttivo();
+    expect(db.query).toHaveBeenCalledTimes(3);
+    db.query.mockReset();
   });
 
   describe('getTemaAttivo', () => {

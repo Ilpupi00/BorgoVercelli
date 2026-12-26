@@ -42,6 +42,23 @@ function parseColori(colori) {
   }
 }
 
+/**
+ * Tema del sito e temi personalizzati si leggono a ogni pagina ma cambiano di rado:
+ * restano in memoria 60 secondi e si rileggono subito dopo una modifica.
+ */
+const memoria = new Map();
+let giro = 0;
+const azzeraMemoria = () => { giro += 1; memoria.clear(); };
+async function inMemoria(chiave, leggi) {
+  const c = memoria.get(chiave);
+  if (c && c.scade > Date.now()) return c.valore;
+  const partito = giro;
+  const valore = await leggi();
+  // Se intanto un admin ha cambiato qualcosa, questo valore è già vecchio
+  if (partito === giro) memoria.set(chiave, { valore, scade: Date.now() + 60_000 });
+  return valore;
+}
+
 // ==================== TEMA GLOBALE ====================
 
 /**
@@ -52,9 +69,9 @@ function parseColori(colori) {
  */
 async function getTemaAttivo() {
   try {
-    const result = await db.query(
+    const result = await inMemoria("globale", () => db.query(
       "SELECT tema_attivo, custom_colori, data_aggiornamento FROM tema_config LIMIT 1"
-    );
+    ));
 
     if (result.rows.length === 0) {
       // La tabella esiste ma è vuota: restituisci default
@@ -226,13 +243,13 @@ async function getTemaPersonalizzatoBySlug(slug) {
 async function getTemiPersonalizzati(attiviSolo = true) {
   try {
     const whereClause = attiviSolo ? "WHERE tp.attivo = true" : "";
-    const result = await db.query(
+    const result = await inMemoria(`personalizzati-${Boolean(attiviSolo)}`, () => db.query(
       `SELECT tp.*, u.nome || ' ' || u.cognome AS creato_da_nome
        FROM tema_personalizzato tp
        LEFT JOIN utenti u ON u.id = tp.creato_da
        ${whereClause}
        ORDER BY tp.data_creazione DESC`
-    );
+    ));
 
     return result.rows.map((row) => ({
       ...row,
@@ -467,18 +484,20 @@ async function getStatisticaTemi() {
 
 // ==================== EXPORT ====================
 
+const poiAzzera = (scrivi) => (...dati) => scrivi(...dati).finally(azzeraMemoria);
+
 module.exports = {
   // Tema globale
   getTemaAttivo,
-  setTemaAttivo,
+  setTemaAttivo: poiAzzera(setTemaAttivo),
 
   // Temi personalizzati
-  creaTemasPersonalizzato,
+  creaTemasPersonalizzato: poiAzzera(creaTemasPersonalizzato),
   getTemasPersonalizzato,
   getTemaPersonalizzatoBySlug,
   getTemiPersonalizzati,
-  aggiornaTemaPersonalizzato,
-  eliminaTemasPersonalizzato,
+  aggiornaTemaPersonalizzato: poiAzzera(aggiornaTemaPersonalizzato),
+  eliminaTemasPersonalizzato: poiAzzera(eliminaTemasPersonalizzato),
 
   // Preferenze utente
   setPreferenzaTema,
@@ -487,4 +506,5 @@ module.exports = {
 
   // Statistiche
   getStatisticaTemi,
+  azzeraMemoria,
 };

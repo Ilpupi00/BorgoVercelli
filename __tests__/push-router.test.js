@@ -73,7 +73,7 @@ describe("Push Router", () => {
       const res = await request(app)
         .post("/push/subscribe")
         .set("x-auth-status", "auth-user")
-        .send({ endpoint: "url", keys: { p256dh: "k1", auth: "k2" } });
+        .send({ endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "k1", auth: "k2" } });
       expect(res.status).toBe(201);
       expect(pushService.addSubscription).toHaveBeenCalled();
     });
@@ -83,7 +83,7 @@ describe("Push Router", () => {
       const res = await request(app)
         .post("/push/subscribe")
         .set("x-auth-status", "auth-user")
-        .send({ endpoint: "url", keys: { p256dh: "k1", auth: "k2" } });
+        .send({ endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "k1", auth: "k2" } });
       expect(res.status).toBe(500);
     });
   });
