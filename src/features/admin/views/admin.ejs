@@ -26,6 +26,7 @@
     </style>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/admin-oggi.css?v=1">
 </head>
 <body>
 
@@ -49,7 +50,7 @@
                                 <p class="admin-page-subtitle">Amministratore del Sistema</p>
                             </div>
                             <div class="admin-page-header-actions">
-                                <a href="/admin/profilo" class="btn btn-outline-primary d-flex align-items-center justify-content-center">
+                                <a href="/profilo" class="btn btn-outline-primary d-flex align-items-center justify-content-center">
                                     <i class="bi bi-person-circle me-2"></i>
                                     <span class="d-none d-sm-inline">Profilo</span>
                                 </a>
@@ -81,6 +82,30 @@
 
                         <!-- Contenuto principale -->
                         <article class="admin-dashboard">
+
+                            <% if (locals.avvisoInviato) { %><p class="og-fatto" role="status">Avviso inviato.</p><% } %>
+                            <% if (locals.oggi) { %>
+                            <section class="og" aria-label="Riepilogo di oggi">
+                                <div>
+                                    <h2 class="admin-dash-title">Oggi in campo</h2>
+                                    <% if (!oggi.partite.length) { %><p class="ui-empty">Nessuna prenotazione per oggi.</p><% } else { %>
+                                    <ul class="og-partite">
+                                        <% oggi.partite.forEach((p) => { %>
+                                        <li><time><%= p.inizio %>–<%= p.fine %></time><span><%= p.campo || 'Campo eliminato' %><small><%= p.nome ? `${p.nome} ${p.cognome}` : 'Utente eliminato' %></small></span><% if (p.stato === 'in_attesa') { %><span class="badge text-bg-warning">Da confermare</span><% } %></li>
+                                        <% }) %>
+                                    </ul>
+                                    <% } %>
+                                </div>
+                                <div>
+                                    <h2 class="admin-dash-title">Da tenere d'occhio</h2>
+                                    <ul class="og-numeri">
+                                        <li><a href="/admin/prenotazioni">Prenotazioni da confermare <b><%= oggi.da_confermare %></b></a></li>
+                                        <li><a href="/admin/eventi">Eventi nei prossimi 7 giorni <b><%= oggi.eventi %></b></a></li>
+                                        <li><a href="/admin/utenti">Nuovi utenti in 7 giorni <b><%= oggi.nuovi_utenti %></b></a></li>
+                                    </ul>
+                                </div>
+                            </section>
+                            <% } %>
 
                             <!-- Sezione Contenuti -->
                             <% if ([1, 2, 3, 5].includes(user.tipo_utente_id)) { %>
@@ -277,6 +302,16 @@
                                             <h5 class="card-title">Badge</h5>
                                             <p class="card-text text-muted">Crea e modifica le figurine dell'album</p>
                                             <a href="/admin/badge" class="btn btn-warning btn-modern w-100 text-white">Gestisci</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 mb-3">
+                                    <div class="card action-card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-bell display-4 text-primary mb-3"></i>
+                                            <h5 class="card-title">Avvisi</h5>
+                                            <p class="card-text text-muted">Manda una notifica a tutti o allo staff</p>
+                                            <a href="/admin/avvisi" class="btn btn-primary btn-modern w-100">Scrivi</a>
                                         </div>
                                     </div>
                                 </div>

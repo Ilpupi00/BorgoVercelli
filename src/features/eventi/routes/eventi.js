@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const ics = require("../../../shared/utils/ics");
 const dao = require("../services/dao-eventi");
 const daoSquadre = require("../../squadre/services/dao-squadre");
 const daoCampi = require("../../prenotazioni/services/dao-campi");
@@ -160,18 +161,34 @@ router.post(
 );
 
 // Route per visualizzare un singolo evento
+/** L'evento, se chi lo chiede può leggerlo: una bozza non si apre indovinandone l'indirizzo */
+async function eventoLeggibile(req) {
+  if (!/^\d{1,9}$/.test(req.params.id)) return null;
+  const evento = await dao.getEventoById(req.params.id).catch((e) => {
+    if (e && e.error === "Event not found") return null;
+    throw e;
+  });
+  return evento && (evento.pubblicato || puoVedereBozza(req, evento.autore_id)) ? evento : null;
+}
+
+router.get("/evento/:id/calendario.ics", async (req, res) => {
+  try {
+    const evento = await eventoLeggibile(req);
+    if (!evento) return res.status(404).render("error", { message: "Evento non trovato", error: { status: 404 } });
+    ics.invia(res, `evento-${evento.id}`, {
+      uid: `evento-${evento.id}`, titolo: evento.titolo, luogo: evento.luogo, inizio: ics.daData(new Date(evento.data_inizio)),
+      fine: evento.data_fine && ics.daData(new Date(evento.data_fine)),
+    });
+  } catch (error) {
+    console.error("Errore nel file calendario dell'evento:", error);
+    res.status(500).render("error", { message: "Errore interno del server", error: { status: 500 } });
+  }
+});
+
 router.get("/evento/:id", async (req, res) => {
   try {
-    const eventoId = req.params.id;
-    const evento = /^\d{1,9}$/.test(eventoId)
-      ? await dao.getEventoById(eventoId).catch((e) => {
-          if (e && e.error === "Event not found") return null;
-          throw e;
-        })
-      : null;
-
-    // Una bozza non deve essere leggibile da chi ne indovina l'indirizzo
-    if (!evento || (!evento.pubblicato && !puoVedereBozza(req, evento.autore_id))) {
+    const evento = await eventoLeggibile(req);
+    if (!evento) {
       return res.status(404).render("error", {
         message: "Evento non trovato",
         error: { status: 404 },

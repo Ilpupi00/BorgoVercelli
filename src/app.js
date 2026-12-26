@@ -58,6 +58,7 @@ const routesTornei = require("./features/tornei/routes/tornei");
 const routesRevisione = require("./features/revisione/routes/revisione");
 const { inAttesa } = require("./features/revisione/services/revisione");
 const routesBadge = require("./features/badge/routes/badge");
+const routesOperazioni = require("./features/admin/routes/operazioni");
 const routesGalleria = require("./features/galleria/routes/galleria");
 const routesPrenotazione = require("./features/prenotazioni/routes/prenotazione");
 const routesAdmin = require("./features/admin/routes/admin");
@@ -600,6 +601,7 @@ app.use("/", routesPush); // Web Push Notifications
 app.use("/", routesNotizie); // Gestione notizie
 app.use("/", require("./features/allegati/routes/allegati")); // Documenti di notizie ed eventi
 app.use("/", routesEventi); // Gestione eventi
+app.use("/", routesOperazioni); // Avvisi push e disconnessione utenti
 app.use("/", routesTornei); // Tornei (gironi, partite) e iscritti agli eventi
 app.use("/", routesRevisione); // Revisione dei contenuti dei redattori
 app.use("/", routesBadge); // Badge degli utenti

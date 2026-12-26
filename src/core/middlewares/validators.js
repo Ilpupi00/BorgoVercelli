@@ -7,6 +7,7 @@
 const { body, param, query, validationResult } = require("express-validator");
 const { CATEGORIE } = require("../../shared/utils/categorie-squadra");
 const { REGOLE, ICONE } = require("../../shared/utils/badge");
+const { PAGINE, DESTINATARI } = require("../../shared/utils/avvisi");
 const calendario = require("../../shared/utils/calendario-allenamenti");
 
 // ============================================================
@@ -933,6 +934,14 @@ const validateBadge = [
   body("attivo").isBoolean({ strict: true }).withMessage("Valore non valido"),
   handleValidation,
 ];
+/** POST /admin/avvisi */
+const validateAvviso = [
+  body("titolo").isString().bail().trim().isLength({ min: 3, max: 60 }).withMessage("Titolo: da 3 a 60 caratteri"),
+  body("testo").isString().bail().trim().isLength({ min: 3, max: 180 }).withMessage("Messaggio: da 3 a 180 caratteri"),
+  body("pagina").custom((v) => typeof v === "string" && Object.hasOwn(PAGINE, v)).withMessage("Scegli la pagina dall'elenco"),
+  body("a").custom((v) => typeof v === "string" && Object.hasOwn(DESTINATARI, v)).withMessage("Scegli a chi mandarlo"),
+  handleValidation,
+];
 /** POST /admin/badge/:codice/utenti */
 const validateBadgeUtente = [body("utente_id").isInt({ min: 1, max: 2147483647 }).withMessage("Scegli una persona dall'elenco").toInt(), handleValidation];
 
@@ -995,6 +1004,7 @@ module.exports = {
   validateVetrina,
   validateBadge,
   validateBadgeUtente,
+  validateAvviso,
   // Email
   validateSendEmail,
 };
