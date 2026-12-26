@@ -1,0 +1,95 @@
+<%
+  const v = b || { nome: '', serie: '', come: '', icona: 'bi-trophy', metallo: 1, conta: 'partite', soglia: 1, attivo: true };
+  const serie = [...new Set(tutti.map((x) => x.serie))];
+  const icone = ICONE.includes(v.icona) ? ICONE : [v.icona, ...ICONE];
+  const giorno = (d) => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= b ? b.nome : 'Nuovo badge' %> - Admin | A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/form-pagina.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/badge-admin.css?v=1">
+</head>
+<body>
+    <div class="container-fluid"><div class="row">
+    <%- include('partials/sidebar') %>
+    <main class="col-lg-9 col-xl-10 px-4 py-5"><div class="admin-container">
+        <header class="fp-testa">
+            <a class="fp-indietro" href="/admin/badge"><i class="bi bi-chevron-left" aria-hidden="true"></i>Badge</a>
+            <h1><%= b ? b.nome : 'Nuovo badge' %></h1>
+            <p>Chi ha già ottenuto un badge lo tiene, anche se poi cambi la regola o lo spegni.</p>
+        </header>
+
+        <form class="fp con-anteprima" id="formBadge" novalidate data-codice="<%= b ? b.codice : '' %>">
+            <div class="fp-sezioni">
+                <section class="fp-sezione" aria-labelledby="s-testi">
+                    <div class="fp-titolo"><h2 id="s-testi">Cosa c'è scritto</h2></div>
+                    <div class="fp-campi">
+                        <div class="fp-campo is-meta"><label for="nome">Nome</label><input class="form-control" id="nome" name="nome" value="<%= v.nome %>" minlength="2" maxlength="40" required placeholder="Es. Bomber"></div>
+                        <div class="fp-campo is-meta"><label for="serie">Serie</label><input class="form-control" id="serie" name="serie" value="<%= v.serie %>" minlength="2" maxlength="40" required list="serie-note" autocomplete="off" aria-describedby="serie-aiuto"><datalist id="serie-note"><% serie.forEach((s) => { %><option value="<%= s %>"></option><% }) %></datalist><p class="fp-aiuto" id="serie-aiuto">I badge con la stessa serie stanno insieme, come livelli.</p></div>
+                        <div class="fp-campo"><label for="come">Come si ottiene</label><input class="form-control" id="come" name="come" value="<%= v.come %>" minlength="2" maxlength="120" required placeholder="Es. Segna un gol al torneo di primavera"></div>
+                    </div>
+                </section>
+                <section class="fp-sezione" aria-labelledby="s-aspetto">
+                    <div class="fp-titolo"><h2 id="s-aspetto">Aspetto</h2></div>
+                    <div class="fp-campi">
+                        <fieldset class="fp-campo"><legend>Metallo</legend><div class="fp-pillole"><% Object.entries(METALLI).forEach(([n, nome]) => { %><label><input type="radio" name="metallo" value="<%= n %>"<%= Number(n) === v.metallo ? ' checked' : '' %>><span><%= nome %></span></label><% }) %></div></fieldset>
+                        <fieldset class="fp-campo"><legend>Icona</legend><div class="ba-icone"><% icone.forEach((i) => { %><label title="<%= i.slice(3).replace(/-/g, ' ') %>"><input type="radio" name="icona" value="<%= i %>" aria-label="<%= i.slice(3).replace(/-/g, ' ') %>"<%= i === v.icona ? ' checked' : '' %>><i class="bi <%= i %>" aria-hidden="true"></i></label><% }) %></div></fieldset>
+                    </div>
+                </section>
+                <section class="fp-sezione" aria-labelledby="s-regola">
+                    <div class="fp-titolo"><h2 id="s-regola">Quando si ottiene</h2></div>
+                    <div class="fp-campi">
+                        <div class="fp-campo is-meta"><label for="conta">Cosa conta</label><select class="form-select" id="conta" name="conta"><% Object.entries(REGOLE).forEach(([k, r]) => { %><option value="<%= k %>"<%= k === v.conta ? ' selected' : '' %>><%= r.testo %></option><% }) %></select></div>
+                        <div class="fp-campo is-meta" data-soglia><label for="soglia">Quante ne servono</label><input class="form-control" type="number" inputmode="numeric" id="soglia" name="soglia" value="<%= v.soglia %>" min="1" max="9999" required></div>
+                        <div class="fp-campo fp-interruttore"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="attivo" aria-describedby="attivo-aiuto"<%= v.attivo ? ' checked' : '' %>><span>Si può ottenere</span></label><p class="fp-aiuto" id="attivo-aiuto">Da spento resta solo nell'album di chi ce l'ha già.</p></div>
+                    </div>
+                </section>
+            </div>
+            <aside class="fp-anteprima" aria-label="Anteprima">
+                <h2>Nell'album</h2>
+                <div class="fig is-mia" id="anteprima"><div class="fig-foto"><%- include('partials/badge', { b: { ...v, numero: 1 } }) %></div><h3></h3><p></p></div>
+            </aside>
+            <div class="fp-azioni">
+                <p class="fp-avviso" role="alert" hidden></p>
+                <button type="submit" class="btn btn-lg btn-primary"><%= b ? 'Salva modifiche' : 'Crea badge' %></button>
+                <a class="btn btn-lg btn-outline-secondary" href="/admin/badge">Annulla</a>
+                <% if (b) { %><button type="button" class="btn btn-lg btn-outline-danger ba-elimina" data-elimina>Elimina</button><% } %>
+            </div>
+        </form>
+
+        <% if (b) { %>
+        <section class="ba-persone" aria-labelledby="s-persone">
+            <h2 id="s-persone">Chi ce l'ha</h2>
+            <% if (b.conta === 'mano') { %>
+            <div class="ba-cerca"><label for="cerca">Assegna a</label><input class="form-control" type="search" id="cerca" autocomplete="off" placeholder="Nome, cognome o email"><div class="ba-trovati" aria-live="polite"></div></div>
+            <% } %>
+            <p class="ba-errore" role="alert" hidden></p>
+            <% if (!persone.length) { %><p class="ui-empty">Non ce l'ha ancora nessuno.</p><% } else { %>
+            <ul>
+                <% persone.forEach((u) => { %><li><span><%= u.nome %> <%= u.cognome %></span><small>dal <%= giorno(u.ottenuto_il) %></small><% if (b.conta === 'mano') { %><button type="button" class="btn btn-sm btn-outline-danger" data-togli="<%= u.id %>" aria-label="Togli il badge a <%= u.nome %> <%= u.cognome %>">Togli</button><% } %></li><% }) %>
+            </ul>
+            <% if (persone.length === 200) { %><p>Qui vedi le ultime 200 persone.</p><% } %>
+            <% } %>
+        </section>
+        <dialog class="ba-conferma" aria-labelledby="conferma-titolo">
+            <h2 id="conferma-titolo">Eliminare "<%= b.nome %>"?</h2>
+            <p><%= persone.length ? 'Sparisce anche dagli album di chi ce l\'ha, e non si può annullare. Se vuoi solo che nessun altro lo ottenga, spegnilo.' : 'Non si può annullare.' %></p>
+            <form method="dialog"><button class="btn btn-secondary" autofocus>Annulla</button><button type="button" class="btn btn-danger" data-conferma>Elimina</button></form>
+        </dialog>
+        <% } %>
+    </div></main>
+    </div></div>
+    <script src="/assets/scripts/badge-admin.js?v=1" defer></script>
+</body>
+</html>

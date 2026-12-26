@@ -6,6 +6,7 @@
  */
 const { body, param, query, validationResult } = require("express-validator");
 const { CATEGORIE } = require("../../shared/utils/categorie-squadra");
+const { REGOLE, ICONE } = require("../../shared/utils/badge");
 const calendario = require("../../shared/utils/calendario-allenamenti");
 
 // ============================================================
@@ -914,9 +915,26 @@ const validateRimanda = [
 const validateFidato = [body("fidato").isBoolean({ strict: true }).withMessage("Valore non valido"), handleValidation];
 /** PUT /badge/vetrina: null toglie il badge dal nome */
 const validateVetrina = [
-  body("badge").custom((v) => v === null || (typeof v === "string" && /^[a-z]+-[1-9]$/.test(v))).withMessage("Badge non valido"),
+  body("badge").custom((v) => v === null || (typeof v === "string" && /^[a-z0-9-]{1,30}$/.test(v))).withMessage("Badge non valido"),
   handleValidation,
 ];
+
+const testoBadge = (campo, max, cosa) =>
+  body(campo).isString().bail().trim().isLength({ min: 2, max }).withMessage(`${cosa}: da 2 a ${max} caratteri`);
+/** POST /admin/badge e PUT /admin/badge/:codice */
+const validateBadge = [
+  testoBadge("nome", 40, "Nome"),
+  testoBadge("serie", 40, "Serie"),
+  testoBadge("come", 120, "Come si ottiene"),
+  body("icona").custom((v) => ICONE.includes(v)).withMessage("Scegli un'icona dall'elenco"),
+  body("metallo").isInt({ min: 1, max: 3 }).withMessage("Scegli bronzo, argento o oro").toInt(),
+  body("conta").custom((v) => typeof v === "string" && Object.hasOwn(REGOLE, v)).withMessage("Scegli come si ottiene"),
+  body("soglia").isInt({ min: 1, max: 9999 }).withMessage("Il numero da raggiungere va da 1 a 9999").toInt(),
+  body("attivo").isBoolean({ strict: true }).withMessage("Valore non valido"),
+  handleValidation,
+];
+/** POST /admin/badge/:codice/utenti */
+const validateBadgeUtente = [body("utente_id").isInt({ min: 1, max: 2147483647 }).withMessage("Scegli una persona dall'elenco").toInt(), handleValidation];
 
 // ============================================================
 // ESPORTAZIONE
@@ -975,6 +993,8 @@ module.exports = {
   validateRimanda,
   validateFidato,
   validateVetrina,
+  validateBadge,
+  validateBadgeUtente,
   // Email
   validateSendEmail,
 };

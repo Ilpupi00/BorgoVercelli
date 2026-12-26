@@ -60,7 +60,7 @@ router.get(
   async (req, res) => {
     try {
       const squadre = await daoSquadre.getSquadre();
-      const campi = await daoCampi.getCampi();
+      const campi = (await daoCampi.getCampi(false)).filter((c) => c.visibile);
 
       res.render("evento", {
         user: req.user,
@@ -91,7 +91,8 @@ router.get(
     try {
       const evento = await dao.getEventoById(req.params.id);
       const squadre = await daoSquadre.getSquadre();
-      const campi = await daoCampi.getCampi();
+      // Un evento può stare anche su un campo non prenotabile; quello già scelto resta in elenco anche se nascosto
+      const campi = (await daoCampi.getCampi(false)).filter((c) => c.visibile || String(c.id) === String(evento.campo_id));
 
       res.render("evento", {
         user: req.user,

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
     <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
     <link rel="stylesheet" href="/assets/styles/Admin_Table_Responsive.css?v=3.0">
-    <link rel="stylesheet" href="/assets/styles/Gestione_Campi.css">
+    <link rel="stylesheet" href="/assets/styles/Gestione_Campi.css?v=2">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
 </head>
@@ -70,11 +70,8 @@
                                                             <td><%= campo.indirizzo %></td>
                                                             <td><%= campo.tipo_superficie %></td>
                                                             <td>
-                                                                <% if (campo.attivo) { %>
-                                                                    <span class="badge bg-success">Attivo</span>
-                                                                <% } else { %>
-                                                                    <span class="badge bg-danger">Inattivo</span>
-                                                                <% } %>
+                                                                <span class="badge <%= campo.visibile ? 'bg-success' : 'bg-danger' %>"><%= campo.visibile ? 'Visibile' : 'Nascosto' %></span>
+                                                                <% if (campo.visibile) { %><span class="badge <%= campo.attivo ? 'bg-success' : 'bg-secondary' %>"><%= campo.attivo ? 'Prenotabile' : 'Non prenotabile' %></span><% } %>
                                                             </td>
                                                             <td>
                                                                 <div class="btn-group" role="group">

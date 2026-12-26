@@ -1,5 +1,5 @@
 <%#
-  Mappa disegnata del centro sportivo (non in scala). Richiede `campi`: i campi attivi dal database.
+  Mappa disegnata del centro sportivo (non in scala). Richiede `campi`: i campi visibili dal database; facoltativo `nascosti`: i nomi di quelli nascosti.
   Il disegno è in coordinate "dall'alto" (x verso est, y verso sud, z in altezza) e p() le porta in prospettiva.
   Stile in mappa-campi.css, scelta del campo in mappa-campi.js.
 %>
@@ -81,14 +81,17 @@ const oggetti = [
     .map(([x, y, r]) => [x, y, albero(x, y, r)]),
 ].sort((a, b) => (a[1] * C - a[0] * S) - (b[1] * C - b[0] * S));
 
-// Un campo è prenotabile se fra quelli attivi ce n'è uno con quel numero nel nome (es. "Calcio a 5")
+// Ogni campo si riconosce dal numero nel nome (es. "Calcio a 5"). Quelli nascosti dall'admin restano solo disegnati
+const conNumero = (num) => (nome) => new RegExp(`\\b${num}\\b`).test(nome || '');
+const visibile = (num) => campi.some((k) => conNumero(num)(k.nome)) || !(locals.nascosti || []).some(conNumero(num));
+const vai = (id) => (visibile(id.slice(1)) ? ` data-vai="${id}"` : '');
 const schede = [
   { id: 'c11', num: 11, testo: 'Il campo grande, con la tribuna.', centro: [250, 431], zoom: 1.4, quota: 26 },
   { id: 'c9', num: 9, testo: 'Poco più piccolo, dietro la tribuna.', centro: [253, 118], zoom: 1.75, quota: 26 },
   { id: 'c5', num: 5, testo: 'Al coperto, sotto il tendone.', centro: [518, 312], zoom: 2.7, quota: 66 },
-].map((c) => {
+].filter((c) => visibile(c.num)).map((c) => {
   const [x, y] = p(...c.centro);
-  return { ...c, campo: campi.find((k) => new RegExp(`\\b${c.num}\\b`).test(k.nome || '')) || null,
+  return { ...c, campo: campi.find((k) => k.attivo !== false && conNumero(c.num)(k.nome)) || null,
     camera: `translate(${n(L / 2 - c.zoom * x)}px, ${n(A / 2 - c.zoom * y)}px) scale(${c.zoom})`, segno: p(...c.centro, c.quota) };
 });
 %>
@@ -105,12 +108,12 @@ const schede = [
           <path class="mc-fosso" d="M-300 250L160 238L340 224"/>
           <path class="mc-strada" d="M120 -120L-60 170"/><path class="mc-mezzeria" d="M120 -120L-60 170"/>
           <rect class="mc-ghiaia" x="404" y="34" width="160" height="146"/>
-          <g class="mc-campo" data-vai="c9" transform="translate(108 42)"><rect class="mc-bordo" x="-5" y="-5" width="300" height="163"/><g class="mc-sintetico"><%- terreno(290, 153, 10) %></g><%- partita(290, 153, formazione.slice(0, 10), 3.6) %></g>
-          <g class="mc-campo" data-vai="c11" transform="translate(48 293)"><rect class="mc-bordo" x="-6" y="-6" width="416" height="289"/><%- terreno(404, 277, 12) %><%- partita(404, 277, formazione, 4.4) %></g>
-          <g class="mc-campo" data-vai="c5" transform="translate(483 385) rotate(-90)"><rect class="mc-bordo" width="145" height="71"/><g class="mc-indoor" transform="translate(4 4)"><%- terreno(137, 63, 0) %><%- partita(137, 63, formazione.slice(0, 6), 2.6) %></g></g>
+          <g class="mc-campo"<%- vai('c9') %> transform="translate(108 42)"><rect class="mc-bordo" x="-5" y="-5" width="300" height="163"/><g class="mc-sintetico"><%- terreno(290, 153, 10) %></g><%- partita(290, 153, formazione.slice(0, 10), 3.6) %></g>
+          <g class="mc-campo"<%- vai('c11') %> transform="translate(48 293)"><rect class="mc-bordo" x="-6" y="-6" width="416" height="289"/><%- terreno(404, 277, 12) %><%- partita(404, 277, formazione, 4.4) %></g>
+          <g class="mc-campo"<%- vai('c5') %> transform="translate(483 385) rotate(-90)"><rect class="mc-bordo" width="145" height="71"/><g class="mc-indoor" transform="translate(4 4)"><%- terreno(137, 63, 0) %><%- partita(137, 63, formazione.slice(0, 6), 2.6) %></g></g>
         </g>
         <% oggetti.filter((o) => (o[1] * C - o[0] * S) <= 312 * C - 518 * S).forEach((o, i) => { %><g class="mc-su" style="--i:<%= i %>"><%- o[2] %></g><% }); %>
-        <g class="mc-su" style="--i:12"><g class="mc-tendone" data-vai="c5"><%- tendone %></g></g>
+        <g class="mc-su" style="--i:12"><g class="mc-tendone"<%- vai('c5') %>><%- tendone %></g></g>
         <% oggetti.filter((o) => (o[1] * C - o[0] * S) > 312 * C - 518 * S).forEach((o, i) => { %><g class="mc-su" style="--i:<%= i + 14 %>"><%- o[2] %></g><% }); %>
         <% schede.forEach((c, i) => { %>
         <g transform="translate(<%= c.segno.join(' ') %>)"><g class="mc-segno" data-vai="<%= c.id %>" style="--i:<%= i %>"><path d="M-22 -40H22V-10H7L0 0L-7 -10H-22Z"/><text y="-16"><%= c.num %></text></g></g>

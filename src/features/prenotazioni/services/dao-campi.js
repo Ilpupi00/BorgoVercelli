@@ -9,6 +9,10 @@
 const sqlite = require("../../../core/config/database");
 const Campo = require("../../../core/models/campo.js");
 
+// Un campo può vedersi sul sito senza essere prenotabile (attivo = prenotabile).
+// Letta così la colonna può anche non esserci ancora: prima della migrazione vale "attivo"
+const VISIBILE = "COALESCE((to_jsonb(C)->>'visibile')::boolean, C.attivo, FALSE)";
+
 /**
  * Funzione di mapping da riga SQL a oggetto Campo
  * @param {*} row riga SQL
@@ -34,7 +38,8 @@ const makeCampo = (row) => {
       : null,
     row.descrizione,
     row.docce,
-    row.immagine_url || "/assets/images/Campo.png"
+    row.immagine_url || "/assets/images/Campo.png",
+    row.visibile
   );
 };
 
@@ -46,7 +51,7 @@ const makeCampo = (row) => {
  */
 exports.getCampi = function (soloAttivi = true) {
   const sql = `
-        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
+        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, ${VISIBILE} AS visibile, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
         FROM CAMPI C
         LEFT JOIN IMMAGINI I ON I.entita_riferimento = 'Campo' AND I.entita_id = C.id AND I.ordine = 1
         ${soloAttivi ? "WHERE C.attivo = true" : ""}
@@ -71,7 +76,7 @@ exports.getCampi = function (soloAttivi = true) {
  */
 exports.getCampoById = function (id) {
   const sql = `
-        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
+        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, ${VISIBILE} AS visibile, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
         FROM CAMPI C
         LEFT JOIN IMMAGINI I ON I.entita_riferimento = 'Campo' AND I.entita_id = C.id
         WHERE C.id = ?
@@ -299,6 +304,16 @@ exports.createCampo = function (campoData) {
   });
 };
 
+/** Mostra o nasconde un campo sul sito, prenotabile o no */
+exports.impostaVisibile = async function (id, visibile) {
+  try {
+    await sqlite.query("UPDATE CAMPI SET visibile = $2, updated_at = NOW() WHERE id = $1", [id, visibile]);
+  } catch (err) {
+    if (err.code !== "42703") throw err;
+    console.warn("[campi] manca la colonna visibile: esegui add_campi_visibili_badge.sql");
+  }
+};
+
 /**
  * Aggiorna i campi forniti di un campo (patch-like)
  * @async
@@ -364,10 +379,10 @@ exports.deleteCampo = function (id) {
  */
 exports.searchCampi = async function (searchTerm) {
   const sql = `
-        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
+        SELECT C.id, C.nome, C.indirizzo, C.tipo_superficie, C.dimensioni, C.illuminazione, C.coperto, C.spogliatoi, C.capienza_pubblico, C.attivo, ${VISIBILE} AS visibile, C.created_at, C.updated_at, C.descrizione, C.docce, I.url as immagine_url, I.id as immagine_id
         FROM CAMPI C
         LEFT JOIN IMMAGINI I ON I.entita_riferimento = 'Campo' AND I.entita_id = C.id AND I.ordine = 1
-        WHERE C.attivo = true AND (C.nome LIKE ? OR C.indirizzo LIKE ? OR C.descrizione LIKE ?)
+        WHERE ${VISIBILE} AND (C.nome LIKE ? OR C.indirizzo LIKE ? OR C.descrizione LIKE ?)
         ORDER BY C.nome ASC
         LIMIT 10
     `;

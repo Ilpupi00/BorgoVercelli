@@ -1,9 +1,8 @@
 <%
   const miei = stato ? stato.ottenuti : {};
   const scrive = utente && [1, 2, 3, 4, 5, 7].includes(utente.tipo_utente_id);
-  // "In redazione" ha senso solo per chi può scrivere (o l'ha già fatto)
-  const famiglie = Object.entries(FAMIGLIE).filter(([f]) => f !== 'penna' || scrive || miei['penna-1']);
-  const tutti = famiglie.flatMap(([f]) => [...BADGE.values()].filter((b) => b.famiglia === f));
+  // I badge spenti restano solo a chi li ha; quelli da redattore hanno senso solo per chi può scrivere (o l'ha già fatto)
+  const tutti = [...BADGE.values()].filter((b) => miei[b.codice] || (b.attivo && (b.conta !== 'articoli' || scrive || (stato && stato.numeri.articoli > 0))));
   const presi = tutti.filter((b) => miei[b.codice]);
   const nuovi = presi.filter((b) => miei[b.codice].nuovo);
   const scelto = stato && miei[stato.vetrina] ? BADGE.get(stato.vetrina) : null;
@@ -48,20 +47,22 @@
 
         <%
            // I traguardi con una sola figurina stanno insieme, gli altri hanno la loro riga
-           const righe = famiglie.filter(([, f]) => f.livelli.length > 1);
-           righe.push(['', { titolo: 'Imprese', livelli: [] }]);
-           righe.forEach(([codice, f]) => {
-             const livelli = tutti.filter((b) => (codice ? b.famiglia === codice : FAMIGLIE[b.famiglia].livelli.length === 1));
-             const prossimo = stato && livelli.find((b) => !miei[b.codice]);
-             const ora = stato ? Math.min(stato.numeri[f.conta] || 0, prossimo ? prossimo.soglia : Infinity) : 0;
+           const serie = new Map();
+           tutti.forEach((b) => serie.set(b.serie, [...(serie.get(b.serie) || []), b]));
+           const righe = [...serie].filter(([, l]) => l.length > 1).map(([titolo, livelli]) => ({ titolo, livelli }));
+           const sole = [...serie.values()].filter((l) => l.length === 1).flat();
+           if (sole.length) righe.push({ titolo: 'Imprese', livelli: sole, imprese: true });
+           righe.forEach(({ titolo, livelli, imprese }) => {
+             const prossimo = stato && !imprese && livelli.find((b) => !miei[b.codice] && REGOLE[b.conta]?.unita);
+             const ora = prossimo ? Math.min(stato.numeri[prossimo.conta] || 0, prossimo.soglia) : 0;
         %>
         <section class="alb-famiglia">
             <header>
-                <h2><%= f.titolo %></h2>
-                <% if (prossimo && f.unita) { %>
-                <p><%= ora %> <%= f.unita %> su <%= prossimo.soglia %></p>
+                <h2><%= titolo %></h2>
+                <% if (prossimo) { %>
+                <p><%= ora %> <%= REGOLE[prossimo.conta].unita %> su <%= prossimo.soglia %></p>
                 <progress max="<%= prossimo.soglia %>" value="<%= ora %>" aria-label="Verso <%= prossimo.nome %>"></progress>
-                <% } else if (stato && !prossimo && livelli.length > 1) { %><p>Completata</p><% } %>
+                <% } else if (stato && livelli.every((b) => miei[b.codice])) { %><p>Completata</p><% } %>
             </header>
             <ul>
                 <% livelli.forEach((b) => { const mio = miei[b.codice]; %>

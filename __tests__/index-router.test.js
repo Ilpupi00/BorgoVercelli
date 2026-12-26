@@ -34,6 +34,7 @@ jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({
 
 jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({
   getCampiAttivi: jest.fn().mockResolvedValue([{ id: 1 }]),
+  getCampiDelSito: jest.fn().mockResolvedValue({ campi: [{ id: 1, attivo: true }], nascosti: [] }),
   getDisponibilitaCampo: jest.fn().mockResolvedValue(["10:00"]),
   getPrimiLiberi: jest.fn().mockResolvedValue([{ data: "2026-12-28", etichetta: "lun 28 dic", orari: [{ inizio: "18:00", fine: "19:00" }] }])
 }));

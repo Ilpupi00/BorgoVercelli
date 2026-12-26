@@ -34,6 +34,7 @@ class Campo {
    * @param {string} descrizione - Descrizione dettagliata del campo
    * @param {boolean} docce - true se presenti docce negli spogliatoi
    * @param {string} immagine - URL immagine del campo
+   * @param {boolean} visibile - true se il campo si vede sul sito, anche quando non è prenotabile
    */
   constructor(
     id,
@@ -50,7 +51,8 @@ class Campo {
     updated_at,
     descrizione,
     docce,
-    immagine
+    immagine,
+    visibile
   ) {
     this.id = id;
     this.nome = nome;
@@ -72,6 +74,7 @@ class Campo {
     this.descrizione = descrizione;
     this.docce = docce;
     this.immagine = immagine;
+    this.visibile = visibile;
   }
 
   // ==================== METODI STATICI ====================

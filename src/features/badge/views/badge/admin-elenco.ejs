@@ -1,0 +1,65 @@
+<%
+  const serie = new Map();
+  badge.forEach((b) => serie.set(b.serie, [...(serie.get(b.serie) || []), b]));
+  // Come nell'album: chi è solo nella sua serie sta con gli altri singoli
+  const singoli = [...serie].filter(([, l]) => l.length === 1);
+  if (singoli.length > 1) {
+    singoli.forEach(([t]) => serie.delete(t));
+    serie.set('Badge singoli', singoli.map(([, [b]]) => b));
+  }
+  const regola = (b) => (b.conta === 'mano' ? 'Assegnato a mano' : b.soglia > 1 ? `${REGOLE[b.conta]?.testo || b.conta}: ${b.soglia}` : REGOLE[b.conta]?.testo || b.conta);
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badge - Admin | A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/Admin_Global.css?v=3.2">
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/admin-ui.css?v=9">
+    <link rel="stylesheet" href="/assets/styles/form-pagina.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
+    <link rel="stylesheet" href="/assets/styles/badge-admin.css?v=1">
+</head>
+<body>
+    <div class="container-fluid"><div class="row">
+    <%- include('partials/sidebar') %>
+    <main class="col-lg-9 col-xl-10 px-4 py-5"><div class="admin-container">
+        <header class="admin-page-header ba-testa">
+            <div class="admin-page-header-content">
+                <h1>Badge</h1>
+                <p class="admin-page-subtitle">Le figurine dell'album: modifica quelle che ci sono o creane di nuove.</p>
+            </div>
+            <div class="admin-page-header-actions">
+                <a class="btn btn-outline-secondary" href="/badge">Vedi l'album</a>
+                <a class="btn btn-primary" href="/admin/badge/nuovo">Nuovo badge</a>
+            </div>
+        </header>
+        <% if (!badge.length) { %><p class="ui-empty">Non c'è nessun badge. <a href="/admin/badge/nuovo">Crea il primo</a></p><% } %>
+        <% serie.forEach((lista, titolo) => { %>
+        <section class="ba-serie">
+            <h2><%= titolo %></h2>
+            <ul>
+                <% (titolo === 'Badge singoli' ? lista : [...lista].sort((x, y) => x.soglia - y.soglia)).forEach((b) => { %>
+                <li<%- b.attivo ? '' : ' class="is-spento"' %>>
+                    <span class="ba-scudo"><%- include('partials/badge', { b }) %></span>
+                    <div>
+                        <h3><a href="/admin/badge/<%= b.codice %>"><%= b.nome %></a></h3>
+                        <p><%= b.come %></p>
+                    </div>
+                    <p class="ba-regola"><%= regola(b) %><small><%= b.quanti === 1 ? 'Ce l\'ha 1 persona' : b.quanti ? `Ce l'hanno ${b.quanti} persone` : 'Non ce l\'ha ancora nessuno' %></small></p>
+                    <% if (!b.attivo) { %><span class="badge bg-secondary">Spento</span><% } %>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </li>
+                <% }) %>
+            </ul>
+        </section>
+        <% }) %>
+    </div></main>
+    </div></div>
+</body>
+</html>

@@ -9,7 +9,7 @@
     <%- include('../../shared/views/partials/theme-includes') %>
     <link rel="stylesheet" href="/assets/styles/scroll-animations.css">
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
-    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=5">
+    <link rel="stylesheet" href="/assets/styles/prenotazione-page.css?v=6">
     <link rel="stylesheet" href="/assets/styles/mappa-campi.css?v=2">
     <link rel="stylesheet" href="/assets/styles/scorrimento.css?v=2">
 </head>
@@ -20,7 +20,7 @@
             <h1>Prenota un campo</h1>
             <p>Scegli il campo, il giorno e l'orario: ti arriva un'email per confermare la prenotazione.</p>
         </header>
-        <%- include('../../shared/views/partials/mappa-campi', { campi }) %>
+        <%- include('../../shared/views/partials/mappa-campi', { campi, nascosti }) %>
         <% if (campi.length === 0) { %>
             <p class="ui-empty">Nessun campo disponibile al momento.</p>
         <% } %>
@@ -32,6 +32,10 @@
                     <h2 class="pren-title"><%= campo.nome %></h2>
                     <% if (campo.descrizione) { %><p class="pren-desc"><%= campo.descrizione %></p><% } %>
                     <%- include('partials/campo-servizi', { campo }) %>
+                    <% if (!campo.attivo) { %>
+                    <p class="pren-chiuso"><i class="bi bi-telephone" aria-hidden="true"></i>Questo campo non si prenota online: per usarlo chiedi alla segreteria.</p>
+                    <a class="btn btn-secondary btn-lg pren-vai" href="/contatti">Contatta la segreteria</a>
+                    <% } else { %>
                     <div class="pren-liberi">
                         <h3>Primi orari liberi</h3>
                         <% campo.primiLiberi.forEach(g => { %>
@@ -48,6 +52,7 @@
                         <% if (!campo.primiLiberi.length) { %><p class="pren-desc">Nessun orario libero nei prossimi giorni: scegli tu una data oppure chiamaci.</p><% } %>
                     </div>
                     <a class="btn btn-primary btn-lg pren-vai" href="/prenotazione/campo/<%= campo.id %>">Scegli giorno e orario</a>
+                    <% } %>
                 </div>
             </article>
         <% }); %>
@@ -55,7 +60,7 @@
     </main>
     <%- include('partials/footer') %>
     <% if (user && user.tipo_utente_id === 1) { %>
-    <script type="application/json" id="nomiCampi"><%- JSON.stringify(Object.fromEntries(campi.map(c => [c.id, c.nome]))).replace(/</g, '\\u003c') %></script>
+    <script type="application/json" id="nomiCampi"><%- JSON.stringify(Object.fromEntries(campi.filter(c => c.attivo).map(c => [c.id, c.nome]))).replace(/</g, '\\u003c') %></script>
     <script type="module" src="/assets/scripts/prenota.js?v=1"></script>
     <% } %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>

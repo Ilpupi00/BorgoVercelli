@@ -365,6 +365,18 @@ describe("Router Prenotazioni (prenotazione.js)", () => {
             expect(daoPrenotazione.updateStatoPrenotazione).toHaveBeenCalledWith("5", "in_attesa", null);
         });
 
+        it.each([{ attivo: false, visibile: true }, { attivo: true, visibile: false }])("un utente non sposta la prenotazione su un campo chiuso o nascosto (%o), l'admin sì", async (campo) => {
+            const { getCampoById } = require("../src/features/prenotazioni/services/dao-campi");
+            daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "in_attesa" });
+            daoPrenotazione.updatePrenotazione.mockResolvedValue({ success: true });
+            mockUser = { id: 7, tipo_utente_id: 0, isBannato: () => false };
+            getCampoById.mockResolvedValueOnce({ id: 1, nome: "Campo", ...campo });
+            expect((await request(app).put("/prenotazione/prenotazioni/5").send(dati)).status).toBe(409);
+            expect(daoPrenotazione.updatePrenotazione).not.toHaveBeenCalled();
+            mockUser = { id: 1, tipo_utente_id: 1, isBannato: () => false };
+            expect((await request(app).put("/prenotazione/prenotazioni/5").send(dati)).status).toBe(200);
+        });
+
         it("spostare una prenotazione su un orario occupato risponde 409 con un messaggio chiaro", async () => {
             mockUser = { id: 1, tipo_utente_id: 1, isBannato: () => false };
             daoPrenotazione.getPrenotazioneById.mockResolvedValue({ id: 5, utente_id: 7, stato: "confermata" });

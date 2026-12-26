@@ -1,6 +1,6 @@
 {
   "name": "sito-borgovercelli",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "scripts": {
     "start": "node ./src/server/www",

@@ -9,16 +9,22 @@
 }
 
 .admin-table td:nth-child(2) {
-  min-width: 180px;
+  min-width: 130px;
 }
 .admin-table td:nth-child(3) {
-  min-width: 200px;
+  min-width: 130px;
 }
 .admin-table td:nth-child(4) {
-  min-width: 140px;
+  min-width: 110px;
 }
 .admin-table td:nth-child(5) {
-  width: 100px;
+  min-width: 140px;
+}
+.admin-table td:nth-child(5) .badge {
+  display: table;
+}
+.admin-table td:nth-child(5) .badge + .badge {
+  margin-top: 4px;
 }
 .admin-table td:nth-child(6) {
   min-width: 140px;

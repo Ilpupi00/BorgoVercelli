@@ -1,0 +1,57 @@
+/* Admin: elenco e modifica dei badge */
+.ba-serie { padding: 24px 0; border-top: 1px solid var(--ui-border-strong); }
+.ba-serie h2, .ba-persone h2 { margin: 0 0 8px; font: 700 28px/1.1 var(--ui-font-display); }
+.ba-serie ul, .ba-persone ul { margin: 0; padding: 0; list-style: none; }
+.ba-serie li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 1fr) auto 20px; align-items: center; gap: 4px 18px; padding: 12px 8px; border-radius: var(--ui-r); transition: background .2s; }
+.ba-serie li:hover { background: var(--ui-surface-2); }
+.ba-serie li > .bi { grid-column: 5; color: var(--ui-muted); }
+.ba-serie .is-spento .ba-scudo { opacity: .45; filter: grayscale(1); }
+.ba-scudo { font-size: 32px; }
+.ba-serie h3 { margin: 0; font: 600 17px/1.3 var(--ui-font-body); overflow-wrap: anywhere; }
+.ba-serie h3 a { color: var(--ui-text); text-decoration: none; }
+.ba-serie h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--ui-r); }
+.ba-serie h3 a:focus-visible { outline: none; }
+.ba-serie h3 a:focus-visible::after { outline: 2px solid var(--ui-primary); }
+.ba-serie li p { margin: 0; color: var(--ui-muted); font-size: 15px; overflow-wrap: anywhere; }
+.ba-serie .ba-regola { color: var(--ui-text); }
+.ba-serie small { display: block; color: var(--ui-muted); font-size: 14px; }
+
+.ba-icone { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+.ba-icone label { position: relative; display: grid; place-items: center; height: 48px; border: 1px solid var(--ui-border); border-radius: var(--ui-r); background: var(--ui-surface); color: var(--ui-text); font-size: 21px; cursor: pointer; }
+.ba-icone input { position: absolute; opacity: 0; }
+.ba-icone label:hover { border-color: var(--ui-primary); }
+.ba-icone label:has(:checked) { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
+.ba-icone label:has(:focus-visible) { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+/* admin-ui.css colora le stelle dei voti: qui sono icone come le altre */
+body:has(.admin-sidebar) main :is(.ba-icone, .bdg) i[class] { color: inherit; }
+.fp-anteprima .fig { max-width: 210px; margin-top: 16px; }
+.fp-anteprima .fig :is(h3, p) { overflow-wrap: anywhere; }
+.ba-elimina { margin-left: auto; }
+
+.ba-persone { max-width: 760px; padding: 32px 0 64px; border-top: 1px solid var(--ui-border-strong); }
+.ba-persone li { display: flex; align-items: center; gap: 6px 16px; min-height: 52px; border-top: 1px solid var(--ui-border); }
+.ba-persone li span { font-weight: 600; overflow-wrap: anywhere; }
+.ba-persone li small { color: var(--ui-muted); font-size: 14px; }
+.ba-persone li button { margin-left: auto; min-height: 38px; }
+.ba-cerca { max-width: 460px; margin: 16px 0 24px; }
+.ba-cerca label { margin-bottom: 7px; font-weight: 600; }
+.ba-trovati { display: grid; }
+.ba-trovati button { padding: 10px 12px; border: 0; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); text-align: left; }
+.ba-trovati button:hover { background: var(--ui-primary-soft); }
+.ba-trovati small { display: block; color: var(--ui-muted); }
+.ba-trovati p { margin: 10px 0 0; color: var(--ui-muted); }
+.ba-errore { color: var(--ui-danger); font-weight: 600; }
+.ba-conferma { width: min(460px, calc(100vw - 32px)); padding: 28px; border: 0; border-radius: var(--ui-r-lg); background: var(--ui-surface); color: var(--ui-text); }
+.ba-conferma::backdrop { background: rgba(7, 9, 14, .6); }
+.ba-conferma h2 { font: 700 28px/1.1 var(--ui-font-display); overflow-wrap: anywhere; }
+.ba-conferma form { display: flex; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 767.98px) {
+  .ba-testa { flex-wrap: wrap; }
+  .ba-testa .admin-page-header-content { flex: 1 1 100%; }
+  .ba-serie li { grid-template-columns: 44px minmax(0, 1fr) 16px; padding: 14px 0; }
+  .ba-serie .ba-regola { grid-column: 2; }
+  .ba-serie li > .badge { grid-column: 2; justify-self: start; }
+  .ba-serie li > .bi { grid-column: 3; grid-row: 1; }
+  .ba-elimina { margin-left: 0; }
+}
