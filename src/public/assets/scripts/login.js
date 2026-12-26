@@ -116,10 +116,10 @@ class LoginPage {
         // Mostra richiesta notifiche push dopo login
         let redirectUrl = data.isAdmin ? "/admin" : "/homepage";
         try {
-          // Chi arriva dalla pagina di un campo torna lì (solo quell'indirizzo, mai altri siti)
+          // Chi arriva dalla pagina di un campo o dalla guida alle notifiche torna lì (solo quegli indirizzi, mai altri siti)
           const tornaA = sessionStorage.getItem("tornaA");
           sessionStorage.removeItem("tornaA");
-          if (/^\/prenotazione\/campo\/\d+(\?[\w=&:%-]*)?$/.test(tornaA || "")) redirectUrl = tornaA;
+          if (/^(\/notifiche|\/prenotazione\/campo\/\d+(\?[\w=&:%-]*)?)$/.test(tornaA || "")) redirectUrl = tornaA;
         } catch (e) {
           console.warn("Impossibile accedere a sessionStorage:", e);
         }

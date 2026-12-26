@@ -1,0 +1,31 @@
+/* Guida alle notifiche */
+.nt { padding-bottom: 80px; }
+.nt h2 { font-family: var(--ui-font-head); font-size: 28px; font-weight: 700; margin: 0 0 12px; }
+.nt > section, .nt-coppia { margin-top: 48px; }
+.nt-qui { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 24px; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r-lg); }
+.nt-qui[hidden] { display: none; }
+.nt-qui > div:first-child { flex: 1 1 340px; }
+.nt-qui h2 { margin-bottom: 4px; }
+.nt-qui p { margin: 0; max-width: 60ch; }
+.nt-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.nt-azioni [hidden] { display: none; }
+
+.nt-scelta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.nt-scelta a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-r-sm); background: var(--ui-surface); color: var(--ui-text); font-weight: 600; text-decoration: none; }
+.nt-scelta a[aria-current] { border-color: var(--ui-primary); box-shadow: inset 0 0 0 1px var(--ui-primary); color: var(--ui-primary); }
+.nt-scelta a:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+
+.nt-guida { max-width: 760px; scroll-margin-top: 96px; }
+.nt-guida[hidden] { display: none; }
+.nt-guida + .nt-guida { margin-top: 48px; }
+.nt-guida h3 { font-family: var(--ui-font-head); font-size: 24px; font-weight: 700; }
+.nt-guida h4 { margin: 24px 0 4px; font: 700 17px var(--ui-font-body); }
+.nt-guida ol { list-style: none; counter-reset: passo; margin: 24px 0 0; padding: 0; }
+.nt-guida li { position: relative; counter-increment: passo; padding: 16px 0 16px 56px; border-top: 1px solid var(--ui-border); }
+.nt-guida li::before { content: counter(passo); position: absolute; left: 0; top: 10px; width: 40px; font: 800 36px/1 var(--ui-font-display); color: var(--ui-primary); }
+.nt-guida li i { color: var(--ui-primary); font-size: 18px; }
+
+.nt-coppia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+.nt-coppia ul { margin: 0; padding-left: 20px; }
+.nt-coppia li { margin-bottom: 10px; }
+@media (max-width: 767.98px) { .nt-coppia { grid-template-columns: minmax(0, 1fr); } .nt-azioni { width: 100%; } .nt-azioni .btn { flex: 1 1 auto; } }

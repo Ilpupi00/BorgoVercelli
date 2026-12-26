@@ -5,7 +5,8 @@ const webpush = require("web-push");
 const db = require("../../core/config/database");
 
 // Configura VAPID details
-const vapidEmail = process.env.VAPID_EMAIL || "no-reply@example.com";
+// Apple rifiuta le notifiche se il contatto non è un indirizzo pulito (es. "mailto:mailto:..." o con spazi)
+const vapidEmail = (process.env.VAPID_EMAIL || "no-reply@example.com").trim().replace(/^mailto:\s*/i, "");
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY || "";
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || "";
 

@@ -121,71 +121,6 @@ class PushNotificationManager {
   }
 
   /**
-   * Mostra istruzioni all'utente quando il permesso notifiche è NEGATO.
-   * Crea un modal con link alle impostazioni del browser quando possibile.
-   */
-  showPermissionDeniedInstructions() {
-    try {
-      if (document.getElementById("pushPermissionDeniedModal")) return;
-
-      const ua = navigator.userAgent || "";
-      let settingsHref = "";
-      let instructions =
-        "Devi abilitare le notifiche nelle impostazioni del browser per riceverle.";
-
-      if (
-        ua.includes("Chrome") ||
-        ua.includes("Chromium") ||
-        ua.includes("Edg/")
-      ) {
-        settingsHref = "chrome://settings/content/notifications";
-      } else if (ua.includes("Firefox")) {
-        settingsHref = "about:preferences#privacy";
-      } else if (ua.includes("Safari") && ua.includes("Mac")) {
-        // Safari non permette aprire le preferenze via URL; fornire istruzioni generiche
-        settingsHref = "";
-        instructions =
-          "Apri Safari > Preferenze > Siti web > Notifiche e abilita per questo sito.";
-      }
-
-      const modalHtml = `
-        <div class="modal fade" id="pushPermissionDeniedModal" tabindex="-1" aria-labelledby="pushPermissionDeniedLabel" aria-hidden="true">
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title" id="pushPermissionDeniedLabel">Permessi Notifiche Negati</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                <p>${instructions}</p>
-                ${
-                  settingsHref
-                    ? `<p><a href="${settingsHref}" target="_blank" rel="noopener">Apri impostazioni notifiche browser</a></p>`
-                    : ""
-                }
-                <p class="small text-muted">Se hai negato in precedenza, potrebbe essere necessario modificare le impostazioni per questo sito.</p>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.body.insertAdjacentHTML("beforeend", modalHtml);
-      const modalEl = document.getElementById("pushPermissionDeniedModal");
-      const bsModal = new bootstrap.Modal(modalEl);
-      modalEl.addEventListener("hidden.bs.modal", function () {
-        this.remove();
-      });
-      bsModal.show();
-    } catch (e) {
-      console.warn("Errore mostra istruzioni permesso negato:", e);
-    }
-  }
-
-  /**
    * Ottiene la chiave pubblica VAPID dal server
    */
   async getVapidPublicKey() {
@@ -231,12 +166,6 @@ class PushNotificationManager {
 
       if (!hasPermission) {
         console.log("[Push Manager] ❌ Permesso notifiche negato");
-        // Mostra istruzioni all'utente per riabilitare il permesso (se negato)
-        try {
-          this.showPermissionDeniedInstructions();
-        } catch (e) {
-          console.warn("[Push Manager] Errore mostra istruzioni:", e);
-        }
         throw new Error("Permesso notifiche negato");
       }
 
@@ -520,6 +449,9 @@ async function initPushNotifications() {
 
     console.log("[Push Init] ✅ Browser supporta push notifications");
 
+    // Prima di ogni altra attesa: Safari accetta la richiesta solo subito dopo il tocco
+    if (Notification.permission === "default" && (await Notification.requestPermission()) !== "granted") return null;
+
     // Assicura che il service worker sia registrato PRIMA di chiamare ready/getSubscription
     try {
       await manager.registerServiceWorker();
@@ -634,9 +566,35 @@ async function syncPushSubscription() {
   }
 }
 
+/**
+ * Che dispositivo è e cosa manca per ricevere le notifiche.
+ * stato: attive | spente | bloccate | installa (iPhone: va aggiunto alla Home) | aggiorna (iOS vecchio) | browser (aperto dentro un'altra app) | assenti
+ */
+async function statoNotifiche() {
+  const ua = navigator.userAgent;
+  // iPadOS si presenta come un Mac, ma ha lo schermo touch
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const dispositivo = ios ? "iphone" : /Android/.test(ua) ? "android" : /Macintosh/.test(ua) ? "mac" : "computer";
+  const installata = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const dentroApp = !installata && /FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/.test(ua);
+  const con = (stato) => ({ stato, dispositivo, installata });
+  if (dentroApp) return con("browser");
+  if (!("Notification" in window) || !PushNotificationManager.isSupported()) {
+    if (!ios) return con("assenti");
+    const v = ua.match(/OS (\d+)[_.](\d+)/) || ua.match(/Version\/(\d+)\.(\d+)/);
+    const vecchio = v && (Number(v[1]) < 16 || (Number(v[1]) === 16 && Number(v[2]) < 4));
+    return con(vecchio ? "aggiorna" : installata ? "assenti" : "installa");
+  }
+  if (Notification.permission === "denied") return con("bloccate");
+  if (Notification.permission !== "granted") return con("spente");
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  return con(reg && (await reg.pushManager.getSubscription()) ? "attive" : "spente");
+}
+
 // Esporta per uso globale
 if (typeof window !== "undefined") {
   window.PushNotificationManager = PushNotificationManager;
   window.initPushNotifications = initPushNotifications;
   window.syncPushSubscription = syncPushSubscription;
+  window.statoNotifiche = statoNotifiche;
 }

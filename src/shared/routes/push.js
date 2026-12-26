@@ -3,6 +3,10 @@
 const express = require("express");
 const router = express.Router();
 const pushService = require("../services/webpush");
+const { endpointValido } = require("../utils/push-endpoint");
+
+/** Guida per attivare le notifiche, aperta a tutti */
+router.get("/notifiche", (req, res) => res.render("notifiche"));
 
 /**
  * GET /push/vapidPublicKey
@@ -54,6 +58,9 @@ router.post("/push/subscribe", express.json(), async (req, res) => {
     if (!subscription || !subscription.endpoint || !subscription.keys) {
       console.log("[PUSH] ❌ Subscription non valida");
       return res.status(400).json({ error: "Subscription non valida" });
+    }
+    if (!endpointValido(subscription.endpoint)) {
+      return res.status(400).json({ error: "Servizio di notifica non riconosciuto" });
     }
 
     console.log(

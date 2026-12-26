@@ -1,37 +1,12 @@
-/** Profilo: notifiche su questo dispositivo ed eliminazione di una recensione */
+/** Profilo: stato delle notifiche su questo dispositivo ed eliminazione di una recensione */
 (() => {
   "use strict";
 
   /* ---------- Notifiche ---------- */
-  const bottone = document.getElementById("notifiche");
-  const stato = document.getElementById("notificheStato");
-  const supportate = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-  async function attive() {
-    if (Notification.permission !== "granted") return false;
-    const reg = await navigator.serviceWorker.getRegistration("/");
-    return Boolean(reg && (await reg.pushManager.getSubscription()));
-  }
-  async function mostra() {
-    if (!supportate) {
-      stato.textContent = "Questo browser non le supporta";
-      bottone.disabled = true;
-    } else if (Notification.permission === "denied") {
-      stato.textContent = "Bloccate: riattivale dalle impostazioni del browser";
-      bottone.disabled = true;
-    } else if (await attive()) {
-      stato.textContent = "Attive su questo dispositivo";
-      bottone.disabled = true;
-    } else stato.textContent = "Spente. Tocca per sapere quando una prenotazione è confermata";
-  }
-  bottone.addEventListener("click", async () => {
-    bottone.disabled = true;
-    stato.textContent = "Attivazione in corso";
-    await window.initPushNotifications?.();
-    bottone.disabled = false;
-    await mostra();
-    if (!bottone.disabled) stato.textContent = "Non si sono attivate. Tocca per riprovare";
-  });
-  mostra().catch(() => {});
+  const STATI = { attive: "Attive su questo dispositivo", bloccate: "Bloccate: scopri come sbloccarle", assenti: "Questo browser non le supporta" };
+  window.statoNotifiche?.()
+    .then(({ stato }) => { document.getElementById("notificheStato").textContent = STATI[stato] || "Spente su questo dispositivo: attivale"; })
+    .catch(() => {});
 
   /* ---------- Recensioni ---------- */
   const dialogo = document.getElementById("dialogoElimina");

@@ -23,7 +23,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
     <%- include('../../shared/views/partials/theme-includes') %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/scripts/Profilo.js?v=3" defer></script>
+    <script src="/assets/scripts/Profilo.js?v=4" defer></script>
     <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
     <link rel="stylesheet" href="/assets/styles/profilo-page.css?v=5">
     <link rel="stylesheet" href="/assets/styles/badge.css?v=1">
@@ -164,7 +164,7 @@
                     <h2 id="t-account">Account</h2>
                     <ul class="pf-voci">
                         <li><a href="/profilo/sicurezza"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Password e sicurezza</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
-                        <li><button type="button" id="notifiche"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifiche<small id="notificheStato" role="status">Su questo dispositivo</small></span></button></li>
+                        <li><a href="/notifiche"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifiche<small id="notificheStato">Su questo dispositivo</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
                     </ul>
                     <% if (locals.temiDisponibili && temiDisponibili.length) { %>
                     <h3 class="pf-sotto" id="t-tema">Aspetto del sito</h3>

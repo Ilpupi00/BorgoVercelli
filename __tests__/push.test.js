@@ -45,7 +45,7 @@ describe("Push Router", () => {
   });
 
   it("POST /push/subscribe should fail if not authenticated", async () => {
-    const response = await request(app).post("/push/subscribe").send({ endpoint: "test", keys: {} });
+    const response = await request(app).post("/push/subscribe").send({ endpoint: "https://web.push.apple.com/test", keys: {} });
     expect(response.status).toBe(401);
   });
 
@@ -54,7 +54,7 @@ describe("Push Router", () => {
     const response = await request(app)
       .post("/push/subscribe")
       .set("auth", "true")
-      .send({ endpoint: "test", keys: {} });
+      .send({ endpoint: "https://web.push.apple.com/test", keys: {} });
     expect(response.status).toBe(201);
     expect(pushService.addSubscription).toHaveBeenCalled();
   });
