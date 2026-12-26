@@ -4,6 +4,22 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.9.0] - 2026-12-26
+
+### Novità
+- Nuova pagina "Notifiche", nel menu Altro: riconosce il tuo dispositivo e spiega passo per passo come attivarle su iPhone, iPad, Android, Windows e Mac.
+- Dalla stessa pagina le attivi, ti mandi una prova o le spegni.
+
+![La guida alle notifiche su iPhone, nel tema chiaro e scuro](/assets/images/changelog/2.9.0-notifiche.jpg)
+
+### Migliorato
+- Il sito è più veloce: le pagine scaricano meno della metà dei dati alla prima visita e quasi nulla alle successive.
+- L'icona sulla schermata Home ha lo stemma su sfondo bianco.
+
+### Corretto
+- Su iPhone il sito proponeva di attivare le notifiche anche dove Apple non le permette. Ora spiega che va prima aggiunto alla schermata Home.
+- Le notifiche possono essere mandate solo ai servizi ufficiali di Google, Apple, Mozilla e Microsoft.
+
 ## [2.8.0] - 2026-12-26
 
 ### Novità
