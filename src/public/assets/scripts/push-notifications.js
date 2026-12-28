@@ -360,6 +360,7 @@ class PushNotificationManager {
    * Annulla la subscription alle notifiche push
    */
   async unsubscribe() {
+    try { localStorage.removeItem("pushRinnovo"); } catch { /* memoria non disponibile */ }
     try {
       if (!this.subscription) {
         // Prova a recuperare la subscription esistente
@@ -432,6 +433,41 @@ class PushNotificationManager {
   }
 }
 
+/**
+ * L'iscrizione di questo browser, rifatta se la chiave del server è cambiata: con quella
+ * vecchia le notifiche non arrivano più, anche se risultano attive. Il permesso c'è già.
+ * @returns {Promise<PushSubscription|null>}
+ */
+let rinnovoInCorso = null;
+function iscrizioneValida(reg) {
+  rinnovoInCorso ??= rinnovaIscrizione(reg).finally(() => { rinnovoInCorso = null; });
+  return rinnovoInCorso;
+}
+async function rinnovaIscrizione(reg) {
+  const sub = await reg.pushManager.getSubscription();
+  // Il segno resta se un rinnovo si è interrotto a metà: si riprova alla visita dopo
+  let interrotto = false;
+  try { interrotto = localStorage.getItem("pushRinnovo") === "1"; } catch { /* memoria non disponibile */ }
+  if (!sub && !interrotto) return null;
+
+  let chiave;
+  try {
+    const r = await fetch("/push/vapidPublicKey", { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(5000) });
+    chiave = new PushNotificationManager().urlBase64ToUint8Array((await r.json()).publicKey);
+  } catch {
+    return sub; // chiave non leggibile: meglio tenere quello che c'è
+  }
+  if (sub) {
+    const usata = sub.options?.applicationServerKey && new Uint8Array(sub.options.applicationServerKey);
+    if (!usata || (usata.length === chiave.length && usata.every((b, i) => b === chiave[i]))) return sub;
+    try { localStorage.setItem("pushRinnovo", "1"); } catch { /* memoria non disponibile */ }
+    await sub.unsubscribe();
+  }
+  const nuova = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chiave });
+  try { localStorage.removeItem("pushRinnovo"); } catch { /* memoria non disponibile */ }
+  return nuova;
+}
+
 // Funzione helper globale per inizializzare le notifiche push
 async function initPushNotifications() {
   try {
@@ -496,7 +532,7 @@ async function initPushNotifications() {
 
       // Se l'endpoint è già presente sul client, assicurati che sia salvato anche sul server
       try {
-        const existingSub = await manager.getSubscription();
+        const existingSub = await iscrizioneValida(await navigator.serviceWorker.ready);
 
         if (existingSub) {
           console.log(
@@ -542,14 +578,15 @@ async function initPushNotifications() {
 /**
  * Riassegna all'utente connesso la subscription già presente in questo browser.
  * Senza, il dispositivo resta legato all'account precedente (o a nessuno, se è stato
- * eliminato). Non chiede permessi e non crea nuove subscription.
+ * eliminato). Non chiede permessi; rifà l'iscrizione solo se è cambiata la chiave del server.
+ * @param {boolean} [rinnova=true] false per non attendere il rinnovo (al login)
  */
-async function syncPushSubscription() {
+async function syncPushSubscription(rinnova = true) {
   try {
     if (!PushNotificationManager.isSupported()) return false;
     if (Notification.permission !== "granted") return false;
     const reg = await navigator.serviceWorker.getRegistration("/");
-    const sub = reg && (await reg.pushManager.getSubscription());
+    const sub = reg && (await (rinnova ? iscrizioneValida(reg) : reg.pushManager.getSubscription()));
     if (!sub) return false;
     const response = await fetch("/push/subscribe", {
       method: "POST",
