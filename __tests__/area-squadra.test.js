@@ -6,6 +6,7 @@ jest.mock("../src/core/config/database", () => ({ query: jest.fn(), run: jest.fn
 jest.mock("../src/features/squadre/services/dao-squadre", () => ({
   getSquadraById: jest.fn((id) => Promise.resolve(String(id) === "1" ? { id: 1, nome: "Under 15" } : null)),
   getGiocatoreById: jest.fn((id) => (String(id) === "7" ? Promise.resolve({ id: 7, squadra_id: 1 }) : String(id) === "8" ? Promise.resolve({ id: 8, squadra_id: 2 }) : Promise.reject({ error: "Giocatore non trovato" }))),
+  getGiocatori: jest.fn(() => Promise.resolve([{ id: 7, data_nascita: "2015-03-01" }])),
   deleteGiocatore: jest.fn(() => Promise.resolve({ success: true })),
   updateGiocatore: jest.fn(() => Promise.resolve({})),
 }));
@@ -183,4 +184,15 @@ describe("convocati", () => {
     expect((await request(app(4, 40)).get(`${via}/nuovo?evento=9`)).status).toBe(404);
     expect((await request(app(4, 40)).get(`${via}/nuovo?evento=3`)).status).toBe(200);
   });
+});
+
+it.each(["/getgiocatori", "/getsquadra/1"])("%s ha le date di nascita: solo per lo staff", async (via) => {
+  for (const tipo of [undefined, 0, 4, 6, 7]) {
+    const r = await request(app(tipo)).get(via).set("Accept", "application/json");
+    expect([401, 403]).toContain(r.status);
+    expect(JSON.stringify(r.body)).not.toMatch(/2015-03-01|Under 15/);
+  }
+  expect(daoSquadre.getGiocatori).not.toHaveBeenCalled();
+  expect(daoSquadre.getSquadraById).not.toHaveBeenCalled();
+  for (const tipo of [1, 2, 3, 5]) expect((await request(app(tipo)).get(via)).status).toBe(200);
 });
