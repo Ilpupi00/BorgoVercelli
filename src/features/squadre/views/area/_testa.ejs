@@ -27,6 +27,7 @@
                         <h1><%= squadra.nome %></h1>
                     </div>
                     <div class="as-altre">
+                        <a href="/campi/calendario">Calendario dei campi</a>
                         <% altre.forEach(([id, nome]) => { %><a href="/squadre/gestione/<%= id %>">Passa a <%= nome %></a><% }) %>
                         <% if (direzione) { %><a href="<%= user.tipo_utente_id === 1 ? '/admin/squadre' : '/squadre' %>">Tutte le squadre</a><% } %>
                         <% if (user.tipo_utente_id === 1) { %><a href="<%= radice %>/impostazioni">Nome, categoria e logo</a><% } %>

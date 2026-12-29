@@ -8,6 +8,10 @@ jest.mock("../src/core/config/database", () => ({
   run: jest.fn()
 }));
 
+jest.mock("../src/features/prenotazioni/services/dao-occupazioni", () => ({
+    orariOccupati: () => Promise.resolve([])
+}));
+
 jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({
     getOrariCampo: jest.fn().mockResolvedValue([
         { ora_inizio: "10:00", ora_fine: "12:00" },

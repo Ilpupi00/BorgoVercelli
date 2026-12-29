@@ -4,6 +4,27 @@ Le versioni del sito dell'A.S.D. BorgoVercelli 2022, dalla più recente.
 
 Questo file viene letto dalla pagina [/changelog](https://asdborgovercelli.app/changelog). Ogni versione inizia con `## [numero] - data`, con la data nel formato `2026-12-24`: le sezioni scritte in un altro modo non compaiono nella pagina. Le versioni scritte dal pannello admin restano nel database e non finiscono qui. Le voci sotto `### Solo per gli admin` nella pagina le vedono solo gli admin.
 
+## [2.10.0] - 2026-12-29
+
+### Novità
+- Nuova pagina "Calendario", nel menu Altro: allenamenti e partite di tutte le squadre, settimana per settimana.
+- Calendario dei campi per gli allenatori: per ogni giorno si vede chi si allena, su quale campo e su quale parte.
+- Gli allenatori prenotano il campo toccando il disegno: quello a 5 intero, quello a 9 a metà, quello a 11 a quarti. Una volta sola oppure ogni settimana fino a fine stagione.
+
+![Il campo a 11 diviso in quattro parti, con un quarto già occupato](/assets/images/changelog/2.10.0-campo.jpg)
+
+### Migliorato
+- Quando una squadra si allena, quell'orario non è più prenotabile dal pubblico.
+- Gli allenamenti già inseriti che non hanno ancora un campo compaiono nel calendario, pronti da sistemare.
+
+### Corretto
+- I dati completi dei giocatori li legge solo la dirigenza.
+- Le notifiche si riattivano da sole quando il sito cambia le sue chiavi.
+
+### Solo per gli admin
+- Nella modifica di un campo si sceglie in quante parti dividerlo per gli allenamenti.
+- La direzione può spostare o liberare gli orari di tutte le squadre dal calendario dei campi.
+
 ## [2.9.0] - 2026-12-26
 
 ### Novità

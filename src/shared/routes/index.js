@@ -8,6 +8,7 @@ const daoRecensioni = require("../../features/recensioni/services/dao-recensioni
 const daoMembriSocieta = require("../../features/squadre/services/dao-membri-societa");
 const daoSquadre = require("../../features/squadre/services/dao-squadre");
 const daoCampi = require("../../features/prenotazioni/services/dao-campi");
+const daoOccupazioni = require("../../features/prenotazioni/services/dao-occupazioni");
 const {
   isLoggedIn,
   isDirigente,
@@ -536,7 +537,7 @@ router.post("/contatti", async (req, res) => {
 router.get("/modifica_campo/:id", canManageCampi, async (req, res) => {
   try {
     const campo = await daoCampi.getCampoById(req.params.id);
-    res.render("Contenuti/modifica_campo", { campo: campo });
+    res.render("Contenuti/modifica_campo", { campo: campo, parti: await daoOccupazioni.partiDi(req.params.id) });
   } catch (error) {
     console.error("Errore nel rendering della pagina modifica campo:", error);
     res.status(500).send("Internal Server Error");

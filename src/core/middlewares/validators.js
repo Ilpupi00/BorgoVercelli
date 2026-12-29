@@ -854,6 +854,10 @@ const validateCampoModifica = [
     .optional({ values: "falsy" })
     .isInt({ min: 0 })
     .withMessage("La capienza deve essere un numero positivo"),
+  body("parti")
+    .optional()
+    .isIn(["1", "2", "4", 1, 2, 4])
+    .withMessage("Un campo si divide in 1, 2 o 4 parti"),
   handleValidation,
 ];
 

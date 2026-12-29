@@ -37,6 +37,7 @@ const squadreDao = require("../../squadre/services/dao-squadre");
 const campiDao = require("../../prenotazioni/services/dao-campi");
 const recensioniDao = require("../../recensioni/services/dao-recensioni");
 const prenotazioniDao = require("../../prenotazioni/services/dao-prenotazione");
+const occupazioniDao = require("../../prenotazioni/services/dao-occupazioni");
 const campionatiDao = require("../../campionati/services/dao-campionati");
 const adminDao = require("../services/dao-admin");
 const popsDao = require("../services/dao-pops");
@@ -1086,6 +1087,7 @@ router.post(
       const campoData = req.body;
       const result = await campiDao.createCampo(campoData);
       await campiDao.impostaVisibile(result.id, campoData.visibile == "1");
+      if (["2", "4"].includes(campoData.parti)) await occupazioniDao.impostaParti(result.id, Number(campoData.parti));
 
       // Se c'è un'immagine, salvala nella tabella IMMAGINI
       if (req.file) {
@@ -1190,6 +1192,11 @@ router.put(
 
       // Get current campo to compare
       const currentCampo = await campiDao.getCampoById(campoId);
+
+      const parti = Number(campoData.parti);
+      if (parti && parti !== (await occupazioniDao.partiDi(campoId)) && !(await occupazioniDao.impostaParti(campoId, parti))) {
+        return res.status(409).json({ error: "Ci sono allenamenti già fissati su questo campo: liberali dal calendario dei campi, poi cambia le parti." });
+      }
 
       // Build update data only for changed fields
       const updateData = {};

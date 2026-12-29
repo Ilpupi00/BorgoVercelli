@@ -54,6 +54,7 @@ const routesOAuth = require("./features/auth/routes/oauth");
 const routesRecensioni = require("./features/recensioni/routes/recensioni");
 const routesSquadre = require("./features/squadre/routes/squadre");
 const routesAreaSquadra = require("./features/squadre/routes/area-squadra");
+const routesCalendario = require("./features/squadre/routes/calendario");
 const routesTornei = require("./features/tornei/routes/tornei");
 const routesRevisione = require("./features/revisione/routes/revisione");
 const { inAttesa } = require("./features/revisione/services/revisione");
@@ -61,6 +62,7 @@ const routesBadge = require("./features/badge/routes/badge");
 const routesOperazioni = require("./features/admin/routes/operazioni");
 const routesGalleria = require("./features/galleria/routes/galleria");
 const routesPrenotazione = require("./features/prenotazioni/routes/prenotazione");
+const routesCalendarioCampi = require("./features/prenotazioni/routes/calendario-campi");
 const routesAdmin = require("./features/admin/routes/admin");
 const routesCampionati = require("./features/campionati/routes/campionati");
 const routesUsers = require("./features/users/routes/users");
@@ -629,7 +631,9 @@ app.use("/", routesRecensioni); // Sistema recensioni
 app.use("/", routesSendEmail); // Invio email
 app.use("/", routesSquadre); // Gestione squadre
 app.use("/", routesAreaSquadra); // Area allenatori: presenze, voti, note
+app.use("/", routesCalendario); // Calendario pubblico di allenamenti e partite
 app.use("/", routesGalleria); // Galleria immagini
+app.use("/", routesCalendarioCampi); // Calendario dei campi per gli allenatori
 app.use("/prenotazione", routesPrenotazione); // Sistema prenotazioni
 app.use("/", routesAdmin); // Pannello amministrazione
 app.use("/", routesChangelog); // Changelog (lettura pubblica, scrittura admin)
