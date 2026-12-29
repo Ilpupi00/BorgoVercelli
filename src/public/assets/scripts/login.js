@@ -131,7 +131,7 @@ class LoginPage {
           }
         }
         // L'area admin non carica il footer: il dispositivo va riassegnato qui
-        if (window.syncPushSubscription) await window.syncPushSubscription();
+        if (window.syncPushSubscription) await window.syncPushSubscription(false); // il rinnovo lo fa la pagina dopo
         window.location.href = redirectUrl;
       } else {
         const data = await res.json();
