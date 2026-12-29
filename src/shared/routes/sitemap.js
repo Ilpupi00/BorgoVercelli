@@ -122,7 +122,7 @@ router.get("/sitemap.xml", async (req, res) => {
       if (squadre && Array.isArray(squadre)) {
         squadre.forEach((squadra) => {
           links.push({
-            url: `/getsquadra/${squadra.id}`,
+            url: `/squadre?squadra=${squadra.id}`,
             changefreq: "monthly",
             priority: 0.6,
             lastmod: squadra.updated_at || squadra.created_at,

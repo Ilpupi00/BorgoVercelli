@@ -30,7 +30,8 @@ describe("Sitemap Router", () => {
     expect(response.text).toContain("<?xml");
     expect(response.text).toContain("/notizia/1");
     expect(response.text).toContain("/evento/1");
-    expect(response.text).toContain("/getsquadra/1");
+    expect(response.text).toContain("/squadre?squadra=1");
+    expect(response.text).not.toContain("getsquadra");
   });
 
   it("should handle errors gracefully", async () => {

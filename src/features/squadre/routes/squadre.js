@@ -34,7 +34,8 @@ router.get("/getsquadre", async (req, res) => {
   }
 });
 
-router.get("/getgiocatori", (req, res) => {
+// Contiene le date di nascita, anche di minori: solo per lo staff
+router.get("/getgiocatori", isLoggedIn, isStaffOrAdmin, (req, res) => {
   daoSquadre
     .getGiocatori()
     .then((giocatori) => {
@@ -118,8 +119,6 @@ router.delete("/deletesquadra/:id", isLoggedIn, isAdmin, async (req, res) => {
       });
   }
 });
-
-// NOTE: endpoint GET /getsquadra/:id is defined later without auth to allow public access
 
 // API per giocatori
 router.post(
@@ -300,7 +299,8 @@ router.delete("/squadre/:id(\\d{1,9})", isLoggedIn, isAdmin, async (req, res) =>
   }
 });
 
-router.get("/getsquadra/:id(\\d{1,9})", async (req, res) => {
+// Rosa completa di date di nascita, anche di minori: solo per lo staff. La pagina pubblica è /squadre
+router.get("/getsquadra/:id(\\d{1,9})", isLoggedIn, isStaffOrAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const squadra = await daoSquadre.getSquadraById(id);
