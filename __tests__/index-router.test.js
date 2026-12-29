@@ -26,6 +26,8 @@ jest.mock("../src/features/squadre/services/dao-squadre", () => ({
   searchSquadre: jest.fn().mockResolvedValue([])
 }));
 
+jest.mock("../src/features/prenotazioni/services/dao-occupazioni", () => ({ partiDi: jest.fn().mockResolvedValue(1) }));
+
 jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({
   getCampiAttivi: jest.fn().mockResolvedValue([]),
   searchCampi: jest.fn().mockResolvedValue([]),

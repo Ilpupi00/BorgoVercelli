@@ -210,6 +210,7 @@ router.get("/admin/campi/nuovo", isLoggedIn, canManageCampi, pagina(async () => 
       { nome: "dimensioni", etichetta: "Dimensioni", esempio: "100x60", meta: true },
       { nome: "capienza_pubblico", etichetta: "Posti per il pubblico", tipo: "number", min: 0, meta: true },
       { nome: "tipo_superficie", etichetta: "Superficie", tipo: "opzioni", valore: "Erba", opzioni: opzioni("Erba", "Sintetico", "Cemento", "Parquet") },
+      { nome: "parti", etichetta: "Parti per gli allenamenti", tipo: "opzioni", valore: "1", opzioni: [{ valore: "1", testo: "Tutto il campo" }, { valore: "2", testo: "Due metà" }, { valore: "4", testo: "Quattro quarti" }] },
       { nome: "descrizione", etichetta: "Descrizione", tipo: "area" },
     ] },
     { titolo: "Servizi", campi: [

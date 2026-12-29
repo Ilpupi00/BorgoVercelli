@@ -109,6 +109,14 @@
                                     <i class="bi bi-rulers me-2"></i>Specifiche Tecniche
                                 </h3>
                                 <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <div class="form-floating">
+                                            <select class="form-select tracked-input" id="parti" name="parti">
+                                                <% [[1, 'Tutto il campo'], [2, 'Due metà'], [4, 'Quattro quarti']].forEach(([n, testo]) => { %><option value="<%= n %>"<%= n === parti ? ' selected' : '' %>><%= testo %></option><% }) %>
+                                            </select>
+                                            <label for="parti">Parti che le squadre possono prenotare per allenarsi</label>
+                                        </div>
+                                    </div>
                                     <div class="col-md-4 mb-3">
                                         <div class="form-floating">
                                             <select class="form-select tracked-input" id="tipo_superficie" name="tipo_superficie">
@@ -323,6 +331,7 @@
                     visibile: document.getElementById('visibile').checked,
                     tipo_superficie: document.getElementById('tipo_superficie').value,
                     dimensioni: document.getElementById('dimensioni').value,
+                    parti: document.getElementById('parti').value,
                     capienza_pubblico: parseInt(document.getElementById('capienza_pubblico').value || '0', 10),
                     illuminazione: document.getElementById('illuminazione').checked,
                     coperto: document.getElementById('coperto').checked,
@@ -337,6 +346,10 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payloadCampo)
                     });
+                    if (res.status === 409) {
+                        modalConferma.hide();
+                        return AdminGlobal.showNotification('Parti non cambiate', (await res.json()).error, 'danger');
+                    }
                     if (!res.ok) throw new Error('Salvataggio Fallito');
 
                     console.log("-> Dati sincronizzati col Server:", payloadCampo);

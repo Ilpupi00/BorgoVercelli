@@ -1,5 +1,5 @@
 <%- include('_testa', { scheda: '/allenamenti' }) %>
-<div class="as-barra"><div><h2>Giorni di allenamento</h2><p>Scegli quando ci si allena di solito. Il sito prepara l'appello di ogni giorno; partite, recuperi e giorni annullati li gestisci a parte.</p></div></div>
+<div class="as-barra"><div><h2>Giorni di allenamento</h2><p>Scegli quando ci si allena di solito. Il sito prepara l'appello di ogni giorno; partite, recuperi e giorni annullati li gestisci a parte.</p></div><a class="btn btn-outline-secondary" href="/campi/occupa?squadra=<%= squadra.id %>&amp;ripeti=1">Prenota il campo</a></div>
 <form class="as-orari" data-modulo="orari" data-azione="<%= radice %>/allenamenti" data-metodo="PUT" novalidate>
     <% cal.GIORNI.forEach((nome, i) => { %>
     <fieldset data-giorno="<%= i + 1 %>">

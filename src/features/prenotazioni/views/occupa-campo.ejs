@@ -1,0 +1,77 @@
+<%
+  const scelto = campi.find((c) => c.id === o.campo_id) || campi[0];
+  const nuova = !o.id;
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title><%= nuova ? 'Prenota un campo' : 'Cambia orario o campo' %> - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/calendario-campi.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script type="module" src="/assets/scripts/calendario-campi.js?v=1"></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap cc">
+        <header class="ui-page-head">
+            <a class="cc-indietro" href="/campi/calendario?giorno=<%= o.data %>"><i class="bi bi-arrow-left" aria-hidden="true"></i>Calendario dei campi</a>
+            <h1><%= nuova ? 'Prenota un campo' : 'Cambia orario o campo' %></h1>
+            <p><%= nuova ? 'Scegli quando, poi tocca sul disegno la parte che ti serve.' : 'Cambia solo questo giorno: le altre settimane restano come sono.' %></p>
+        </header>
+        <% if (!campi.length) { %><p class="cc-vuoto">Non ci sono ancora campi. Li aggiunge un admin dal pannello.</p><% } else { %>
+        <form class="cc-modulo" data-azione="/campi/occupazioni<%= nuova ? '' : `/${o.id}` %>" data-metodo="<%= nuova ? 'POST' : 'PUT' %>" data-id="<%= o.id || '' %>" novalidate>
+            <div class="cc-quando">
+                <label>Squadra
+                    <select class="form-select" name="squadra_id" required>
+                        <% if (squadre.length > 1) { %><option value="">Scegli la squadra</option><% } %>
+                        <% squadre.forEach((s) => { %><option value="<%= s.id %>"<%= s.id === o.squadra_id ? ' selected' : '' %>><%= s.nome %></option><% }) %>
+                    </select></label>
+                <label>Giorno<input class="form-control" type="date" name="data" value="<%= o.data %>" min="<%= oggi %>" required></label>
+                <div class="cc-orario">
+                    <label>Dalle<input class="form-control" type="time" name="ora_inizio" value="<%= o.ora_inizio %>" required></label>
+                    <label>Alle<input class="form-control" type="time" name="ora_fine" value="<%= o.ora_fine %>" required></label>
+                </div>
+                <% if (nuova) { %>
+                <fieldset class="cc-ripeti">
+                    <legend>Quante volte</legend>
+                    <label><input type="radio" name="ripeti" value=""<%= ripeti ? '' : ' checked' %>><span>Solo questo giorno</span></label>
+                    <label><input type="radio" name="ripeti" value="1"<%= ripeti ? ' checked' : '' %>><span>Ogni settimana</span></label>
+                </fieldset>
+                <label data-al<%- ripeti ? '' : ' hidden' %>>Fino al<input class="form-control" type="date" name="al" value="<%= al %>" min="<%= oggi %>"></label>
+                <% } %>
+            </div>
+            <div class="cc-dove">
+                <fieldset class="cc-scelta">
+                    <legend>Campo</legend>
+                    <% campi.forEach((c) => { %><label><input type="radio" name="campo_id" value="<%= c.id %>"<%= c === scelto ? ' checked' : '' %>><span><%= c.nome %></span></label><% }) %>
+                </fieldset>
+                <% campi.forEach((c) => { %>
+                <fieldset class="cc-disegno is-<%= c.parti %>" data-campo="<%= c.id %>"<%- c === scelto ? '' : ' hidden' %>>
+                    <legend class="visually-hidden">Parti di <%= c.nome %></legend>
+                    <div class="cc-prato">
+                        <svg viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true"><path d="M6 6h288v178H6zM150 6v178M6 45h44v100H6M294 45h-44v100h44"/><ellipse cx="150" cy="95" rx="26" ry="26"/></svg>
+                        <% for (let p = 1; p <= c.parti; p++) { %>
+                        <label><input type="checkbox" value="<%= p %>"<%= c === scelto && (o.parti & (1 << (p - 1)) || (nuova && c.parti === 1)) ? ' checked' : '' %>><span><b><%= c.parti === 1 ? 'Tutto il campo' : pc.nomeParte(p, c.parti) %></b><small></small></span></label>
+                        <% } %>
+                    </div>
+                    <% if (c.parti > 1) { %><button type="button" class="btn btn-outline-secondary btn-sm" data-tutto>Prendi tutto il campo</button><% } %>
+                </fieldset>
+                <% }) %>
+                <p class="cc-stato" aria-live="polite"></p>
+                <p class="cc-errore" role="alert" hidden></p>
+                <button type="submit" class="btn btn-lg btn-primary"><%= nuova ? 'Prenota' : 'Salva' %></button>
+                <button type="button" class="btn btn-lg btn-outline-secondary" data-salta hidden></button>
+            </div>
+        </form>
+        <% } %>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

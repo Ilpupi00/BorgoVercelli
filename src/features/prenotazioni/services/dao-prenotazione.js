@@ -10,6 +10,7 @@
 
 const crypto = require("crypto");
 const db = require("../../../core/config/database");
+const occupazioni = require("./dao-occupazioni");
 // Wrapper di compatibilità: alcune parti del codice chiamavano nomi vecchi
 // Esponiamo comunque funzioni con quei nomi per evitare regressioni.
 exports.confermaPrenotazione = async (id) => {
@@ -191,13 +192,15 @@ exports.getDisponibilitaCampo = async (campoId, data) => {
     orariDisponibili = [];
   }
 
+  const dalleSquadre = await occupazioni.orariOccupati(campoId, dataNorm);
+
   return new Promise((resolve, reject) => {
     // Esegui la query usando placeholder (il wrapper converte ? in $1 ecc.)
     // Le annullate non occupano il campo, come in checkOrarioCustom e nel vincolo del database
     const prenSql = `SELECT ora_inizio, ora_fine FROM PRENOTAZIONI WHERE campo_id = ? AND data_prenotazione = ? AND stato NOT IN ('annullata', 'rifiutata')`;
     db.all(prenSql, [campoId, dataNorm], (err, rows) => {
       if (err) return reject(err);
-      const orariOccupati = rows.map((p) => ({
+      const orariOccupati = [...rows, ...dalleSquadre].map((p) => ({
         inizio: p.ora_inizio,
         fine: p.ora_fine,
       }));
@@ -1123,6 +1126,15 @@ exports.checkOrarioCustom = async (campo_id, data, ora_inizio, ora_fine) => {
       ok: false,
       message: "Orario si sovrappone a una prenotazione esistente",
     };
+  }
+
+  // 3. Una squadra si allena: anche se occupa solo una parte, il campo non è prenotabile
+  const oraMinuti = (ora) => String(ora).slice(0, 5);
+  const allenamento = (await occupazioni.orariOccupati(campo_id, dataNorm)).some(
+    (o) => oraMinuti(o.ora_inizio) < oraMinuti(ora_fine) && oraMinuti(ora_inizio) < oraMinuti(o.ora_fine),
+  );
+  if (allenamento) {
+    return { ok: false, message: "Il campo è occupato in questo orario" };
   }
 
   // Gli orari custom sono dinamici - l'admin li accetterà o rifiuterà

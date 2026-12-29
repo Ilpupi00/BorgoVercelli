@@ -7,6 +7,8 @@ jest.mock("../src/features/eventi/services/dao-eventi", () => ({ getEventiPubbli
 jest.mock("../src/features/recensioni/services/dao-recensioni", () => ({ getRecensioni: jest.fn() }));
 jest.mock("../src/features/squadre/services/dao-membri-societa", () => ({ getMembriSocieta: jest.fn() }));
 jest.mock("../src/features/squadre/services/dao-squadre", () => ({ getSquadre: jest.fn() }));
+jest.mock("../src/features/prenotazioni/services/dao-occupazioni", () => ({ partiDi: jest.fn().mockResolvedValue(1) }));
+
 jest.mock("../src/features/prenotazioni/services/dao-campi", () => ({ getCampoById: jest.fn() }));
 jest.mock("../src/features/prenotazioni/services/dao-prenotazione", () => ({ getCampiAttivi: jest.fn().mockResolvedValue([]), getCampiDelSito: jest.fn().mockResolvedValue({ campi: [], nascosti: [] }), getDisponibilitaCampo: jest.fn().mockResolvedValue([]) }));
 jest.mock("../src/features/campionati/services/dao-campionati", () => ({ getCampionati: jest.fn(), getClassificaByCampionatoId: jest.fn() }));

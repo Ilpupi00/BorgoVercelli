@@ -96,9 +96,11 @@
         <div class="ui-wrap">
             <% if (!rosa.length) { %>
             <p class="ui-empty">La rosa di questa squadra non è ancora stata inserita.</p>
+            <p class="text-center"><a class="btn btn-outline-secondary" href="/calendario?squadra=<%= attiva.id %>">Allenamenti e partite</a></p>
             <% } else { %>
             <div class="sq-barra">
                 <h2>La rosa</h2>
+                <a class="btn btn-outline-secondary" href="/calendario?squadra=<%= attiva.id %>">Allenamenti e partite</a>
                 <% if (rosa.length > 8) { %><input type="search" class="form-control" placeholder="Cerca un giocatore" aria-label="Cerca un giocatore" data-cerca><% } %>
             </div>
             <% gruppi.filter((x) => x.giocatori.length).forEach((x) => { %>

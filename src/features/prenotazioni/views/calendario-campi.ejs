@@ -1,0 +1,109 @@
+<%
+  const totale = (ore.a - ore.da) * 60;
+  const pos = (ora) => ((pc.minuti(ora) - ore.da * 60) / totale * 100).toFixed(3);
+  const lunga = (o) => ((pc.minuti(o.ora_fine) - pc.minuti(o.ora_inizio)) / totale * 100).toFixed(3);
+  const giorni = (n) => `/campi/calendario?giorno=${cal.sommaGiorni(giorno, n)}`;
+  const elencoOre = Array.from({ length: ore.a - ore.da }, (_, i) => ore.da + i);
+  const prenota = squadre.length && giorno >= oggi;
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Calendario dei campi - A.S.D. BorgoVercelli 2022</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/calendario-campi.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script type="module" src="/assets/scripts/calendario-campi.js?v=1"></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap cc">
+        <header class="ui-page-head">
+            <div class="ui-page-head-row">
+                <div>
+                    <h1>Calendario dei campi</h1>
+                    <p>Chi si allena, su quale campo e su quale parte.</p>
+                </div>
+                <% if (prenota) { %><a class="btn btn-band" href="/campi/occupa?data=<%= giorno %>">Prenota un campo</a><% } %>
+            </div>
+        </header>
+
+        <nav class="cc-settimana" aria-label="Giorni della settimana">
+            <a class="cc-freccia" href="<%= giorni(-7) %>" aria-label="Settimana precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+            <ol>
+                <% settimana.forEach((g) => { %>
+                <li><a href="/campi/calendario?giorno=<%= g.data %>"<%- g.data === giorno ? ' aria-current="date"' : '' %><%- g.data === oggi ? ' class="is-oggi"' : '' %>>
+                    <span><%= cal.dataEstesa(g.data, { weekday: 'short' }) %></span><b><%= Number(g.data.slice(8)) %></b>
+                    <small><% if (g.squadre) { %><%= g.squadre %><i> <%= g.squadre === 1 ? 'squadra' : 'squadre' %></i><% } else { %>Libero<% } %></small></a></li>
+                <% }) %>
+            </ol>
+            <a class="cc-freccia" href="<%= giorni(7) %>" aria-label="Settimana successiva"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </nav>
+
+        <div class="cc-giorno">
+            <h2><%= cal.dataEstesa(giorno) %></h2>
+            <% if (giorno !== oggi) { %><a href="/campi/calendario">Torna a oggi</a><% } %>
+        </div>
+
+        <% if (senzaCampo.length) { %>
+        <section class="cc-senza" aria-labelledby="senzaTitolo">
+            <h3 id="senzaTitolo">Allenamenti ancora senza campo</h3>
+            <ul>
+                <% senzaCampo.forEach((a) => { %>
+                <li><p><b><%= a.squadra %></b> <span><%= a.ora_inizio %> - <%= a.ora_fine %><%= a.luogo ? `, ${a.luogo}` : '' %></span></p>
+                    <a class="btn btn-primary btn-sm" href="/campi/occupa?squadra=<%= a.squadra_id %>&amp;data=<%= giorno %>&amp;da=<%= a.ora_inizio %>&amp;a=<%= a.ora_fine %>&amp;ripeti=1" aria-label="Scegli il campo per <%= a.squadra %>">Scegli il campo</a></li>
+                <% }) %>
+            </ul>
+        </section>
+        <% } %>
+
+        <% if (!campi.length) { %><p class="cc-vuoto">Non ci sono ancora campi. Li aggiunge un admin dal pannello.</p><% } %>
+        <div class="cc-campi" style="--ore:<%= ore.a - ore.da %>">
+            <% campi.forEach((c) => {
+              const suoi = occupazioni.filter((o) => o.campo_id === c.id);
+              const pubblico = pubbliche.filter((p) => p.campo_id === c.id);
+            %>
+            <section class="cc-campo" style="--n:<%= c.parti %>" aria-labelledby="campo<%= c.id %>">
+                <h3 id="campo<%= c.id %>"><%= c.nome %></h3>
+                <div class="cc-parti" aria-hidden="true"><% for (let p = 1; p <= c.parti; p++) { %><span><%= pc.nomeParte(p, c.parti) %></span><% } %></div>
+                <div class="cc-tabella">
+                    <div class="cc-ore" aria-hidden="true"><% elencoOre.forEach((h) => { %><span><%= h %></span><% }) %></div>
+                    <div class="cc-griglia">
+                        <% if (prenota) { elencoOre.forEach((h, i) => { for (let p = 1; p <= c.parti; p++) { const ora = `${String(h).padStart(2, '0')}:00`; %><a class="cc-libero" tabindex="-1" aria-hidden="true" style="--da:<%= p - 1 %>;--larga:1;--su:<%= (i * 6000 / totale).toFixed(3) %>;--alta:<%= (6000 / totale).toFixed(3) %>" href="/campi/occupa?campo=<%= c.id %>&amp;parte=<%= p %>&amp;data=<%= giorno %>&amp;da=<%= ora %>"></a><% } }); } %>
+                        <% suoi.forEach((o) => { pc.strisce(o.parti, c.parti).forEach((s, i) => { %>
+                        <button type="button" class="cc-blocco<%= o.mia ? ' is-mia' : '' %>" style="--da:<%= s.da %>;--larga:<%= s.larga %>;--su:<%= pos(o.ora_inizio) %>;--alta:<%= lunga(o) %>"<%- i ? ' tabindex="-1" aria-hidden="true"' : '' %>
+                            data-id="<%= o.id %>" data-squadra="<%= o.squadra %>" data-dove="<%= c.nome %>, <%= pc.nome(o.parti, c.parti).replace(/^./, (x) => x.toLowerCase()) %>" data-ora="<%= o.ora_inizio %> - <%= o.ora_fine %>"<%- o.mia && o.data >= oggi ? ' data-mia' : '' %><%- o.serie ? ' data-serie' : '' %>>
+                            <b><%= o.squadra %></b><span><%= o.ora_inizio %> - <%= o.ora_fine %></span><span class="visually-hidden"><%= pc.nome(o.parti, c.parti) %></span></button>
+                        <% }); }); %>
+                        <% pubblico.forEach((p) => { %><div class="cc-blocco is-pubblico" style="--da:0;--larga:<%= c.parti %>;--su:<%= pos(p.ora_inizio) %>;--alta:<%= lunga(p) %>"><b>Prenotato dal pubblico</b><span><%= p.ora_inizio %> - <%= p.ora_fine %></span></div><% }) %>
+                    </div>
+                </div>
+            </section>
+            <% }) %>
+        </div>
+        <ul class="cc-legenda">
+            <% if (squadre.length) { %><li class="is-mia">Le squadre che gestisci</li><% } %>
+            <li class="is-altra">Altre squadre</li><li class="is-pubblico">Prenotazioni del pubblico</li>
+        </ul>
+
+        <dialog class="cc-dettaglio" aria-labelledby="dettaglioSquadra">
+            <h2 id="dettaglioSquadra"></h2>
+            <p data-ora></p><p data-dove></p>
+            <p class="cc-errore" role="alert" hidden></p>
+            <div data-gestione>
+                <a class="btn btn-primary" data-modifica>Sposta o cambia</a>
+                <button type="button" class="btn btn-outline-danger" data-libera="">Libera solo questo giorno</button>
+                <button type="button" class="btn btn-outline-danger" data-libera="?dopo=1">Libera anche le settimane dopo</button>
+            </div>
+            <button type="button" class="btn btn-outline-secondary" data-chiudi autofocus>Chiudi</button>
+        </dialog>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

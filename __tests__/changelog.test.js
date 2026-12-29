@@ -53,12 +53,12 @@ describe("unione di file e database", () => {
   it("ordina per numero e fa vincere il database", async () => {
     db.query.mockResolvedValue({
       rows: [
-        { versione: "2.10.0", data: "2027-02-01", contenuto: "dal pannello" },
+        { versione: "2.100.0", data: "2027-02-01", contenuto: "dal pannello" },
         { versione: "2.1.0", data: "2026-12-16", contenuto: "corretta" },
       ],
     });
     const { versioni } = await dao.getVersioni();
-    expect(versioni[0]).toMatchObject({ versione: "2.10.0", origine: "db" });
+    expect(versioni[0]).toMatchObject({ versione: "2.100.0", origine: "db" });
     expect(versioni.filter((v) => v.versione === "2.1.0")).toEqual([
       expect.objectContaining({
         contenuto: "corretta",

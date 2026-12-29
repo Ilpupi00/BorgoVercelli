@@ -1,0 +1,80 @@
+<%
+  const via = (cambi) => {
+    const p = new URLSearchParams(Object.entries({ giorno: lunedi, squadra: squadra && squadra.id, mostra, ...cambi }).filter(([, v]) => v));
+    return `/calendario?${p}`;
+  };
+  const domenica = cal.sommaGiorni(lunedi, 6);
+  const corta = { day: 'numeric', month: 'long' };
+  const adesso = oggi >= lunedi && oggi <= domenica;
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allenamenti e partite<%= squadra ? `, ${squadra.nome}` : '' %> - A.S.D. BorgoVercelli 2022</title>
+    <meta name="description" content="Giorni, orari e campi degli allenamenti e delle partite delle squadre dell'A.S.D. BorgoVercelli 2022.">
+    <link rel="canonical" href="https://asdborgovercelli.app/calendario">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet">
+    <%- include('partials/theme-includes') %>
+    <link rel="stylesheet" href="/assets/styles/ui.css?v=8">
+    <link rel="stylesheet" href="/assets/styles/calendario-pubblico.css?v=1">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" defer></script>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <main class="ui-wrap cp">
+        <header class="ui-page-head">
+            <h1>Allenamenti e partite</h1>
+            <p>Quando e dove giocano le nostre squadre.</p>
+        </header>
+
+        <div class="cp-barra">
+            <nav class="cp-periodo" aria-label="Settimana">
+                <a href="<%= via({ giorno: cal.sommaGiorni(lunedi, -7) }) %>" rel="nofollow" aria-label="Settimana precedente"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                <h2><%= cal.dataEstesa(lunedi, lunedi.slice(0, 7) === domenica.slice(0, 7) ? { day: 'numeric' } : corta) %> - <%= cal.dataEstesa(domenica, corta) %></h2>
+                <a href="<%= via({ giorno: cal.sommaGiorni(lunedi, 7) }) %>" rel="nofollow" aria-label="Settimana successiva"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                <% if (!adesso) { %><a class="cp-oggi" href="<%= via({ giorno: null }) %>">Questa settimana</a><% } %>
+            </nav>
+            <nav class="cp-scelta" aria-label="Cosa mostrare">
+                <% [[null, 'Tutto'], ['allenamenti', 'Allenamenti'], ['partite', 'Partite']].forEach(([v, testo]) => { %><a href="<%= via({ mostra: v }) %>" rel="nofollow"<%- mostra === v ? ' aria-current="true"' : '' %>><%= testo %></a><% }) %>
+            </nav>
+        </div>
+        <% if (squadre.length > 1) { %>
+        <nav class="cp-scelta" aria-label="Squadra">
+            <a href="<%= via({ squadra: null }) %>" rel="nofollow"<%- squadra ? '' : ' aria-current="true"' %>>Tutte le squadre</a>
+            <% squadre.forEach((s) => { %><a href="<%= via({ squadra: s.id }) %>" rel="nofollow"<%- squadra === s ? ' aria-current="true"' : '' %>><%= s.nome %></a><% }) %>
+        </nav>
+        <% } %>
+
+        <% if (!quanti) { %>
+        <p class="ui-empty cp-vuoto">In questa settimana non c'è niente in programma<%= squadra || mostra ? ' con questa scelta' : '' %>.</p>
+        <% } else { %>
+        <ol class="cp-giorni">
+            <% giorni.forEach((g) => { %>
+            <li<%- g.data === oggi ? ' class="is-oggi" aria-current="date"' : '' %>>
+                <h3><time datetime="<%= g.data %>"><span><%= cal.dataEstesa(g.data, { weekday: 'long' }) %></span> <b><%= Number(g.data.slice(8)) %></b></time><% if (g.data === oggi) { %><small>Oggi</small><% } %></h3>
+                <% if (!g.impegni.length) { %><p class="cp-riposo">Niente in programma</p><% } else { %>
+                <ul>
+                    <% g.impegni.forEach((i) => { const partita = i.tipo === 'partita'; const chi = i.nomi.join(', '); %>
+                    <li class="<%= partita ? 'is-partita' : '' %><%= i.annullato ? ' is-annullato' : '' %>">
+                        <p class="cp-ora"><%= i.ora_inizio || '' %><% if (i.ora_inizio && i.ora_fine) { %><span> - <%= i.ora_fine %></span><% } %></p>
+                        <div>
+                            <h4><% if (i.link) { %><a href="<%= i.link %>"><%= i.titolo %></a><% } else { %><%= chi || i.titolo %><% } %></h4>
+                            <p><%= [partita ? (i.link ? chi : 'Partita') : 'Allenamento', i.sotto, i.luogo].filter(Boolean).join(', ') %></p>
+                        </div>
+                        <% if (i.annullato) { %><strong>Annullato</strong><% } else if (i.risultato) { %><b class="cp-risultato"><%= i.risultato %></b><% } %>
+                    </li>
+                    <% }) %>
+                </ul>
+                <% } %>
+            </li>
+            <% }) %>
+        </ol>
+        <% } %>
+        <p class="cp-nota">Gli orari possono cambiare: in caso di dubbio chiedi all'allenatore della squadra.</p>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>
